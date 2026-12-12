@@ -4,6 +4,10 @@
 
 The computational inputs are the published maximum of 85 edges for an 18-vertex (4,5)-graph and McKay’s complete catalog of 352,366 graphs of order 24 avoiding a four-clique and an independent five-set. A separate earlier approach excluded the 85-edge and 84-edge layers of a regular neighborhood. The proof below checks all 1,027 complementary types with at least 128 edges, including the cases corresponding to those layers. [Published edge-extremal table](https://onlinelibrary.wiley.com/doi/10.1002/jgt.70029) · [Primary catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html) · [Earlier local endpoint](https://aleckriebel.github.io/Math/research/ramsey-number-5-5/)
 
+## The order-specific threshold
+
+At order 36 and above, the degree-23 endpoint has at least **104 triangles**. All 103-triangle equality graphs have order 35. [Equality classification and proofs](equality-structure.md) · [Reproduce the complete census](mixed-equality.md)
+
 ## Further restrictions
 
 A degree-24 root with the catalog neighborhood on line 259331 forces five further deficit units below degree 23 among its neighbors. [Weighted triangle and gluing argument](weighted-result.md)
