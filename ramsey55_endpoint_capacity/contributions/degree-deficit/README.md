@@ -2,9 +2,11 @@
 
 **Theorem using the published Ramsey graph catalogs.** A graph on 43 vertices with no clique of order five and no independent set of order five has between **391 and 512 edges**, inclusive. In particular it cannot be 18-regular or 24-regular. If it is regular, the remaining degrees are 20 and 22, which are complementary. This result leaves the published bounds on the unrestricted Ramsey number at 43 through 46. [Angeltveit and McKay](https://arxiv.org/abs/2409.15709)
 
-The 2018 gluing calculation of Angeltveit and McKay already implies a stronger conclusion: two adjacent degree-24 vertices of a hypothetical 43-vertex graph must have at least 12 common neighbors, and each catalog neighborhood has at most eight vertices of degree at least 12. Each full-degree root therefore has at least 16 neighbors of lower degree. The certificate here supplies an independent triangle-count proof of a weaker consequence. [2018 proof, Steps 2 and 3](https://openresearch-repository.anu.edu.au/bitstreams/87cd6bfd-d952-4871-87af-15990468c9f1/download)
-
 The computational inputs are the published maximum of 85 edges for an 18-vertex (4,5)-graph and McKay’s complete catalog of 352,366 graphs of order 24 avoiding a four-clique and an independent five-set. A separate earlier approach excluded the 85-edge and 84-edge layers of a regular neighborhood. The proof below checks all 1,027 complementary types with at least 128 edges, including the cases corresponding to those layers. [Published edge-extremal table](https://onlinelibrary.wiley.com/doi/10.1002/jgt.70029) · [Primary catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html) · [Earlier local endpoint](https://aleckriebel.github.io/Math/research/ramsey-number-5-5/)
+
+## Further restrictions
+
+A degree-24 root with the catalog neighborhood on line 259331 forces five further deficit units below degree 23 among its neighbors. [Weighted triangle and gluing argument](weighted-result.md)
 
 ## Relation to earlier results
 
