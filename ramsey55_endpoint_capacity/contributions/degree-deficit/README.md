@@ -8,6 +8,8 @@ The computational inputs are the published maximum of 85 edges for an 18-vertex 
 
 A degree-24 root with the catalog neighborhood on line 259331 forces five further deficit units below degree 23 among its neighbors. [Weighted triangle and gluing argument](weighted-result.md)
 
+For adjacent vertices of degrees 23 and 24, the degree-23 vertex lies in at least 103 triangles. A 35-vertex example attains equality. [Mixed-degree theorem and witness](mixed-degree.md)
+
 ## Relation to earlier results
 
 This is an alternative proof of an existing consequence and a reusable family of weighted triangle certificates. Steps 2 and 3 of Angeltveit and McKay exclude a pair of adjacent degree-24 vertices sharing at most 11 neighbors in a 43-vertex graph. Their Lemma 2.2 also records that every 24-vertex catalog graph contains at most eight vertices of internal degree at least 12. Thus every degree-24 vertex has at least 16 neighbors of lower degree. If the total deficit is D, summing this inequality over the at least 43−D full-degree vertices gives 16(43−D) ≤ 23D. Since D is even, D ≥ 18. This gives the stronger interval 396–507 by complementation. A later computational preprint reports that the degree-24 class is independent, conditional also on its upstream compatibility reduction. That statement would give at most four vertices of degree 24 and at least 40 units of deficit, hence 407–496 edges. These earlier results cover the numerical edge bound and the regular-case exclusion. The proofs here use neither two-root gluing calculation. [Angeltveit and McKay, Sections 2 and 6](https://arxiv.org/pdf/1703.08768) · [Calder Vane, Theorem 1 and Corollary 1](https://rstation.ai/problems/ramsey_5_5/papers/33)
