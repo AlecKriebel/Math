@@ -1,5 +1,8 @@
 # Rooting every hypothetical order-43 Ramsey graph at a monochromatic four-clique
 
+The [22-regular saturated-edge split](equality112/frontier.md) gives a pentagon-counting theorem for the twelve-vertex exterior and an exact profile of the unique 112-edge donor. The [population crosswalk](population-scopes.md) reconciles the adjacent, opposite and reciprocal root selections, including their exact same-root overlaps.
+
+
 A good coloring has no monochromatic five-clique. Every good coloring on 43 vertices would contain one of the configurations here. The published Ramsey interval remains 43 through 46. Excluding every compatible extension of these configurations would prove equality. [Angeltveit and McKay](https://doi.org/10.1002/jgt.70029)
 
 The [checked Lean theorem](coverage/coverage.md) produces an actual four-clique in one color, assigns each exterior vertex to its unique proper subset of the clique, and counts all 39 vertices. Some of the 15 cells may be empty. This part of the coverage proof is independent of graph catalogs and SAT certificates.
@@ -92,3 +95,5 @@ Every 43-vertex good graph whose degrees are even contains a monochromatic four-
 An independent census for the adjacent-heavy root gives 110,050,642 marked population tables after the degree-24 triangle profiles. If the graph has no adjacent-heavy root, the opposite-edge alternative gives 1,735,546 by its own population tests. Both counts precede full joint compatibility and use a different choice of root from the reciprocal-score census. The latest regular reciprocal-root filters exclude 207 distinct records, leaving 2,015 degree-20 and 11,645 degree-22 marked populations. These counts use a join on the stable IDs. [Branch census](disjoint-method.md) · [Regular census](remaining-summary.txt)
 
 The degree-correlation and triangle-residue tests reduce the opposite-only branch from 718 to **445** degree histograms, with a certificate or explicit integer witness at each solver stage. At the reciprocal root, also requiring compatible opposite-color triple loads in the different common links brings the regular record-level union to **338 exclusions**, leaving **1,994** degree-20 and **11,535** degree-22 marked populations. Separately, the two-color face moments force at least 1,388 monochromatic four-cliques in every regular candidate, including at least 621 in its degree-22 color. [Degree frontier](extremal-root.md) · [Regular union](remaining-summary.txt) · [Triple-load proofs](fusion/marked-loads.md) · [Face moments](fusion/face-moments.md)
+
+The [regular degree-22 checkpoint](equality112/regular-checkpoint.md) gives the verified exterior interval, the saturation split and the remaining gaps.
