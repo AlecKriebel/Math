@@ -11,13 +11,17 @@ This map identifies the current formal statements and their source models. The d
 | One finite random variable selecting complete PVM strategies reproduces the entire POVM behavior | `finite_projective_simulation` | [SimulationCorollaries](../Bell/SimulationCorollaries.lean) |
 | One-input equality, including empty-input and empty-output boundary cases | `one_input_equality` | [OneInput](../Bell/OneInput.lean) |
 | Equality whenever each party has at most two inputs | `at_most_two_input_equality` | [Assembly](../Bell/Assembly.lean) |
-| An actual 3×2 POVM witness attains `20√2 + 16/25` | `witness_mem_raw`, `witness_value` | [Witness](../Bell/Witness.lean) |
-| Every projective behavior and its shared-randomness hull have score at most `289/10` | `projective_strategy_rational_upper`, `convex_projective_rational_upper` | [ProjectiveBound](../Bell/ProjectiveBound.lean) |
-| The manuscript upper bound `20√2 + 3/5 + (4+3√2)/250` holds for every physical PVM strategy | `projective_global_upper_bound` | [ProjectiveBound](../Bell/ProjectiveBound.lean) |
+| Manuscript functional (unit CHSH weight): the maximally entangled POVM strategy attains `2√2 + 16/25` | `unit_witness_value` | [UnitWeightSeparation](../Bell/UnitWeightSeparation.lean) |
+| Manuscript functional: every projective behavior and its shared-randomness hull score at most `173/50` | `projective_strategy_unit_upper`, `convex_projective_unit_upper` | [UnitWeightSeparation](../Bell/UnitWeightSeparation.lean) |
+| Manuscript functional: strict physical 3×2 separation | `three_by_two_unit_separation` | [UnitWeightSeparation](../Bell/UnitWeightSeparation.lean) |
+| Manuscript functional: a physical POVM strategy attains `(16+2√1258)/25` | `unit_strengthened_attainment` | [UnitWeightWitness](../Bell/UnitWeightWitness.lean) |
+| Earlier functional (CHSH weight ten): an actual 3×2 POVM witness attains `20√2 + 16/25` | `witness_mem_raw`, `witness_value` | [Witness](../Bell/Witness.lean) |
+| Earlier functional: every projective behavior and its shared-randomness hull have score at most `289/10` | `projective_strategy_rational_upper`, `convex_projective_rational_upper` | [ProjectiveBound](../Bell/ProjectiveBound.lean) |
+| Earlier functional: the upper bound `20√2 + 3/5 + (4+3√2)/250` holds for every physical PVM strategy | `projective_global_upper_bound` | [ProjectiveBound](../Bell/ProjectiveBound.lean) |
 | Exact positive witness-to-paper-bound gap `3(2−√2)/250` | `gap_identity`, `strict_gap` | [Scalars](../Bell/Scalars.lean) |
 | Strict physical 3×2 separation | `three_by_two_separation` | [ProjectiveBound](../Bell/ProjectiveBound.lean) |
 | A strict separator requires at least (3,2) or (2,3), and the threshold is attained | `minimum_inputs`, `minimum_inputs_attained` | [Assembly](../Bell/Assembly.lean) |
-| Appendix B: a physical POVM strategy attains `(16+8√7813)/25` | `strengthened_attainment` | [StrengthenedWitness](../Bell/StrengthenedWitness.lean) |
+| Earlier functional: a physical POVM strategy attains `(16+8√7813)/25` | `strengthened_attainment` | [StrengthenedWitness](../Bell/StrengthenedWitness.lean) |
 | Unconditional main conjunction, including strengthened attainment | `main_claims`, `main_claims_with_strengthening` | [Assembly](../Bell/Assembly.lean) |
 
 The proof route connects quantum compactness, ordinary finite convexity, extreme-measurement reductions, complex purification and steering, common-span filtering, finite cone circuits, physical incidence reconstruction, derivatives and stationarity, all required rank branches, and an exact rational sum-of-squares projective certificate. These dependencies are proved in the imported production modules, rather than supplied as top-level mathematical oracles.

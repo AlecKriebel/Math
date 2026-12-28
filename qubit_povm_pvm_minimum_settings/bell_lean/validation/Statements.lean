@@ -62,3 +62,14 @@ example : separatorArchitecture.aliceInputs = 3 ∧ separatorArchitecture.bobInp
 example (A : Architecture) (h : StrictSeparation A) :
     (3 ≤ A.aliceInputs ∧ 2 ≤ A.bobInputs) ∨
       (2 ≤ A.aliceInputs ∧ 3 ≤ A.bobInputs) := minimum_inputs A h
+
+-- The unit-weight functional of the current manuscript, written out, with its
+-- projective bound, both attained values, and the resulting separation.
+example : unitBellScore = fun p =>
+    (correlation p 0 0 + correlation p 0 1 + correlation p 1 0 - correlation p 1 1) +
+      (3/5) * p 2 0 0 0 + (3/5) * p 2 0 1 1 + (4/5) * p 2 1 2 0 := rfl
+example (p : Behavior separatorArchitecture) (hp : p ∈ convexPVM separatorArchitecture) :
+    unitBellScore p ≤ (173 / 50 : ℝ) := convex_projective_unit_upper p hp
+example : ∃ p ∈ rawPOVM separatorArchitecture,
+    unitBellScore p = (16 + 2 * Real.sqrt 1258) / 25 := unit_strengthened_attainment
+example : StrictSeparation separatorArchitecture := three_by_two_unit_separation

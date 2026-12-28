@@ -64,6 +64,9 @@ import Bell.StrategyMaps
 import Bell.StrengthenedWitness
 import Bell.Targets
 import Bell.Transportation
+import Bell.UnitWeightCertificate
+import Bell.UnitWeightSeparation
+import Bell.UnitWeightWitness
 import Bell.UphillDirection
 import Bell.Witness
 

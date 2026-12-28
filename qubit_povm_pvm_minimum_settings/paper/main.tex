@@ -1,6 +1,5 @@
-\documentclass[11pt]{article}
+\documentclass[aps,pra,reprint,longbibliography,nofootinbib,floatfix]{revtex4-2}
 
-\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{bm}
 \usepackage{booktabs}
@@ -8,18 +7,20 @@
 \usepackage{enumitem}
 \usepackage{graphicx}
 \usepackage{microtype}
-\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{xcolor}
+\usepackage[nameinlink,capitalise]{cleveref}
 \ifdefined\REVIEWVERSION
 \usepackage[mathlines]{lineno}
+\usepackage{etoolbox}
+\AtBeginEnvironment{tikzpicture}{\nolinenumbers}
+\setlength\linenumbersep{3pt}
 \fi
 
-\newtheorem{theorem}{Theorem}[section]
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -27,12 +28,24 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{section}{Sec.}{Secs.}
+\crefname{subsection}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\Crefname{subsection}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendixes}
+\crefname{equation}{Eq.}{Eqs.}
+\crefname{figure}{Fig.}{Figs.}
 
 \newcommand{\Herm}{\operatorname{Herm}}
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\rank}{\operatorname{rank}}
 \newcommand{\conv}{\operatorname{conv}}
-\newcommand{\supp}{\operatorname{supp}}
 \newcommand{\id}{\mathbb I}
 \newcommand{\R}{\mathbb R}
 \newcommand{\C}{\mathbb C}
@@ -46,374 +59,529 @@
 \newcommand{\cD}{\mathcal D}
 \newcommand{\eps}{\varepsilon}
 
-\title{\bfseries Minimum Bell-Setting Complexity\\
-for Qubit POVM--PVM Separation}
-\author{Alec Kriebel\\
-\small Independent Researcher\\
-\small \texttt{me@aleckriebel.com}\\
-\small \href{https://orcid.org/0009-0001-9320-500X}{ORCID: 0009-0001-9320-500X}}
-\date{}
-
 \begin{document}
 \ifdefined\REVIEWVERSION
 \linenumbers
 \fi
-\maketitle
+
+\title{Minimum Bell-Setting Complexity for Qubit POVM--PVM Separation}
+
+\author{Alec Kriebel}
+\email{me@aleckriebel.com}
+\homepage{https://orcid.org/0009-0001-9320-500X}
+\affiliation{Independent Researcher}
 
 \begin{abstract}
-How many measurement settings does a Bell experiment need to distinguish
-generalized from projective measurements on qubits?
-We prove that with two settings per party and any finite number of outcomes
-per setting, every bipartite qubit behavior admits a finite shared-randomness
-mixture of projective qubit strategies. Thus the qubit bound of any such
-Bell functional can be computed by enumerating pairs of output labels and
-maximizing the largest eigenvalue of a real \(4\times4\) matrix over two
-angles. A value above this bound certifies Schmidt number at least three
-in any finite-dimensional realization.
-With three settings on one side and two on the other, V\'ertesi and Bene
-exhibited a qubit advantage for generalized measurements. The two-setting
-theorem proves that this input architecture is minimal, up to exchanging
-the parties. We also give a rational Bell functional with an attained
-value \((16+8\sqrt{7813})/25\) for generalized qubit measurements,
-while all projective qubit strategies score at most \(289/10\). A Lean formalization proves the two-setting simulation,
-the separation, and the minimum.
+How many measurement settings does a Bell experiment need before generalized
+measurements on qubits can outperform projective ones? We prove that two
+settings per party are never enough. For any finite number of outcomes, every
+two-setting behavior of a pair of qubits is a shared-randomness mixture of
+behaviors of projective qubit measurements, and hence of relabeled
+two-outcome quantum behaviors. This gives explicit qubit bounds for arbitrary
+two-setting Bell functionals. The qubit maximum of the \(d\)-outcome
+Collins--Gisin--Linden--Massar--Popescu expression is exactly
+\(2+(\sqrt2-1)d/(d-1)\). For \(d>2\) this value was known only numerically and for
+few outcomes. Any larger value certifies Schmidt number at least three. With three
+settings on one side and two on the other, V\'ertesi and Bene exhibited a qubit
+advantage for generalized measurements, so this input architecture is minimal.
+We also give a rational Bell functional for it that a generalized qubit
+measurement raises to \(2\sqrt2+16/25>3.468\), whereas a sum-of-squares certificate
+bounds all projective qubit strategies by \(3.46\). The certified advantage
+survives up to \(0.55\%\) of white noise, more than was reported for earlier
+functionals. The two-setting simulation, the separation, and the minimality are
+formally verified in Lean.
 \end{abstract}
+
+\maketitle
 
 \section{Introduction}
 
-Brunner \emph{et al.}\ optimized a family of Bell expressions with two
-settings and three outcomes per party to distinguish qubits from systems
-of higher dimension. Although their numerical search allowed arbitrary qubit
-measurements, two-outcome projective measurements attained the largest values
-they found \cite{brunner2008dim}. Navascu\'es \emph{et al.}\ recorded the
-corresponding conjecture for the two-setting, three-outcome inequality of
-Collins \emph{et al.}\ \cite{collins2002}, namely that general measurements do
-not improve its projective qubit bound, and reported that their semidefinite
-hierarchy could not confirm it \cite{navascues2015}. We prove that the
-restriction to projective measurements gives the exact qubit bound for
-\emph{every} two-setting Bell functional, regardless of the number of outcomes.
-The result concerns the
-usual Bell model in which shared randomness can select the state and both
-parties' measurements before the inputs arrive.
+Generalized measurements, described by positive-operator-valued measures
+(POVMs), outperform projective ones in tasks such as state discrimination.
+A Naimark dilation turns a POVM into a projection-valued measure (PVM), but only
+at the price of a larger Hilbert space. At fixed local dimension the difference
+is therefore physical, and Gisin asked whether a Bell inequality can reveal it
+\cite{gisin2007}. Two-outcome measurements cannot, because projective
+measurements always attain the optimum \cite{gisin2007,cleve2004,liang2007}.
+V\'ertesi and Bene then found a two-qubit Bell inequality, with three settings
+for Alice and two for Bob, whose largest qubit violation requires a POVM
+\cite{vertesi2010}, and an inequality with more settings has been used to certify
+a nonprojective qubit measurement experimentally \cite{gomez2016}.
 
-At fixed local dimension, a positive-operator-valued measurement (POVM) can
-give access to more behaviors than a projection-valued measurement (PVM).
-Naimark dilation can require a larger local Hilbert space. Gisin asked
-whether a Bell inequality could exhibit this measurement advantage, observing
-that binary outcomes alone always allow projective measurements to attain
-the optimum \cite{gisin2007,cleve2004,liang2007}. V\'ertesi and Bene
-exhibited a two-qubit example with three settings for Alice and two for Bob
-\cite{vertesi2010}. Whether two settings per party can suffice was left
-open: Cerf and Ollivier proposed two-setting Bell functionals as a route to
-such an advantage \cite{cerf2026}, and Zhu \emph{et al.}\ note that their
-three-setting construction does not settle that question \cite{zhu2026}.
-Our theorem answers it in the negative for two parties and qubits, and so
-supplies the matching lower bound on the number of settings.
+The case of two settings per party has remained open. It contains the
+most widely used Bell inequalities, those of Clauser, Horne, Shimony, and
+Holt (CHSH) \cite{clauser1969} and of Collins, Gisin, Linden, Massar, and
+Popescu (CGLMP) \cite{collins2002}. Cerf and Ollivier propose two-setting functionals
+as a route to a POVM advantage \cite{cerf2026}, and Zhu \emph{et al.}\ note that their
+three-setting construction does not settle that question \cite{zhu2026}. What is known is
+numerical and concerns particular inequalities. For CGLMP with three outcomes a
+search over arbitrary qubit measurements found no value above the projective
+one \cite{brunner2008dim}, and a semidefinite relaxation that bounds the
+negativity of the state gave the same number as an upper bound
+\cite{moroder2013}. Navascu\'es \emph{et al.}, whose hierarchy for fixed
+dimension did not improve on the unrestricted quantum maximum in this case,
+stated the optimality of the projective value as a conjecture
+\cite{navascues2015}.
+
+We show that no such advantage exists for two parties and qubits, whatever the
+number of outcomes.
 
 \begin{maintheorem}
-Write \(\Qset^{\POVM}_2\) and \(\Qset^{\PVM}_2\) for the behaviors
-of bipartite POVM and PVM strategies on complex local spaces of dimension
-at most two. For two inputs per party and all finite declared output
-alphabets \(\mathbf A=(A_0,A_1)\), \(\mathbf B=(B_0,B_1)\),
+Write \(\Qset^{\POVM}_2\) and \(\Qset^{\PVM}_2\) for the behaviors of
+bipartite POVM and PVM strategies on complex local spaces of dimension at
+most two. For two inputs per party and all finite output alphabets
+\(\mathbf A=(A_0,A_1)\), \(\mathbf B=(B_0,B_1)\),
 \[
 \conv\Qset^{\POVM}_2(\mathbf A,\mathbf B)
 =
 \conv\Qset^{\PVM}_2(\mathbf A,\mathbf B).
 \]
 For the rational \(3\times2\) Bell functional \(\Bell\) in
-\eqref{eq:bell-functional},
+\cref{eq:bell-functional},
 \[
-\beta_{\POVM}(\Bell)\ \ge\ \frac{16+8\sqrt{7813}}{25}
-\ >\ \frac{289}{10}\ \ge\ \beta_{\PVM}(\Bell).
+\beta_{\POVM}(\Bell)\ \ge\ 2\sqrt2+\frac{16}{25}
+\ >\ \frac{173}{50}\ \ge\ \beta_{\PVM}(\Bell).
 \]
 Consequently \(3\times2\), up to exchanging the parties, is the minimum
 input architecture in which a linear Bell functional can separate qubit
 POVMs from qubit PVMs.
 \end{maintheorem}
 
-Averaging the \emph{same} finite ensemble of projective strategies gives
-the correct probabilities for every input pair. The states in these
-branches may differ from the state of the original POVM strategy.
-This makes the theorem applicable even when a local POVM itself admits
-no decomposition into projective measurements
+The first statement concerns the usual Bell model, in which shared
+randomness may select the state and both parties' measurements before the
+inputs arrive. A single finite ensemble of projective strategies reproduces
+the probabilities for all input pairs. The states in its branches may differ
+from the state of the original POVM strategy, so the theorem applies even
+when a local POVM itself has no decomposition into projective measurements
 \cite{oszmaniec2017,guerini2017,kotowski2026,brinster2026}.
-\Cref{sec:operational} gives the resulting two-angle optimization
-and its application to certifying the Schmidt number of an unknown state.
-\Cref{fig:threshold} summarizes the threshold.
 
-\begin{figure}[!ht]
+A qubit PVM has at most two nonzero outcomes. The theorem therefore says that
+qubits produce nothing in a two-setting Bell test beyond mixtures of
+relabeled two-outcome behaviors. In the terminology of Kleinmann and
+Cabello \cite{kleinmann2016}, two-setting qubit correlations are binary, for
+arbitrary measurements. \Cref{sec:operational} turns this into
+closed-form bounds. In particular, the qubit maximum of the \(d\)-outcome
+CGLMP expression \(I_d\), normalized to local bound \(2\), is
+\begin{equation}
+\label{eq:cglmp-intro}
+\beta_{\POVM}(I_d)=2+(\sqrt2-1)\frac{d}{d-1}\qquad(d\ge2).
+\end{equation}
+It equals Tsirelson's bound \(2\sqrt2\) at \(d=2\), gives an analytic proof of
+the numerically known value at \(d=3\), and decreases toward \(1+\sqrt2\),
+whereas \(d\)-dimensional entangled states attain values that increase with
+\(d\) (\cref{fig:cglmp}). A value above \cref{eq:cglmp-intro} certifies Schmidt
+number at least three without assumptions on the devices.
+
+\begin{figure}[t]
 \centering
-\input{figures/threshold.tex}
-\caption{The minimum number of Bell settings needed to separate qubit POVMs
-from qubit PVMs with shared randomness. The two-setting equality holds for
-each choice of finite output alphabets. The three-setting witness uses one
-ternary measurement.}
-\label{fig:threshold}
+\input{figures/cglmp.tex}
+\caption{The CGLMP expression \(I_d\). Filled circles: the exact maximum over all
+two-qubit strategies, \cref{eq:cglmp-intro}, proved here including
+generalized measurements and shared randomness. Triangles: value of the
+maximally entangled state of two \(d\)-level systems with the measurements of
+Ref.~\cite{collins2002}. Squares: largest eigenvalue of the Bell operator
+for the same measurements, computed as in Ref.~\cite{acin2002}. Every value above the filled
+circles certifies Schmidt number at least three. The dashed line is the
+local bound.}
+\label{fig:cglmp}
 \end{figure}
 
-\paragraph{Related work.}
+\paragraph*{Related work.}
 Without shared randomness the sets of fixed-dimensional behaviors are not
-convex \cite{palvertesi2009,donohue2015}, and P\'al and V\'ertesi showed
-that POVMs then reach behaviors that projective measurements of the same
-dimension cannot \cite{palvertesi2009}.
-Rout \emph{et al.}\ studied fixed-dimension tests allowing stochastic
-relabelling of a single projective measurement \cite{rout2025}.
-The distinction from shared-randomness convexification is illustrated by
-the trine example in \cref{rem:trine}. Cerf and Ollivier analyze how
-two-setting Bell functionals with any number of outcomes and parties respond
-to perturbations of a strategy near deterministic correlations, and propose
-this analysis as a way to find a POVM advantage at fixed local dimension
-\cite{cerf2026}. For two parties and local dimension two, the equality proved
-here excludes such a functional; more parties and larger local dimensions
-remain open.
-Masanes and others obtained dimension reductions for dichotomic observables
+convex \cite{palvertesi2009,donohue2015}, and POVMs then reach behaviors that
+projective measurements of the same dimension cannot
+\cite{palvertesi2009,rout2025}. \Cref{rem:trine} gives a two-setting example,
+so the convex hulls in the Main Theorem cannot be removed.
+Masanes and others reduced two dichotomic observables per site to qubits
 \cite{masanes2005,toner2006}. Panahi \emph{et al.}\ show that if one party
-has two binary settings, every convexly extremal quantum behavior admits a
+has two binary settings, every convexly extremal quantum behavior has a
 two-qubit realization even when the other party has arbitrary settings and
 outcomes \cite{panahi2025}, and Ramanathan characterizes the quantum set of
-such scenarios by an uncertainty--disturbance condition
-\cite{ramanathan2026}. Our two-setting simulation permits arbitrary
-outcomes on both sides and imposes projectivity on every branch.
+such scenarios \cite{ramanathan2026}. Here both parties have arbitrary
+outcomes and every branch is projective.
+Correlations that arise from binary measurements were studied without a
+restriction on the dimension by Kleinmann, V\'ertesi, and Cabello, who showed
+that qutrits violate a two-setting inequality that all binary no-signaling
+correlations obey \cite{kleinmann2016,kleinmann2017}; the violation has been
+observed \cite{hu2018}.
+Later work on the V\'ertesi--Bene example refined its violation and detection
+efficiency \cite{barra2012}. Zhu \emph{et al.}\ give a different rational
+\(3\times2\) functional with an analytic bound for shared projective two-qubit
+strategies, its unrestricted quantum optimum, and a Lean certificate of the
+separation \cite{zhu2026}. Our contribution is the two-setting equality and
+the resulting minimum. Our three-setting witness is an independent certificate at
+that minimum with a larger tolerance to noise. Its projective bound includes
+zero projectors
+and deterministic settings, whose omission can produce an apparent advantage
+of ternary measurements \cite{schwarz2016,schwarz2018corrigendum}. The complementary question, in which the state is fixed and
+the settings are unlimited, was recently answered for the locality threshold of
+two-qubit Werner states, which POVMs do not change \cite{zhang2026}. In the
+prepare-and-measure scenario nonprojective qubit measurements can be
+certified with three preparations and two measurements
+\cite{tavakoli2020,steinberg2021}. Reviews of Bell correlations and of their
+dimension-constrained versions are given in
+Refs.~\cite{brunner2014,navascues2015}.
 
-Subsequent work on the V\'ertesi--Bene example refined its violation and
-detection efficiency \cite{barra2012}, and larger input architectures can
-certify nonprojective qubit measurements \cite{gomez2016}. In the
-prepare-and-measure scenario such certification is also possible
-\cite{tavakoli2020}, and its minimal scheme uses three preparations and two
-measurements \cite{steinberg2021}.
-Zhu \emph{et al.}\ give a different rational \(3\times2\) functional, an
-analytic bound for all shared two-qubit projective strategies, and a Lean
-separation certificate. They also determine the unrestricted finite-dimensional
-quantum optimum for their functional \cite{zhu2026}. The contribution here
-is the universal two-setting equality and resulting minimum. Our
-three-setting witness, like theirs, gives an independent certificate at this
-minimum. Our projective bounds include zero projectors and deterministic
-settings, which can alter an apparent ternary measurement advantage
-\cite{schwarz2016,schwarz2018corrigendum}. For the broader context of
-dimension-constrained Bell correlations see \cite{brunner2014,navascues2015}.
-
-\subsection*{Proof roadmap}
-
-For the equality theorem, convex separation first turns
-any counterexample into a global Bell maximizer. A Lorentz-cone circuit
-argument handles every case in which one party is binary. A common-span
-filtering perturbation and extremal-POVM dimension bound reduce all other
-counterexamples to one binary and one ternary measurement per party.
-
-In the residual architecture, the five local effects form a unique
-binary-versus-ternary circuit. Lorentz coordinates describe the complete
-strategy by a \(4\times4\) probability block \(P\) and a four-parameter
-metric \(g\), subject to five quadratic null equations. At a hypothetical
-strict separator, replacing one input by a deterministic measurement gives
-an exact score gap that forces each determinant multiplier to be positive.
-If the metric differential has rank at least two, a dimension count gives a
-compatible uphill direction. Rank one contradicts positivity through
-an exact projective-fiber theorem, while rank zero has an explicit
-deterministic decomposition.
-
-The written proof in \cref{sec:reductions,sec:incidence,sec:physical,%
-sec:multipliers,sec:second-variation,sec:closure} is self-contained. It
-uses the smooth incidence manifold and the inertia of the second variation.
-The machine-checked proof reaches the same contradiction without
-formalizing those two statements: it realizes the uphill direction by a
-differentiable feasible curve and proves improvement from an exact finite
-score-gap identity. The general
-POVM-duality and determinant-pullback results are given in \cref{app:duality}.
-After the equality proof we establish separation by combining a
-Clauser--Horne--Shimony--Holt (CHSH) term \cite{clauser1969} with a
-three-state discrimination task.
-\Cref{app:verification} identifies the checked endpoints and the retained
-manuscript-only claims. Formal verification of the endpoints does not
-certify every intermediate statement of an alternative prose proof.
+\paragraph*{Outline of the proof.}
+A counterexample to the equality would give a Bell functional whose qubit
+maximum is attained only by POVMs. \Cref{sec:reductions} reduces its maximizer
+to one binary PVM and one ternary rank-one POVM per party on a pure entangled
+state. In \cref{sec:incidence,sec:physical} Lorentz coordinates for Hermitian
+\(2\times2\) matrices describe all such strategies by a \(4\times4\)
+probability block and a four-parameter metric subject to five quadratic
+equations. Replacing one input by a deterministic measurement shows that the
+Lagrange multipliers of these equations are strictly positive
+(\cref{sec:multipliers}). The second variation of the Bell value then has
+enough positive directions to contradict maximality, except in two degenerate
+cases that are closed separately
+(\cref{sec:second-variation,sec:closure}). \Cref{sec:separation} proves the
+\(3\times2\) separation.
 
 \section{Model and convexified behavior sets}
 \label{sec:model}
 
-Let \(X=Y=\{0,1\}\) unless stated otherwise. Each input has a finite declared
+Let \(X=Y=\{0,1\}\) unless stated otherwise. Each input has a finite
 output alphabet \(A_x\) or \(B_y\), which may depend on the input.
 
 \begin{definition}[Fixed-qubit behavior]
-A single fixed-qubit POVM strategy consists of Hilbert spaces
-\(\mathcal H_A,\mathcal H_B\) of dimensions at most two, a density operator
+A single qubit POVM strategy consists of Hilbert spaces
+\(\mathcal H_A,\mathcal H_B\) of dimension at most two, a density operator
 \(\rho\) on \(\mathcal H_A\otimes\mathcal H_B\), and effects
 \[
- M^x_a\ge0,\quad \sum_{a\in A_x}M^x_a=\id_A,\qquad
- N^y_b\ge0,\quad \sum_{b\in B_y}N^y_b=\id_B.
+\begin{aligned}
+ M^x_a&\ge0,&\textstyle\sum_{a\in A_x}M^x_a&=\id_A,\\
+ N^y_b&\ge0,&\textstyle\sum_{b\in B_y}N^y_b&=\id_B .
+\end{aligned}
 \]
-It produces
+It produces the behavior
 \[
  p(a,b|x,y)=\Tr\!\left[\rho(M^x_a\otimes N^y_b)\right].
 \]
-The resulting set is denoted
+The set of these behaviors is denoted
 \(\Qset^{\POVM}_2(\mathbf A,\mathbf B)\).
 \end{definition}
 
-A PVM strategy requires all effects in each measurement to be mutually
-orthogonal projections. Zero projections are permitted. Therefore a
-qubit PVM with arbitrarily many declared labels has at most two nonzero
+A PVM strategy requires the effects of each measurement to be mutually
+orthogonal projections. Zero projections are permitted, so a
+qubit PVM with arbitrarily many labels has at most two nonzero
 effects. No ancillary system or Naimark dilation may increase a local
-dimension above two.
-
-We denote the shared-randomness hulls by
+dimension above two. The shared-randomness hulls are
 \[
-\Qbar^{\POVM}_2(\mathbf A,\mathbf B)
- :=\conv\Qset^{\POVM}_2(\mathbf A,\mathbf B),\qquad
-\Qbar^{\PVM}_2(\mathbf A,\mathbf B)
- :=\conv\Qset^{\PVM}_2(\mathbf A,\mathbf B).
+\Qbar^{\POVM}_2
+ :=\conv\Qset^{\POVM}_2,\qquad
+\Qbar^{\PVM}_2
+ :=\conv\Qset^{\PVM}_2 .
 \]
-The raw sets are the images of individual strategies with the indicated
-effects. Their convex hulls allow a common classical variable to select the
-state and all measurements simultaneously. The PVM hull also allows local
-stochastic processing of output labels, by \cref{lem:convexification}.
+A common classical variable may thus select the state and all measurements
+simultaneously. The PVM hull also allows local stochastic processing of
+output labels, by \cref{lem:convexification}.
 
-When defining support values, assume the output alphabet at each existing
-input is nonempty. If one of these alphabets is empty, no normalized
-measurement exists there and both behavior sets are empty, so hull equality
-holds trivially. For nonempty alphabets and a real Bell tensor \(c\), define
+If the output alphabet of some input is empty, no normalized measurement
+exists there, both behavior sets are empty, and hull equality is trivial. We
+assume nonempty alphabets from now on. For a real Bell tensor \(c\) define
 \[
 \beta_{\mathsf X}(c)
 :=\max_{p\in\Qbar^{\mathsf X}_2}\langle c,p\rangle,
 \qquad \mathsf X\in\{\POVM,\PVM\}.
 \]
-Linearity gives the same maximum over the corresponding raw set, but equality
-of all support values determines only the convex hulls, not the raw sets.
+Linearity gives the same maximum over the corresponding single-strategy set,
+but equality of all these support values determines only the convex hulls.
 
 \begin{lemma}[Convexification and postprocessing]
 \label{lem:convexification}
 The optimum of a linear Bell functional over shared-randomness mixtures
 of locally postprocessed qubit PVMs is attained by a single projective
-strategy with deterministic output processing.
+strategy.
 \end{lemma}
 
 \begin{proof}
-Linearity gives
-\[
-\mathcal F\!\left(\sum_\lambda q_\lambda p_\lambda\right)
-=\sum_\lambda q_\lambda\mathcal F(p_\lambda)
-\le\max_\lambda\mathcal F(p_\lambda).
-\]
-A finite stochastic map is a convex combination of deterministic maps.
-Absorb all deterministic choices into the shared variable. A deterministic
+A linear functional on a mixture is at most its largest value on a component.
+A finite stochastic map is a convex combination of deterministic maps, whose
+choice can be absorbed into the shared variable. A deterministic
 map merges mutually orthogonal projectors assigned to the same displayed
-label and inserts zero projectors for unused labels, hence remains a
-declared-output PVM.
+label and inserts zero projectors for unused labels, and hence yields a PVM.
 \end{proof}
 
-For fixed finite alphabets, all strategy spaces above are compact. Indeed,
-density matrices and tuples of effects form closed bounded sets in
-finite-dimensional matrix spaces, and the Born map is continuous. The convex
-hull of a compact subset of a finite-dimensional affine space is compact:
-affine dependence reduces every convex combination to at most \(m+1\) points
-in affine dimension \(m\).
+For fixed finite alphabets, density matrices and tuples of effects form
+compact sets in finite-dimensional matrix spaces, and the Born map is
+continuous. The behavior sets and, by Carath\'eodory's theorem, their convex
+hulls are therefore compact.
 
-\begin{lemma}[Nearest-point separation]
-\label{lem:nearest}
-Let \(\cP\) be a compact convex subset of a finite-dimensional Euclidean
-space. If \(q\notin\cP\) and \(p_0\) minimizes \(\|q-p\|\) over \(p\in\cP\),
-then \(c=q-p_0\) satisfies
-\[
-c\cdot q>\sup_{p\in\cP}c\cdot p.
-\]
-\end{lemma}
-
-\begin{proof}
-For \(p\in\cP\), differentiate
-\(\|q-p_0-t(p-p_0)\|^2\) at \(t=0^+\). Minimality gives
-\((q-p_0)\cdot(p-p_0)\le0\), and strictness follows from \(q\ne p_0\).
-\end{proof}
-
-\begin{proposition}[Convex hulls and Bell support functions]
+\begin{proposition}[Convex hulls and Bell functionals]
 \label{prop:support-functions}
 For fixed finite nonempty output alphabets,
-\[
-\Qbar^{\POVM}_2=\Qbar^{\PVM}_2
-\quad\Longleftrightarrow\quad
-\beta_{\POVM}(c)=\beta_{\PVM}(c)
-\ \text{for every real Bell tensor }c.
-\]
-This equivalence makes no claim that
-\(\Qset^{\POVM}_2=\Qset^{\PVM}_2\).
+\(\Qbar^{\POVM}_2=\Qbar^{\PVM}_2\) if and only if
+\(\beta_{\POVM}(c)=\beta_{\PVM}(c)\) for every real Bell tensor \(c\).
 \end{proposition}
 
 \begin{proof}
-Equality of the convex sets implies equality of their maxima under every
-linear functional. Conversely, if the compact convex sets differed, a point
-in one but not the other would, by \cref{lem:nearest}, yield a linear
-functional with unequal maxima. Finally, a linear functional has the same
-maximum on a compact set and on its convex hull.
+Equal sets have equal maxima. Conversely, let \(q\) belong to one of these
+compact convex sets and not to the other, \(\cP\). Let \(p_0\) be the point of
+\(\cP\) nearest to \(q\) and put \(c=q-p_0\ne0\). Minimality gives
+\(c\cdot(p-p_0)\le0\) for all \(p\in\cP\), while \(c\cdot(q-p_0)=\|c\|^2>0\).
+Hence \(c\) has different maxima on the two sets.
 \end{proof}
 
-\begin{remark}[A raw-set separation]
+\begin{remark}[Shared randomness is needed]
 \label{rem:trine}
-Let both parties measure a singlet with the same planar trine POVM,
-\(E_i=(\id+\bm n_i\cdot\bm\sigma)/3\), where the three unit Bloch vectors
-are \(120^\circ\) apart \cite{rout2025}. The joint probabilities are
-\(p(i,j)=(1-\bm n_i\cdot\bm n_j)/9\). The resulting \(3\times3\) matrix
-has zero diagonal and off-diagonal entries \(1/6\), so its determinant is
-\(1/108\). For one pair of qubit PVMs with independent stochastic
-output processing the joint matrix has the form \(K_A Q K_B^T\), where
-\(Q\) is the joint table of the at most two active projectors on each side.
-Its rank is at most two, excluding the trine table. Repeat the measurements
-on the second inputs to obtain a two-setting example. With shared randomness
-the uniform mixture of the six deterministic ordered pairs of distinct
-labels realizes all four input-pair tables simultaneously.
+The single-strategy sets themselves differ. Let both parties measure a
+singlet with the planar trine POVM \(E_i=(\id+\bm n_i\cdot\bm\sigma)/3\),
+where the three unit Bloch vectors are \(120^\circ\) apart \cite{rout2025},
+at both of their inputs. Each input pair has the joint table
+\(p(i,j)=(1-\bm n_i\cdot\bm n_j)/9\), with zero diagonal and off-diagonal
+entries \(1/6\), whose determinant is \(1/108\). A pair of qubit PVMs with
+independent stochastic output processing gives a joint table \(K_AQK_B^T\),
+where \(Q\) is the table of the at most two active projectors on each side,
+so its rank is at most two. With shared randomness, the uniform mixture of
+the six deterministic ordered pairs of distinct labels reproduces the trine
+tables for all four input pairs.
 \end{remark}
 
-\section{Two-setting Bell bounds and Schmidt number}
+\section{Consequences of the two-setting equality}
 \label{sec:operational}
 
-The main theorem reduces an arbitrary-output optimization to a qubit spectral
-problem. It also gives a bound that can be used without assuming the
-dimension of the devices. Device-independent certification of the Schmidt
-number is discussed in Ref.~\cite{hirsch2020}.
+The equality (\cref{thm:two-input-equality} below) reduces questions about
+two-setting qubit behaviors with arbitrary outcomes to the simplest Bell
+scenario. This section collects the consequences that do not require the
+details of its proof.
+
+\subsection{Reduction to two outcomes}
+
+Let \(\Qset_{22}\) be the set of quantum behaviors with two settings and two
+outcomes per party in finite dimensions. A \emph{relabeling} \(\ell\) assigns
+to each of the four settings an ordered pair of displayed labels, possibly
+equal, and maps \(p\in\Qset_{22}\) to the behavior \(\ell(p)\) in which the two
+outcomes are displayed as those labels. Probabilities of outcomes with equal
+labels are added, and unused labels have probability zero.
+
+\begin{corollary}[Two-outcome structure]
+\label{cor:binary-structure}
+For two settings per party and finite output alphabets,
+\[
+\Qbar^{\POVM}_2(\mathbf A,\mathbf B)
+=\conv\bigcup_{\ell}\ell(\Qset_{22}).
+\]
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:two-input-equality} every element of the left side is a mixture
+of behaviors of qubit PVMs. Each of these has at most two nonzero outcomes
+per setting, and so has the form \(\ell(p)\) with \(p\in\Qset_{22}\).
+Conversely, every element of \(\Qset_{22}\) is a mixture of behaviors of
+projective two-qubit strategies \cite{masanes2005,toner2006}, and relabeling a
+PVM gives a PVM.
+\end{proof}
+
+Since relabelings are linear, every convexly extremal two-setting qubit behavior
+is a relabeled extremal point of \(\Qset_{22}\), a set that is characterized completely
+\cite{barizien2025}. In particular, qubits satisfy every inequality that holds
+for binary no-signaling correlations \cite{kleinmann2016}. For two settings and
+three outcomes Ref.~\cite{kleinmann2017} gives the inequality
+\[
+\sum_{k,x,y=0,1}(-1)^{k+x+y}p(k,k|x,y)\le1 .
+\]
+Its bound is attained by local behaviors, so no measurements on
+a pair of qubits violate it, while a two-qutrit state reaches \(1.0887\).
+The value \(1.066\pm0.007\) observed in Ref.~\cite{hu2018} thus excludes, under the
+assumptions of that experiment, also all qubit models with arbitrary POVMs and
+shared randomness.
+
+For numerical work the equality gives an exact two-parameter optimization.
 
 \begin{corollary}[Two-angle optimization]
-For a real Bell tensor \(c\) with two settings per party and finite nonempty
-output alphabets, its qubit POVM bound is
+\label{cor:two-angle}
+For a real Bell tensor \(c\) with two settings per party,
 \[
+\beta_{\POVM}(c)=
  \max_{\ell}\ \max_{0\le\theta_A,\theta_B\le\pi}
- \lambda_{\max}\!\left(\sum_{x,y,a,b} c_{abxy}
-      M^x_a(\ell,\theta_A)\otimes N^y_b(\ell,\theta_B)\right).
+ \lambda_{\max}\bigl(\widehat c_\ell(\theta_A,\theta_B)\bigr),
 \]
-Here \(\ell\) assigns an ordered pair of displayed labels to each setting,
-allowing both labels to coincide. For each party, the two settings measure
-\(Z\) and \(\cos\theta\,Z+\sin\theta\,X\), respectively. Their two spectral
-projectors are assigned to the chosen labels and added if the labels
-coincide. Unused labels receive the zero projector.
+where \(\widehat c_\ell\) is the real symmetric \(4\times4\) Bell operator for
+which each party measures \(Z\) at the first setting and
+\(\cos\theta\,Z+\sin\theta\,X\) at the second, with the two outcomes displayed
+according to \(\ell\).
 \end{corollary}
 
 \begin{proof}
 By \cref{thm:two-input-equality,lem:convexification} it suffices to maximize
-over single projective strategies. On each qubit a local unitary puts the
+over single projective strategies. A local unitary puts the
 first nondegenerate axis along \(Z\), and a rotation about \(Z\) puts the
-second axis in the \(XZ\)-plane with nonnegative \(X\)-component. A scalar
+second axis in the \(XZ\) plane with nonnegative \(X\) component. A scalar
 setting assigns both spectral projectors to one label and imposes no
-condition on its axis. Thus the parametrization includes all two-setting
-PVMs up to local unitaries, which may be absorbed into the state.
-For fixed axes and labels the Bell operator is real symmetric of size
-\(4\times4\); its largest eigenvalue is precisely the maximum over density
-operators.
+condition on its axis. The local unitaries can be absorbed into the state, and
+the largest eigenvalue of the Bell operator is its maximum over states.
 \end{proof}
 
-\begin{corollary}[Schmidt number witness]
+\subsection{A bound in terms of local and Popescu--Rohrlich values}
+
+A Popescu--Rohrlich (PR) box is one of the eight two-outcome behaviors with
+uniform marginals in which the outcomes are perfectly correlated for some
+input pairs and perfectly anticorrelated for the others, the number of
+anticorrelated pairs being odd \cite{popescu1994,barrett2005}. Each PR box
+\(D\) attains the algebraic value \(4\) of exactly one of the eight signed CHSH
+expressions, denoted \(S_D\); it gives \(-4\) for \(-S_D\) and \(0\) for the
+other six.
+
+\begin{lemma}
+\label{lem:pr-decomposition}
+Every nonlocal two-outcome no-signaling behavior \(p\) has the form
+\(p=sD+(1-s)p_L\), where \(D\) is a PR box, \(p_L\) is local, and
+\(S_D(p)=2+2s\).
+\end{lemma}
+
+\begin{proof}
+The no-signaling behaviors form the polytope whose vertices are the
+deterministic behaviors and the PR boxes \cite{barrett2005}. By Fine's theorem
+\cite{fine1982} such a behavior is local if none of the eight signed CHSH
+expressions exceeds \(2\). The equal mixture of two different PR boxes meets this
+condition. Exchanging equal amounts of two PR boxes for their mixture
+therefore leaves at most one box \(D\) in a decomposition of \(p\), so that
+\(p=sD+(1-s)p_L\) with \(p_L\) local. For this \(D\) choose, by compactness, \(s\)
+minimal; \(s>0\) because \(p\) is nonlocal. If \(s<1\), every deterministic
+behavior \(v\) with positive weight in \(p_L\) satisfies \(S_D(v)=2\).
+Otherwise \(S_D(v)=-2\), and \(\tfrac12(D+v)\) gives
+\(\pm1\) for all signed CHSH expressions, so it is local. Exchanging equal
+amounts of \(D\) and \(v\) for it would reduce \(s\). Hence
+\(S_D(p)=4s+2(1-s)\).
+\end{proof}
+
+\begin{theorem}[Two-setting qubit bound]
+\label{thm:pr-bound}
+Let \(c\) be a real Bell tensor with two settings per party and any finite
+output alphabets. Let \(L\) be its local bound and let \(R\) be its largest
+value on relabeled PR boxes \(\ell(D)\). Then \(R\ge L\) and
+\[
+\beta_{\POVM}(c)\le L+(\sqrt2-1)(R-L).
+\]
+\end{theorem}
+
+\begin{proof}
+A relabeling may assign equal labels at every setting, so the behaviors
+\(\ell(D)\) include all deterministic ones and \(R\ge L\).
+By \cref{cor:binary-structure} it suffices to bound \(\langle c,\ell(p)\rangle\)
+for \(p\in\Qset_{22}\). If \(p\) is local, so is \(\ell(p)\), and its value is at
+most \(L\). Otherwise use \cref{lem:pr-decomposition}. Tsirelson's bound
+\(S_D(p)\le2\sqrt2\) \cite{tsirelson1980} gives \(s\le\sqrt2-1\), and since
+\(\ell\) is linear,
+\[
+\langle c,\ell(p)\rangle\le sR+(1-s)L=L+s(R-L).\qedhere
+\]
+\end{proof}
+
+Both \(L\) and \(R\) are maxima over finitely many explicit behaviors, so the
+bound is computable by enumeration. Replacing \(R\) by the no-signaling
+maximum of \(c\) gives a weaker bound that needs no enumeration of
+relabelings.
+
+\subsection{The CGLMP expressions}
+
+Let all outcomes take values in \(\mathbb Z_d\) and write \([n]\) for
+the representative of \(n\) modulo \(d\) in \(\{0,\ldots,d-1\}\).
+In this subsection the settings are numbered \(1,2\) as is customary, with
+outcomes \(A_1,A_2\) and \(B_1,B_2\). The CGLMP expression
+\cite{collins2002} is
+\begin{equation}
+\label{eq:cglmp}
+\begin{aligned}
+I_d=4-\frac{2}{d-1}\bigl\langle&[A_1-B_1]+[B_1-A_2-1]\\
+&+[A_2-B_2]+[B_2-A_1]\bigr\rangle ,
+\end{aligned}
+\end{equation}
+where each term is averaged over the outcomes of its input pair. This
+equals the original definition, in which the residue \(t\) has the coefficient
+\(1-2t/(d-1)\).
+
+\begin{corollary}[Qubit bound for CGLMP]
+\label{cor:cglmp}
+For every \(d\ge2\), the maximum of \(I_d\) over shared-randomness mixtures of
+two-qubit strategies with arbitrary POVMs is
+\[
+\beta_{\POVM}(I_d)=\beta_{\PVM}(I_d)=2+(\sqrt2-1)\frac{d}{d-1}.
+\]
+\end{corollary}
+
+\begin{proof}
+For deterministic outcomes the four residues in \cref{eq:cglmp} are
+nonnegative integers whose sum is \(-1\) modulo \(d\), hence at least \(d-1\).
+Thus \(L\le2\), with equality when all outcomes agree.
+
+Now take a relabeled PR box. Each input pair has two equally likely joint
+outcomes. View the two outcomes of each of the four settings as vertices and
+the eight joint outcomes as edges. Because the number of anticorrelated pairs
+is odd, going once around the cycle \(A_1,B_1,A_2,B_2\) exchanges the two
+outcomes, so the eight edges form a single closed cycle that visits each
+setting twice. Along it the label differences telescope, and the eight residues
+have sum \(-2\) modulo \(d\). Being nonnegative, they sum to at least \(d-2\).
+The bracket in \cref{eq:cglmp} averages to half this sum, so
+\[
+R\le4-\frac{2}{d-1}\cdot\frac{d-2}{2}=2+\frac{d}{d-1}.
+\]
+\Cref{thm:pr-bound} gives the upper bound.
+
+For the lower bound let the parties share
+\(|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2\) and measure
+\(A_1=Z\), \(A_2=X\), \(B_1=(Z-X)/\sqrt2\), and \(B_2=(Z+X)/\sqrt2\), with
+outcomes \(+1,-1\) displayed as \(0,1\). All marginals are uniform. The
+outcomes agree with probability \(\tfrac12(1+\tfrac1{\sqrt2})\) for the pairs
+\(A_1B_1\), \(A_2B_2\), \(A_1B_2\) and \(\tfrac12(1-\tfrac1{\sqrt2})\) for
+\(A_2B_1\). With \(\epsilon=1/\sqrt2\), the residue of each of the three correlated
+pairs averages to \(d(1-\epsilon)/4\), and
+\[
+\langle[B_1-A_2-1]\rangle=
+\frac{(d-1)(1-\epsilon)}{2}+\frac{(d-2)(1+\epsilon)}{4}.
+\]
+The sum is \((3d-2)/2-d/\sqrt2\), and \cref{eq:cglmp} gives
+\((d-2+\sqrt2\,d)/(d-1)\), which equals the stated value.
+\end{proof}
+
+At \(d=3\) the maximum is \((1+3\sqrt2)/2\approx2.6213\). In the equivalent
+form \((d-1)(I_d-2)/(2d)\), whose local bound is zero, the qubit maximum is
+\((\sqrt2-1)/2\approx0.2071\) for every \(d\). At \(d=3\) this is the value found
+in Refs.~\cite{brunner2008dim,moroder2013} and conjectured to be optimal in
+Ref.~\cite{navascues2015}; for \(d=4\) the numerical method of
+Ref.~\cite{moroder2013} gave about \(0.21\) \cite{cai2016}.
+
+\subsection{Certifying Schmidt number three}
+
+The two-setting bounds do not require the dimension of the devices to be
+known. The scope and limits of device-independent certification of the Schmidt
+number are discussed in Refs.~\cite{cong2017,hirsch2020}.
+
+\begin{corollary}[Schmidt-number witness]
+\label{cor:schmidt}
 For two settings per party with finite output alphabets, the behaviors
 attainable with arbitrary POVMs in arbitrary finite local dimensions on
-states of Schmidt number at most two are exactly \(\Qbar^{\PVM}_2\). In particular a value
-above the two-angle bound certifies Schmidt number at least three.
+states of Schmidt number at most two are exactly \(\Qbar^{\PVM}_2\).
+Hence a value of \(c\) above \(\beta_{\PVM}(c)\) certifies Schmidt number at
+least three.
 \end{corollary}
 
 \begin{proof}
 A state of Schmidt number at most two is a mixture of pure states of
-Schmidt rank at most two \cite{terhal2000schmidt}. In each component, compress all local effects to
-the two local Schmidt supports. They remain positive, sum to the identities
-on those supports, and give the original Born probabilities on that
-component. Apply the two-input equality and average over the components.
-Conversely, give each branch of a finite qubit-PVM mixture an orthogonal
-local classical flag on each side. The block-diagonal measurements and
-correlated flagged state reproduce the mixture. Within each branch every
-pure-state component has Schmidt rank at most two, and adding its local
-flags preserves that rank.
+Schmidt rank at most two \cite{terhal2000schmidt}. In each component, compress
+all local effects to the two local Schmidt supports. They remain positive, sum
+to the identities on those supports, and give the original probabilities on
+that component. Apply the two-input equality and average over the components.
+Conversely, give each branch of a finite mixture of qubit-PVM strategies an
+orthogonal local classical flag on each side. Block-diagonal measurements on
+the correlated flagged state reproduce the mixture, and each pure component of
+a branch keeps Schmidt rank at most two.
 \end{proof}
+
+For the maximally entangled state \(\Phi_d\) of two \(d\)-level systems and the
+measurements of Ref.~\cite{collins2002}, the value \(I_d(\Phi_d)\) is
+\(2.873\), \(2.896\), and \(2.911\) for \(d=3,4,5\) \cite{collins2002} and tends to
+\(32G/\pi^2\approx2.970\), where \(G\) is Catalan's constant. Uniformly random outcomes give \(I_d=0\), so the
+isotropic state \(v\,\Phi_d+(1-v)\id/d^2\) is certified to have Schmidt number at
+least three when
+\[
+v>\frac{2+(\sqrt2-1)d/(d-1)}{I_d(\Phi_d)} .
+\]
+This threshold is \(0.912\), \(0.881\), and \(0.865\) for \(d=3,4,5\) and tends
+to \(0.813\) for large \(d\). The witness concerns the total state that the
+devices measure. Several two-qubit pairs measured one after the other
+form a state of higher Schmidt number and can exceed the qubit bound
+\cite{cong2017}.
 
 \section{Two-input reductions}
 \label{sec:reductions}
@@ -422,55 +590,52 @@ flags preserves that rank.
 
 \begin{lemma}[Circuits of a three-dimensional pointed cone]
 \label{lem:lorentz-circuit}
-Let \(K\) be a pointed convex cone of real dimension at most three.
-A \emph{positive relation} is an equality between two sums of nonzero
-vectors on extreme rays of \(K\). It is \emph{support-minimal} if no
-positive relation is obtained by keeping a proper nonempty subfamily of
-its rays, each on its original side, and rescaling them by positive
-factors.
-In a positive relation, first combine
-repeated occurrences of each ray, then cancel any common ray between the
-two sides. Every nontrivial support-minimal relation remaining
-after this cancellation has four distinct rays, \(\dim K=3\), and, after
-absorbing the positive coefficients into the vectors, the form
+Let \(K\) be a pointed convex cone of real dimension at most three, and
+consider a nontrivial equality between two sums of nonzero vectors on extreme
+rays of \(K\) in which no ray occurs twice. Suppose that no equality of this kind is
+obtained by keeping a proper nonempty subfamily of the rays, each on its
+original side, and rescaling them by positive factors. Then \(\dim K=3\) and
+the equality has the form
 \[
-r_0+r_1=s_0+s_1.
+r_0+r_1=s_0+s_1
 \]
-The canceled components are one-versus-one relations on the same ray.
+with four distinct rays.
 \end{lemma}
 
 \begin{proof}
-Let \(R\) be the matrix of the distinct rays in a reduced support-minimal
-relation, and let \(c\) be its signed coefficient vector, all entries
+Let \(c\) be the signed coefficient vector of the relation, with all entries
 nonzero. If a proper subset of these rays were dependent, perturb \(c\)
 along that dependence until a coefficient first vanishes, preserving every
 weak sign. At least one coefficient outside that subset stays nonzero,
-so this gives a smaller positive relation, a contradiction. The rays
+so this gives a smaller relation, a contradiction. The rays
 therefore form a linear circuit: if their number is \(N\), then
-\(N-1=\rank R\le\dim K\le3\).
-Pointedness excludes a relation with only one sign. Extremality excludes
-one ray on either side of a reduced relation. Thus \(N\ge4\), forcing
+they span a space of dimension \(N-1\le\dim K\le3\).
+Pointedness excludes a relation with only one sign, and extremality excludes
+a single ray on either side. Thus \(N\ge4\), forcing
 \(N=4\), two rays on each side, and \(\dim K=3\).
 \end{proof}
 
 \begin{theorem}[One-binary-party simulation]
 \label{thm:binary-party}
-Suppose one party in a two-input bipartite qubit scenario has binary declared
-outputs on both inputs. The other party may have arbitrary finite outputs.
-Then every qubit-POVM behavior belongs to the convex hull of fixed-qubit PVM
-behaviors. The statement is symmetric under exchanging the parties.
+Suppose one party in a two-input bipartite scenario has binary
+outputs on both inputs, while the other party has arbitrary finite outputs.
+Then every qubit POVM behavior belongs to the convex hull of the qubit PVM
+behaviors.
 \end{theorem}
 
 \begin{proof}
-Decompose each binary qubit POVM into PVMs. If \(E\) has eigenvalues
+Let Bob be the party with binary outputs. If \(E\) has eigenvalues
 \(0\le\mu\le\lambda\le1\) and \(P\) is the spectral projector for \(\lambda\),
 then
 \[
-\{E,\id-E\}=(\lambda-\mu)\{P,\id-P\}
-+\mu\{\id,0\}+(1-\lambda)\{0,\id\}.
+\begin{aligned}
+\{E,\id-E\}={}&(\lambda-\mu)\{P,\id-P\}\\
+&+\mu\{\id,0\}+(1-\lambda)\{0,\id\}.
+\end{aligned}
 \]
-Taking the product of the decompositions for both inputs reduces, in each
-shared-random component, Bob to fixed binary PVMs with observables \(B_0,B_1\).
+Taking the product of these decompositions for both inputs leaves Bob, for each
+value of the shared variable, with binary PVMs of signed observables
+\(B_0,B_1\).
 
 For Alice outcome \(a|x\), let \(\sigma_{a|x}\) be Bob's subnormalized steered
 state and define
@@ -491,8 +656,7 @@ provides a classical variable determining both Bob outcomes. Its
 distribution is Bob's marginal, and Alice's probabilities conditioned on
 the eigenbasis outcome are local response functions. Decomposing those
 responses into deterministic ones gives a mixture of identity-and-zero
-PVM strategies. This covers scalar, parallel and antiparallel observables
-(see also \cref{app:binary-degeneracies}).
+PVM strategies. This covers scalar, parallel, and antiparallel observables.
 
 It remains to consider noncommuting \(B_0,B_1\). Their independent
 Bloch axes span a plane. The image of the positive qubit cone is the
@@ -500,17 +664,18 @@ three-dimensional cone over the elliptical projection of the Bloch ball
 onto these two expectation coordinates.
 
 Decompose every compressed positive vector into extreme rays, retaining its
-original output label. Repeatedly extract a support-minimal positive
-subrelation and subtract the largest multiple that leaves every residual
-coefficient nonnegative. At least one coefficient vanishes at each step, so
-this circuit elimination terminates. By \cref{lem:lorentz-circuit}, every
-nontrivial circuit is
+original output label. This gives an equality between two positive
+combinations of extreme rays, one for each of Alice's inputs. Combine repeated
+occurrences of a ray on one side, and split off the part of any ray common to
+both sides as a one-versus-one relation. From the rest, repeatedly extract a
+minimal relation as in \cref{lem:lorentz-circuit} and subtract the largest
+multiple that leaves every coefficient nonnegative. At least one
+coefficient vanishes at each step, so the procedure terminates. Each extracted
+relation is
 \[
-r_0+r_1=s_0+s_1.
+r_0+r_1=s_0+s_1,
 \]
-The original positive coefficients have been absorbed into the displayed ray
-vectors. One-versus-one relations and repeated or zero terms produce the
-degenerate components described below.
+where the positive coefficients have been absorbed into the vectors.
 
 Each nonzero extreme compressed vector lifts uniquely in
 \(\operatorname{span}_{\R}\{\id,B_0,B_1\}\). At fixed trace, the two
@@ -520,67 +685,50 @@ has rank one. Thus the circuit lifts to
 \[
 R_0+R_1=S_0+S_1=\Omega
 \]
-between rank-one positive operators. If \(\Omega\) is invertible, the two
+between rank-one positive operators. The four rays are distinct, so \(R_0\) and
+\(R_1\) are not proportional and \(\Omega\) is invertible. The two
 rank-one decompositions become two orthonormal bases after applying
 \(\Omega^{-1/2}\). Define Alice's two binary PVMs by
 \[
 P_i^{(0)}=
-\left(\Omega^{-1/2}R_i\Omega^{-1/2}\right)^T,\qquad
+\left(\Omega^{-1/2}R_i\Omega^{-1/2}\right)^T,\quad
 P_i^{(1)}=
 \left(\Omega^{-1/2}S_i\Omega^{-1/2}\right)^T
-\quad(i=0,1).
 \]
-Under the vectorization convention used here, the normalized canonical
-purification
+for \(i=0,1\). The purification
 \[
 |\Psi_\Omega\rangle=
 (\id\otimes\sqrt{\Omega/\Tr\Omega})(|00\rangle+|11\rangle)
 \]
 obeys
 \[
+\begin{aligned}
 \Tr_A\!\left[(P_i^{(0)}\otimes\id)
 |\Psi_\Omega\rangle\langle\Psi_\Omega|\right]
-=\frac{R_i}{\Tr\Omega},\qquad
+&=R_i/\Tr\Omega,\\
 \Tr_A\!\left[(P_i^{(1)}\otimes\id)
 |\Psi_\Omega\rangle\langle\Psi_\Omega|\right]
-=\frac{S_i}{\Tr\Omega}.
+&=S_i/\Tr\Omega.
+\end{aligned}
 \]
 The transpose is required because
 \(\Tr_A[(P\otimes\id)|\Omega_2\rangle\langle\Omega_2|]=P^T\) for
 \(|\Omega_2\rangle=|00\rangle+|11\rangle\).
 
-Rank-one \(\Omega\), zero terms, and repeated rays require separate
-bookkeeping. If
-\(\Omega=|\omega\rangle\langle\omega|\) has rank one, every nonzero summand
-is collinear with \(\Omega\), so
-\[
-R_i=\rho_i\Omega,\quad S_i=\sigma_i\Omega,\qquad
-\rho_0+\rho_1=\sigma_0+\sigma_1=1.
-\]
-Put \(|\widehat\omega\rangle=|\omega\rangle/\sqrt{\Tr\Omega}\) and use the
-product state \(|0\rangle\otimes|\widehat\omega\rangle\). For input \(0\),
-take the first projector onto
-\(\sqrt{\rho_0}|0\rangle+\sqrt{\rho_1}|1\rangle\); for input \(1\), take the
-first projector onto
-\(\sqrt{\sigma_0}|0\rangle+\sqrt{\sigma_1}|1\rangle\). The complementary
-projectors give the second outcomes. This realizes both arbitrary binary
-weight vectors. Zero terms
-receive zero projectors. Collinear terms are combined only within their
-retained output labels; if the same geometric ray occurs under different
-labels, classical splitting restores those labels branchwise. Thus no
-outcome probability is lost when repeated rays are removed.
+A one-versus-one relation \(r=s\) lifts to a single rank-one operator
+\(\Omega\). It is reproduced by the product state with Bob's factor
+\(\Omega/\Tr\Omega\) and a deterministic output of Alice for each input. If a
+combined ray came from several output labels, split the component classically in
+proportion to their contributions, which restores the labels.
 
-Give this circuit strategy shared weight \(\Tr\Omega\). Circuit elimination
-preserves total trace, so the weights sum to one. The retained output labels
-and fixed Bob PVMs reconstruct every original compressed vector and hence
-every joint probability. The shared variable records the binary-POVM
-decomposition choices, the circuit component, and any repeated-label split.
-Conditional on that single variable it fixes a state, both Alice PVMs, and
-both Bob PVMs simultaneously. This is one common decomposition of the
-complete behavior, not a separate decomposition for each input.
+Give each such component the shared weight \(\Tr\Omega\). Circuit elimination
+preserves total trace, so the weights sum to one. The components
+reproduce every original compressed vector and hence every joint probability.
+For each value of the shared variable the state, both Alice PVMs, and both Bob
+PVMs are fixed, so this is one decomposition of the complete behavior.
 \end{proof}
 
-\subsection{Extreme residual architecture}
+\subsection{Reduction to a binary and a ternary measurement}
 
 \begin{lemma}[Extreme points of a compact hull]
 \label{lem:extreme-hull}
@@ -594,8 +742,7 @@ If an extreme point \(p\) had a representation containing a
 positive-weight point \(k\ne p\), the weight of \(k\) would be less than
 one, and separating \(k\) from the normalized sum of the other terms would
 express \(p\) as a nontrivial convex combination of two distinct points.
-Hence every positive-weight point in the representation equals \(p\), and
-\(p\in K\).
+Hence \(p\in K\).
 \end{proof}
 
 \begin{lemma}[Common-span filtering]
@@ -606,21 +753,19 @@ H=\sum_a s_{a|0}M_{a|0}=\sum_a s_{a|1}M_{a|1}.
 \]
 For sufficiently small \(\eps>0\), define
 \[
-S_\pm=\id\pm\eps H,\quad
-r^\pm_{a|x}=1\pm\eps s_{a|x},
+\begin{aligned}
+S_\pm&=\id\pm\eps H,\qquad
+r^\pm_{a|x}=1\pm\eps s_{a|x},\\
+M^\pm_{a|x}&
+=r^\pm_{a|x}S_\pm^{-1/2}M_{a|x}S_\pm^{-1/2},\\
+q_\pm&=\Tr[(S_\pm\otimes\id)\rho],\\
+\rho_\pm&=
+(S_\pm^{1/2}\otimes\id)\rho(S_\pm^{1/2}\otimes\id)/q_\pm .
+\end{aligned}
 \]
-\[
-M^\pm_{a|x}
-=r^\pm_{a|x}S_\pm^{-1/2}M_{a|x}S_\pm^{-1/2}.
-\]
-With
-\[
-q_\pm=\Tr[(S_\pm\otimes\id)\rho],\qquad
-\rho_\pm=
-\frac{(S_\pm^{1/2}\otimes\id)\rho(S_\pm^{1/2}\otimes\id)}
-{q_\pm},
-\]
-the original complete behavior satisfies
+If \(p_\pm\) is the behavior of the strategy with Alice's effects
+\(M^\pm_{a|x}\), state \(\rho_\pm\), and Bob's effects unchanged, then
+the original behavior satisfies
 \[
 p=\frac{q_+}{2}p_++\frac{q_-}{2}p_-.
 \]
@@ -636,7 +781,7 @@ q_\pm p_\pm(a,b|x,y)=r^\pm_{a|x}p(a,b|x,y).
 Averaging the signs proves the identity for all inputs and outputs.
 \end{proof}
 
-\begin{theorem}[Residual-architecture reduction]
+\begin{theorem}[Reduction to the residual architecture]
 \label{thm:residual-reduction}
 If a Bell functional with two inputs per party has a strict qubit-POVM advantage over
 \(\Qbar^{\PVM}_2\), a global maximizing component may be chosen with:
@@ -646,11 +791,15 @@ If a Bell functional with two inputs per party has a strict qubit-POVM advantage
 \item one extremal ternary rank-one POVM on each party;
 \item local real measurement spans intersecting only in \(\R\id\).
 \end{enumerate}
-In particular, four-outcome extremal POVMs are unnecessary.
 \end{theorem}
 
+We call the configuration (i)--(iv) the \emph{residual architecture}. Both
+parties then have the same outcome structure, and four-outcome extremal
+POVMs do not occur.
+
 \begin{proof}
-Choose an extreme point \(p\) of the exposed maximizing face. Because an
+The behaviors in \(\Qbar^{\POVM}_2\) that maximize the functional form a face
+of this compact convex set. Choose an extreme point \(p\) of this face. Because an
 extreme point of a face is extreme in the whole convex set,
 \cref{lem:extreme-hull} supplies one unrandomized raw strategy realizing
 \(p\).
@@ -662,18 +811,13 @@ to equal \(p\). A product component is local and cannot attain a strict value
 above the PVM support; choose a pure entangled component. Its two reduced
 states have full rank.
 
-\emph{Extremal measurements.} For a fixed finite outcome alphabet, the POVM
-set is compact and convex in a finite-dimensional affine space. An elementary
-induction on the dimension of its smallest containing face shows that it is
-the convex hull of its extreme points: if a point is not extreme, extend a
-nontrivial line segment through it to the relative boundary in both
-directions, then apply the induction to the two proper faces containing the
-endpoints. Affine dependence reduces the resulting representation to a
-finite one. Apply such a decomposition to one input at a time while fixing
-the state and all other measurements. Again every positive-weight behavior
+\emph{Extremal measurements.} For a fixed finite outcome alphabet, the set of
+POVMs is compact, convex, and finite-dimensional, so every POVM is a finite
+mixture of extremal ones. Apply such a decomposition to one input at a time
+while fixing the state and all other measurements. Again every positive-weight behavior
 equals \(p\), so an extremal component may be retained for every input.
-Temporarily delete zero effects; they contribute no probabilities and their
-declared output labels can be reinserted at the end. Full-rank reduced states
+Delete zero effects; they contribute no probabilities, and their
+output labels can be reinserted at the end. Full-rank reduced states
 make every remaining outcome marginal strictly positive.
 For one party set
 \[
@@ -688,33 +832,17 @@ equal and \(H\) scalar. Thus
 V_0\cap V_1=\R\id.
 \]
 
-Since \(\dim_{\R}\Herm(2)=4\), one of \(V_0,V_1\) has dimension at most two.
-A one-dimensional span consists of scalar effects \(M_a=q(a)\id\), a stochastic
-postprocessing of the trivial PVM \(\{\id\}\); the deterministic-postprocessing
-step below then applies with \(P_+=\id\) and \(P_-=0\).
-Every two-dimensional real operator system containing \(\id\) has the form
-\(\operatorname{span}_{\R}\{\id,H\}\) for a nonscalar Hermitian \(H\).
-All of its elements commute. If
-\(H=h_+P_++h_-P_-\) is the spectral decomposition, every effect
-\(M_a=\alpha_a\id+\beta_aH\) equals
-\[
-M_a=q(a|+)P_++q(a|-)P_-,
-\]
-where \(q(a|\pm)=\alpha_a+\beta_a h_\pm\ge0\) and
-\(\sum_aq(a|\pm)=1\). Thus the POVM is a stochastic postprocessing of the
-binary spectral PVM \(\{P_+,P_-\}\).
+Since \(\dim V_0+\dim V_1-1\le\dim_{\R}\Herm(2)=4\), one of these spans has
+dimension at most two. A real span of this dimension that contains \(\id\)
+consists of commuting operators, so the effects of that measurement are diagonal
+in a common eigenbasis, and the measurement is a stochastic postprocessing of
+the corresponding PVM. A stochastic map is a mixture of deterministic ones.
+Because the measurement is extremal, it is a deterministic postprocessing of a PVM
+and hence itself a PVM. It is nondegenerate: if it were deterministic,
+that party would have only one nontrivial input, and the behavior would be local.
 
-\emph{Deterministic postprocessing.} A finite stochastic map is a convex
-combination of deterministic maps. It therefore decomposes \(p\) into
-behaviors obtained from deterministic relabelings of the spectral PVM.
-Extremality retains one component realizing \(p\); merging spectral
-projections and adding zero labels is again a PVM. Apply
-\cref{lem:common-span} once more to that realization, so its two final spans
-still intersect only in \(\R\id\). The PVM is nondegenerate: if it were
-deterministic, that party would have only one nontrivial input, and the
-behavior would be local.
-
-The other span has dimension at most three. Its nonzero effects are linearly
+This PVM spans two dimensions, so the span of the other measurement has dimension
+at most three. Its nonzero effects are linearly
 independent; otherwise \cref{lem:common-span} with \(H=0\) splits the extreme
 behavior. One nonzero effect would be \(\id\), a deterministic PVM. An
 extremal two-effect POVM is a PVM: diagonalizing one effect and perturbing
@@ -732,7 +860,7 @@ For an extremal qubit POVM, support-preserving perturbations give
 \sum_a\rank(M_a)^2\le4.
 \]
 The standard extremality criterion \cite{dariano2005,haapasalo2012} is
-reproved in \cref{app:extremal-povm} for completeness. With three nonzero
+proved in \cref{app:extremal-povm} for completeness. With three nonzero
 effects, any rank-two effect would make the rank-square sum at least
 \(4+1+1>4\); hence all three effects have rank one. Apply the argument to
 both parties, then reinsert any deleted zero-output labels. Reducing one
@@ -753,30 +881,27 @@ and set \(J=\operatorname{diag}(1,-1,-1,-1)\). Then
 \Tr(XY)=2x^Ty,
 \]
 where the second pairing is the ordinary Euclidean coordinate pairing.
-Nonzero positive rank-one effects are precisely future-null vectors:
+Positive rank-one operators correspond to future-null vectors:
 \(x_0>0\), \(x^TJx=0\).
 
 In the residual architecture label one party's two binary effects by
-\(E_1,E_2\) and ternary effects by \(E_3,E_4,E_5\). Set
+\(E_1,E_2\) and ternary effects by \(E_3,E_4,E_5\). The first four turn out to
+be a basis of \(\Herm(2)\), in which the effects and the identity have the
+coefficient vectors
 \[
-r_1=e_1,\ r_2=e_2,\ r_3=e_3,\ r_4=e_4,\quad
-r_5=(1,1,-1,-1)^T,\quad u=(1,1,0,0)^T.
+\begin{gathered}
+r_1=e_1,\quad r_2=e_2,\quad r_3=e_3,\quad r_4=e_4,\\
+r_5=(1,1,-1,-1)^T,\qquad u=(1,1,0,0)^T.
+\end{gathered}
 \]
-Their unique coefficient circuit, depicted in \cref{fig:circuit}, is
-\[
-r_1+r_2=r_3+r_4+r_5=u.
-\]
+The two normalization conditions become the single linear relation
+\begin{equation}
+\label{eq:circuit}
+r_1+r_2=r_3+r_4+r_5=u
+\end{equation}
+among these five vectors.
 
-\begin{figure}[t]
-\centering
-\input{figures/five_ray_circuit.tex}
-\caption{The local coefficient circuit after choosing four effects as an
-operator basis. The physical effects are future-null rays in a Lorentz
-metric.}
-\label{fig:circuit}
-\end{figure}
-
-The first four physical effects form a real basis of \(\Herm(2)\). Indeed,
+To see that the first four effects form a basis, note that
 \(E_1,E_2\) span the binary operator system \(V_0\), while the linearly
 independent ternary effects span \(V_1\). Since
 \(V_0\cap V_1=\R\id\), the quotient \(V_1/\R\id\) has dimension two.
@@ -802,32 +927,27 @@ The five effects lie on pairwise distinct rays: the ternary effects are
 linearly independent, and a ternary effect proportional to a binary one
 would lie in \(V_0\cap V_1=\R\id\). Two future-null vectors on distinct rays
 have positive Lorentz product.
-On the genuine residual stratum all distinct-ray products are therefore
-positive; in particular \(a,b,c,d,e>0\) and
-\[
-a+b,c+d,a+c,b+d<\frac12.
-\]
-
-\begin{definition}[Strict residual domain]
-\label{def:strict-residual}
-A metric \(g\) of the form \eqref{eq:metric} is \emph{strict residual} when
-it has signature \((1,3)\), \(u^Tgu=1\), and the five \(g\)-null coefficient
-rays are distinct and lie in one chosen future cone, oriented to contain
-\(u\). Under the signature hypothesis, the common-cone condition is
-equivalent to positivity of all products between distinct rays. In this
-normal form the resulting scalar inequalities are
-\[
+All products of distinct rays are therefore positive, which in this normal form
+reads
+\begin{equation}
+\label{eq:strict}
 a,b,c,d,e>0,\qquad
-a+b,c+d,a+c,b+d<\frac12.
-\]
-These inequalities alone do not imply signature \((1,3)\); the signature
-condition remains a separate requirement throughout.
-The genuine residual domain additionally requires \(P\) invertible,
-\(u^TPu=1\), all five incidences below, strictly positive marginals
-\(u^TPr_j\), and a full-rank reconstructed reduced state. These conditions
-exclude zero effects, repeated rays, product states, and loss of time
-orientation; all are open conditions around a genuine residual strategy.
+a+b,\;c+d,\;a+c,\;b+d<\tfrac12 .
+\end{equation}
+
+\begin{definition}[Residual domain]
+\label{def:strict-residual}
+A metric \(g\) of the form \eqref{eq:metric} is \emph{strict} if it has
+signature \((1,3)\) and satisfies \cref{eq:strict}. A pair \((P,g)\), with
+\(P\) a real \(4\times4\) matrix, is a \emph{residual point} if \(g\) is strict,
+\(P\) is invertible, \(u^TPu=1\), the five incidence equations
+\eqref{eq:incidence} below hold, and all marginals \(u^TPr_j\) are positive.
 \end{definition}
+
+The inequalities \eqref{eq:strict} alone do not imply the signature condition.
+Given that signature, they state that the five rays are distinct and lie in the
+future cone containing \(u\). All conditions except the normalization and the
+incidence equations are open.
 
 \begin{lemma}[Lorentz representation of a residual strategy]
 \label{lem:lorentz-representation}
@@ -883,10 +1003,8 @@ because
 \(\mathsf E_A(\mathsf E_A^TJ\mathsf E_A)^{-1}\mathsf E_A^T=J\).
 \end{proof}
 
-The complete table is
-\[
-p_{ij}=r_i^TPr_j,\qquad u^TPu=1.
-\]
+The complete table of the residual strategy is
+\(p_{ij}=r_i^TPr_j\) with \(u^TPu=1\).
 The final identity in \cref{lem:lorentz-representation} and
 \(\det\Xi\ne0\) show that \(P\) is invertible. With \(Q=g^{-1}\), nullness
 of Bob's five effects becomes
@@ -900,27 +1018,23 @@ F_j(P,g):=(Pr_j)^TQ(Pr_j)=0,\qquad j=1,\ldots,5.
 
 \begin{theorem}[Local physical completeness]
 \label{thm:physical-completeness}
-Near every genuine residual point, every nearby \((P,g)\) satisfying
-\eqref{eq:metric}, the five incidence equations \eqref{eq:incidence},
-normalization, Lorentz signature, and the strict time-orientation inequalities
-is realized by a genuine residual two-qubit strategy; positive marginals and
-full rank of the reduced state persist nearby. Every incidence tangent
-therefore integrates to a smooth two-sided physical curve.
+Let \((P_0,g_0)\) represent a strategy in the residual architecture. Every
+\((P,g)\) sufficiently close to it that satisfies \cref{eq:metric}, the five
+incidence equations \eqref{eq:incidence}, and \(u^TPu=1\) is realized by a
+two-qubit POVM strategy with table \(r_i^TPr_j\). Every tangent vector of the
+normalized incidence set at \((P_0,g_0)\) is the velocity of a smooth
+two-sided curve of such strategies.
 \end{theorem}
 
 \begin{proof}
-Because \(g\) has signature \((1,3)\), \(u^Tgu=1\), and the restriction to
-\(u^{\perp_g}\) is negative definite, choose at the reference metric three
-vectors spanning \(u^{\perp_g}\). For nearby metrics, project these fixed
-vectors by
-\[
-v\longmapsto v-(v^Tgu)u.
-\]
-They remain independent. Ordinary Gram--Schmidt for the positive inner
-product \(-g\) on \(u^{\perp_g}\) produces a smooth negative orthonormal frame:
-all denominators stay nonzero in a neighborhood of the reference point.
-Mapping \(u\) to the standard time vector and this frame to the three standard
-spatial vectors gives a smoothly varying \(\mathsf E_A\) with
+The signature of \(g\), the inequalities \eqref{eq:strict}, invertibility of
+\(P\), and positivity of the marginals are open conditions, so they hold
+near \((P_0,g_0)\). Since \(u^Tgu=1\), the metric \(g\) is negative definite on
+the \(g\)-orthogonal complement of \(u\). Gram--Schmidt orthogonalization with
+respect to \(-g\), applied to the projections \(v-(v^Tgu)u\) of three fixed
+vectors, gives an orthonormal frame of this complement that varies smoothly
+with \(g\). Mapping \(u\) and this frame to the standard basis gives a smoothly
+varying \(\mathsf E_A\) with
 \[
 \mathsf E_A^TJ\mathsf E_A=g,\qquad
 \mathsf E_Au=(1,0,0,0)^T.
@@ -945,12 +1059,8 @@ The circuit yields
 \[
 S_1+S_2=S_3+S_4+S_5=:\rho_A.
 \]
-Normalization is explicit:
-\[
-\Tr\rho_A=\Tr(S_1+S_2)
-=u^TPu=1.
-\]
-Full rank is open near the original point. Let
+Its trace is \(u^TPu=1\). It has full rank, because \(S_1\) and \(S_2\) are
+nonproportional rank-one operators by invertibility of \(P\). Let
 \(\Xi=\rho_A^{1/2}\) and set
 \[
 N_j^T=\Xi^{-1}S_j\Xi^{-\dagger}.
@@ -967,41 +1077,25 @@ Moreover
 \[
 \Tr(E_iS_j)=r_i^TPr_j,
 \]
-so every reconstructed probability is the trace of a product of positive
-operators and is nonnegative, including when that trace is zero.
+as required. No separate condition \(p_{ij}\ge0\) is needed, since these are
+traces of products of positive operators; some of them may vanish.
 
-The five incidence constraints and normalization have independent
-differentials by the calculation in \cref{prop:smooth}. The elementary
-regular-level-set construction is obtained by choosing six coordinates in
-which the constraint Jacobian is invertible and solving those coordinates as
-smooth functions of the remaining fourteen. In that local chart, every
-kernel vector of the constraint differential is the derivative of a straight
-coordinate line, hence integrates to a curve in the incidence set.
-Signature, time orientation, positive marginals, and full rank are open
-conditions, giving a two-sided physical curve for sufficiently small
-parameter values even when a joint probability is zero.
+By \cref{prop:smooth} below, the normalized incidence set is a smooth manifold
+near \((P_0,g_0)\), so each of its tangent vectors is the velocity of a smooth
+curve in the set, which consists of physical strategies for small parameter
+values.
 \end{proof}
-
-\paragraph{Formal scope of the local geometry.}
-The formal proof establishes the surjective constraint derivative,
-existence of differentiable feasible curves, and local physical
-reconstruction needed below. The full smooth \(14\)-dimensional manifold
-statement in the next proposition is retained as a manuscript argument;
-it is not a separate formal endpoint.
 
 \begin{proposition}[Smooth incidence manifold]
 \label{prop:smooth}
-Restricted to the open genuine residual stratum---in particular, where
-\(g\) has Lorentz signature, all strict time-orientation inequalities hold,
-and \(P\) is invertible---the normalized incidence space is a smooth real
-\(14\)-dimensional manifold.
+The residual points form a smooth real manifold of dimension \(14\), and the
+differentials of the six constraints \(F_1,\ldots,F_5\) and \(u^TPu\) are
+linearly independent at each of them.
 \end{proposition}
 
 \begin{proof}
-\[
-\nabla_PF_j=2QPr_jr_j^T.
-\]
-If a linear combination vanishes, invertibility of \(QP\) gives
+One has \(\nabla_PF_j=2QPr_jr_j^T\). If a combination of these gradients with
+coefficients \(\mu_j\) vanishes, invertibility of \(QP\) gives
 \[
 \sum_j\mu_jr_jr_j^T
 =\operatorname{diag}(\mu_1,\ldots,\mu_4)+\mu_5r_5r_5^T=0.
@@ -1012,13 +1106,6 @@ variation \(\delta P=P\) annihilates every \(dF_j\) but changes \(u^TPu\).
 There are \(16+4-5-1=14\) dimensions.
 \end{proof}
 
-\begin{remark}
-The proposition is local to the open stratum used by the residual equality
-proof;
-singular normalized incidence points outside that stratum are not asserted to
-be smooth. The projected behavior image has dimension at most \(14\); no claim
-of exact projected dimension is needed for the equality theorem.
-\end{remark}
 
 \section{Stationarity and strictly positive multipliers}
 \label{sec:multipliers}
@@ -1028,16 +1115,16 @@ collecting the original Bell coefficients into numbers
 \(\gamma_{ij}\), its restriction to the incidence coordinates is the linear
 objective
 \[
-\mathcal L_c(P):=\sum_{i,j}\gamma_{ij}r_i^TPr_j
-=\Tr(\mathsf B_c^TP),\qquad
-\mathsf B_c:=\sum_{i,j}\gamma_{ij}r_ir_j^T.
+\mathcal L_c(P)=\sum_{i,j}\gamma_{ij}r_i^TPr_j
+=\Tr(\mathsf B_c^TP),\quad
+\mathsf B_c=\sum_{i,j}\gamma_{ij}r_ir_j^T.
 \]
 Let \((P,g)\) represent a residual strategy attaining the global maximum of
 the Bell functional. By \cref{thm:physical-completeness}, every nearby point
 of the normalized incidence set is realized by a qubit POVM strategy with
 table \(r_i^TPr_j\), so \(\mathcal L_c\) has a local maximum at \((P,g)\) on
-that set, which is a smooth manifold there by \cref{prop:smooth}. The six
-constraint differentials are linearly independent. The Lagrange multiplier
+that set, which is a smooth manifold there. The six constraint differentials are
+linearly independent by \cref{prop:smooth}. The Lagrange multiplier
 rule therefore gives unique multipliers
 \(\alpha,\lambda_1,\ldots,\lambda_5\) with
 \begin{equation}
@@ -1058,9 +1145,8 @@ variation \(H\), that is,
 \(\lambda\in\ker\cD^T\), where \(\cD\) is defined in
 \cref{sec:second-variation}.
 
-The multiplier signs follow from deterministic replacements of one input.
-A complementary interpretation via finite POVM duality is given in
-\cref{app:duality}.
+The signs of the multipliers follow from replacing one input by a
+deterministic measurement.
 
 \begin{proposition}[Strict multiplier positivity]
 \label{prop:positive-multipliers}
@@ -1088,15 +1174,16 @@ terms cancel and all unchanged null rays drop out. Hence
 \mathcal L_c(P)-\mathcal L_c(PR_j)
 =2\lambda_j r_j^TSu.
 \end{equation}
-In the physical strict residual domain, \(Pr_j\) is future null and
-\(Pu\) is future timelike for \(Q\), so
+At a residual point, \(Pr_j\) is future null and
+\(Pu\) is future timelike for \(Q\), because they represent the rank-one
+operator \(S_j\) that Bob's outcome \(j\) steers and Alice's full-rank reduced state. Hence
 \(r_j^TSu=(Pr_j)^TQ(Pu)>0\).
 
 After the replacement, Bob has only one nondeterministic input. Its
 outcome can be used as a hidden variable: if that input is \(y_*\), take
 weight \(p_B(b|y_*)\), omit zero weights, and use Alice's response
-\(p(a,b|x,y_*)/p_B(b|y_*)\). Nonsignaling reproduces the deterministic
-input as well. Expanding the finite response distributions into
+\(p(a,b|x,y_*)/p_B(b|y_*)\). No-signaling ensures that the deterministic
+input is reproduced as well. Expanding the finite response distributions into
 deterministic choices expresses the whole behavior as a convex combination
 of identity-and-zero PVM strategies. Its score is therefore at most the
 PVM support value and strictly below \(\mathcal L_c(P)\).
@@ -1108,38 +1195,34 @@ for every \(j\). Since the first four rays span, \(\Lambda>0\).
 \label{sec:second-variation}
 
 This section computes the second variation of the Bell value along
-feasible curves and its inertia. The Lean development does not formalize
-the Hessian or its inertia. It constructs a compatible uphill direction,
-integrates it using a first-order implicit-function theorem, and combines
-an exact polynomial score-gap identity with its quadratic limit; see
-\cref{app:verification}.
+feasible curves and its inertia.
 
 A tangent metric variation has the form
 \[
-H(\dot a,\dot b,\dot c,\dot d)=
+H=
 \begin{pmatrix}
 0&0&\dot a&\dot b\\
 0&0&\dot c&\dot d\\
-\dot a&\dot c&0&\dot a+\dot b+\dot c+\dot d\\
-\dot b&\dot d&\dot a+\dot b+\dot c+\dot d&0
-\end{pmatrix}.
+\dot a&\dot c&0&\dot e\\
+\dot b&\dot d&\dot e&0
+\end{pmatrix},\qquad
+\dot e=\dot a+\dot b+\dot c+\dot d .
 \]
 Define
 \[
+\cD:H\longmapsto(y_1^THy_1,\ldots,y_5^THy_5),\qquad y_j=QPr_j,
+\]
+and, for \(y=(\eta_1,\eta_2,\eta_3,\eta_4)^T\),
+\[
 \Phi(y)=
 \begin{pmatrix}
-y_2(y_0+y_3)\\
-y_3(y_0+y_2)\\
-y_2(y_1+y_3)\\
-y_3(y_1+y_2)
-\end{pmatrix},
-\quad y_j=QPr_j,
+\eta_3(\eta_1+\eta_4)\\
+\eta_4(\eta_1+\eta_3)\\
+\eta_3(\eta_2+\eta_4)\\
+\eta_4(\eta_2+\eta_3)
+\end{pmatrix}.
 \]
-and
-\[
-\cD:H\longmapsto(y_1^THy_1,\ldots,y_5^THy_5).
-\]
-Then
+Since \(y^THy=2(\dot a,\dot b,\dot c,\dot d)\,\Phi(y)\),
 \[
 \rank\cD=\dim\operatorname{span}\{\Phi(y_1),\ldots,\Phi(y_5)\}.
 \]
@@ -1158,28 +1241,25 @@ dF_j
 &=2r_j^TSWr_j+y_j^THy_j.
 \end{aligned}
 \]
-Thus the first-order equations \(dF_j=0\) ask the metric differential
-\(\cD(H)\) to equal the vector with entries \(-2r_j^TSWr_j\).
-Finite-dimensional linear algebra says this equation is solvable exactly
-when its right side is orthogonal to \(K=\ker\cD^T\). Indeed,
-\(\operatorname{ran}\cD=(\ker\cD^T)^\perp\), because both spaces have
-dimension \(\rank\cD\). Therefore the Fredholm compatibility conditions are
+Thus the first-order equations \(dF_j=0\) require \(\cD(H)\) to equal the
+vector with entries \(-2r_j^TSWr_j\). For given \(W\) such an \(H\) exists
+exactly when this vector is orthogonal to \(K=\ker\cD^T\), that is, when
 \[
 \Tr(SW\Lambda_\mu)=0\quad(\mu\in K),
 \qquad
 \Lambda_\mu=\sum_j\mu_jr_jr_j^T.
 \]
-The compatible space
+The space of compatible \(W\),
 \[
 \mathcal H_K=
-\{W:\Tr(SW\Lambda_\mu)=0\ \forall\mu\in K\}
+\{W:\Tr(SW\Lambda_\mu)=0\ \forall\mu\in K\},
 \]
 has dimension \(16-k\). To see that the \(k\) displayed functionals are
 independent, suppose a combination indexed by \(\nu\in K\) vanishes for every
 \(W\). Then \(\Tr(SW\Lambda_\nu)=0\) for all \(W\), so
 \(\Lambda_\nu S=0\). The matrix \(S=P^TQP\) is invertible, and the map
 \(\nu\mapsto\Lambda_\nu=\sum_j\nu_jr_jr_j^T\) is injective by
-\cref{prop:smooth}; hence \(\nu=0\).
+the proof of \cref{prop:smooth}; hence \(\nu=0\).
 
 \begin{proposition}[Weighted second form]
 \label{prop:second-form}
@@ -1194,8 +1274,8 @@ and
 \[
 \operatorname{inertia}(q)=(4,12).
 \]
-Every positive-\(q\) compatible tangent can be adjusted to satisfy
-normalization without changing \(q\).
+Every compatible \(W\) can be adjusted to satisfy
+\(u^T\delta P\,u=0\) without changing \(q(W)\).
 \end{proposition}
 
 \begin{proof}
@@ -1204,9 +1284,8 @@ Differentiating \(g^{-1}\) twice and completing the square after
 \[
 D^2F_j=2(PWr_j)^TQ(PWr_j),
 \]
-and summing against \(\lambda_j\) yields the trace formula. The exact
-expansion is recorded in \cref{app:square-completion} and is among the
-identities checked by the symbolic scripts \cite{kriebel2026verification}.
+and summing against \(\lambda_j\) yields the trace formula. The
+expansion is given in \cref{app:square-completion}.
 
 The matrix \(S\) has signature \((1,3)\), while \(\Lambda>0\).
 Invertible congruences therefore reduce \(q\) to
@@ -1245,24 +1324,23 @@ The acceleration \(g''\) is again a metric variation, so
 \eqref{eq:lagrange-differential} applies to \((P'',g'')\). Since
 \(\mathcal L_c\) is linear,
 \[
-\frac{d^2}{dt^2}\mathcal L_c(P(t))\big|_{t=0}
-=d\mathcal L_c[(P'',g'')]
-=-\sum_j\lambda_j\,dF_j[(P'',g'')]
-=\sum_j\lambda_jD^2F_j=2q(W).
+\begin{aligned}
+\frac{d^2}{dt^2}\mathcal L_c(P(t))\Big|_{t=0}
+&=d\mathcal L_c[(P'',g'')]\\
+&=-\sum_j\lambda_j\,dF_j[(P'',g'')]\\
+&=\sum_j\lambda_jD^2F_j=2q(W).
+\end{aligned}
 \]
 The same identity applied to the velocity gives a vanishing first
 derivative. Hence local maximality requires \(q\le0\) on every normalized
 tangent.
 
-\section{Rank trichotomy and universal equality}
+\section{Proof of the two-setting equality}
 \label{sec:closure}
 
-\begin{figure}[t]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/rank_trichotomy.tex}}
-\caption{The exhaustive rank trichotomy for the metric differential.}
-\label{fig:trichotomy}
-\end{figure}
+Consider a residual global maximizer with value strictly above
+\(\beta_{\PVM}(c)\). The rank of \(\cD\) lies between \(0\) and \(4\), and we
+derive a contradiction for rank at least two, rank one, and rank zero in turn.
 
 \subsection{Rank at least two}
 
@@ -1279,49 +1357,40 @@ Bell second derivative, contradicting local maximality.
 
 \subsection{Rank one}
 
-The coefficient form of the metric differential is the quadratic map
-\[
-\Phi(y)=
-\bigl(y_2(y_0+y_3),\,y_3(y_0+y_2),\,
-y_2(y_1+y_3),\,y_3(y_1+y_2)\bigr)^T.
-\]
-
 \begin{proposition}[Projective fiber theorem]
 \label{prop:fiber}
-On the strict \(g\)-null quadric, the base locus of \(\Phi\) is exactly the
-five coefficient rays \([r_1],\ldots,[r_5]\). Away from the base locus,
-\(\Phi\) is projectively injective.
+Let \(g\) be strict. A nonzero \(g\)-null vector \(y\) satisfies \(\Phi(y)=0\)
+if and only if it is proportional to one of \(r_1,\ldots,r_5\). If \(x,y\) are
+\(g\)-null and \(\Phi(x)\) and \(\Phi(y)\) are nonzero and proportional, then
+\(x\) and \(y\) are proportional.
 \end{proposition}
 
-\begin{proof}
-As shown in \cref{app:fibers}, two distinct null rays with proportional
-nonzero images would span the same plane as two coefficient rays. On that
-plane the coefficient rays are the only null directions, and their images
-vanish. This excludes every such pair.
-\end{proof}
+The proof is given in \cref{app:fibers}. Two distinct null rays with proportional nonzero
+images would span the same plane as two of the rays \(r_j\), on which these are
+the only null directions; but their images vanish.
 
-If \(\rank\cD=1\), all nonzero \(\Phi(y_j)\) are projectively equal.
-The five \(y_j=QPr_j\) are distinct rays because \(QP\) is invertible.
-\Cref{prop:fiber} therefore permits at most one nonzero row of \(\cD\).
-Consequently
+If \(\rank\cD=1\), all nonzero \(\Phi(y_j)\) are proportional. The five vectors
+\(y_j=QPr_j\) are \(g\)-null by \cref{eq:incidence} and pairwise
+nonproportional because \(QP\) is invertible. \Cref{prop:fiber} therefore permits
+only one nonzero \(\Phi(y_j)\), say for \(j=j_0\). Consequently
 \[
-\ker\cD^T=\{\mu:\mu_{j_0}=0\}
+\ker\cD^T=\{\mu:\mu_{j_0}=0\},
 \]
-for some \(j_0\), which contains no strictly positive vector. This
+which contains no strictly positive vector. This
 contradicts \(\lambda_j>0\).
 
 \subsection{Rank zero}
 
-If \(\rank\cD=0\), every \(y_j\) belongs to the five-ray base locus.
-Since \(QP\) is invertible, the five \(y_j\) are pairwise nonproportional, so
+If \(\rank\cD=0\), then \(\Phi(y_j)=0\) for every \(j\). By \cref{prop:fiber},
 \[
 y_j=t_jr_{\pi(j)},\qquad t_j\ne0,
 \]
-for a permutation \(\pi\). Moreover \(u^Tgy_j=u^TPr_j>0\) is a Bob marginal
+for a permutation \(\pi\), again because the \(y_j\) are pairwise
+nonproportional. Moreover \(u^Tgy_j=u^TPr_j>0\) is a Bob marginal
 and \(u^Tgr_{\pi(j)}>0\), so every \(t_j\) is positive. Let
 \(\varepsilon=(1,1,-1,-1,-1)^T\). The \(4\times5\) matrix
 \([r_1\ \cdots\ r_5]\) has one-dimensional kernel
-\(\R\varepsilon\). Applying the invertible map \(QP\) to its circuit gives
+\(\R\varepsilon\). Applying \(QP\) to \cref{eq:circuit} gives
 \[
 \sum_j\varepsilon_jt_jr_{\pi(j)}=0.
 \]
@@ -1350,8 +1419,8 @@ combination of deterministic local behaviors, and hence belongs to
 \begin{proof}
 For \(i,j\in\{3,4,5\}\), define directly from the Bell table
 \[
-a_i:=p(1,i|0,1),\qquad b_i:=p(2,i|0,1),\qquad
-c_{ij}:=p(i,j|1,1).
+a_i=p(1,i|0,1),\quad b_i=p(2,i|0,1),\quad
+c_{ij}=p(i,j|1,1).
 \]
 Because \(P=g=g^T\), the other mixed block satisfies
 \[
@@ -1365,15 +1434,17 @@ Normalization and the two local circuits give
 \]
 \Cref{app:transport} constructs a matrix \(q_{ij}\) satisfying
 \[
-q_{ii}=0,\qquad 0\le q_{ij}\le c_{ij},\qquad
+0\le q_{ij}\le c_{ij},\qquad
 \sum_jq_{ij}=b_i,\qquad
-\sum_iq_{ij}=a_j.
+\sum_iq_{ij}=a_j,
 \]
+so that \(q_{ii}=0\).
 For each ordered ternary pair \((i,j)\), use the two deterministic branches
 \[
 \begin{array}{c|c|c|c}
-\text{weight}&\text{Alice binary}&\text{Bob binary}
-&\text{ternary outputs }(A,B)\\
+\text{weight}&\text{Alice}&\text{Bob}
+&\text{ternary}\\
+&\text{binary}&\text{binary}&\text{outputs}\\
 \hline
 q_{ij}&1&2&(i,j)\\
 c_{ij}-q_{ij}&2&1&(i,j).
@@ -1398,45 +1469,34 @@ deterministic branch.
 
 \subsection{Equality}
 
-\begin{theorem}[Universal two-input equality]
+\begin{theorem}[Two-input equality]
 \label{thm:two-input-equality}
-For every finite input-dependent output architecture
-\((A_0,A_1;B_0,B_1)\),
+For two settings per party and all finite output alphabets,
 \[
-\boxed{
 \Qbar^{\POVM}_2(\mathbf A,\mathbf B)
 =
 \Qbar^{\PVM}_2(\mathbf A,\mathbf B).
-}
 \]
 \end{theorem}
 
 \begin{proof}
-The PVM-to-POVM inclusion is immediate. Suppose the reverse inclusion failed.
-The nearest-point argument in \cref{lem:nearest} would give a Bell functional
-whose global POVM maximum strictly exceeds its PVM maximum. Choose an extreme
-point of its exposed maximizing face. By
-\cref{thm:residual-reduction}, a maximizing component lies in the genuine
-residual architecture. Its point \((P,g)\) is a local maximizer of
-\(\mathcal L_c\) on the normalized incidence set, so the stationarity
-identities of \cref{sec:multipliers} hold and
-\cref{prop:positive-multipliers} applies.
-
-The metric differential has rank \(0,1,2,3,\) or \(4\); \cref{fig:trichotomy}
-summarizes the three cases. Rank at least two has
-an uphill physical direction; rank one cannot carry the required positive
-multiplier; rank zero is PVM-simulable by \cref{prop:rank-zero}. Every case
-contradicts a strict value above the PVM support function.
+The inclusion of the PVM hull in the POVM hull is immediate. If the reverse
+inclusion failed, \cref{prop:support-functions} would give a Bell functional
+\(c\) with \(\beta_{\POVM}(c)>\beta_{\PVM}(c)\). By
+\cref{thm:residual-reduction} its maximum is attained by a strategy in the
+residual architecture, whose point \((P,g)\) is a local maximizer of
+\(\mathcal L_c\) on the normalized incidence set. \Cref{prop:positive-multipliers}
+applies, and the three cases above are contradictory: rank at least two gives a
+physical direction in which the Bell value increases, rank one excludes strictly
+positive multipliers, and rank zero places the behavior in the PVM hull.
 \end{proof}
-
-\section[An exact rational 3-by-2 separation]
-{An exact rational \(3\times2\) separation}
+\section{A rational \texorpdfstring{\(3\times2\)}{3-by-2} separation}
 \label{sec:separation}
 
-We exhibit a rational functional at the minimum architecture. Its CHSH
-term fixes the geometry near the qubit optimum, while a three-outcome
-measurement on Alice's third input exploits a state-discrimination
-advantage.
+We now exhibit a rational functional at the minimum architecture. Its CHSH
+term favors a highly entangled state and complementary measurements of Bob.
+Alice's third measurement then has to discriminate three of the states she can steer Bob's side to, a
+task for which a three-outcome POVM is better than any projective measurement.
 
 For this section take Alice inputs \(x=0,1,2\), Bob inputs \(y=0,1\), Alice
 labels \(a=0,1,2\), and Bob labels \(b=0,1\). Define signs
@@ -1449,47 +1509,36 @@ and correlators
 E_{xy}=\sum_{a,b}\alpha_a\beta_b\,p(a,b|x,y).
 \]
 For \(x=0,1\), Alice's labels \(0\) and \(2\) have identical coefficients
-and may be deterministically coarse-grained. Thus the common three-label
-notation is equivalent to the heterogeneous architecture
-\((2,2,3)\)-by-\((2,2)\).
+and may be merged. The numbers of outcomes are therefore effectively
+\((2,2,3)\) for Alice and \((2,2)\) for Bob.
 Set
 \begin{equation}
 \label{eq:bell-functional}
 \begin{aligned}
-\Bell(p)={}&10(E_{00}+E_{01}+E_{10}-E_{11})\\
-&+\frac35p(0,0|2,0)+\frac35p(1,1|2,0)
- +\frac45p(2,0|2,1).
+\Bell(p)={}&E_{00}+E_{01}+E_{10}-E_{11}\\
+&+\frac35\bigl[p(0,0|2,0)+p(1,1|2,0)\bigr]\\
+ &+\frac45p(2,0|2,1).
 \end{aligned}
 \end{equation}
-For this declared-output architecture, write
-\[
-\beta_{\POVM}(\Bell)
-:=\sup_{p\in\Qbar^{\POVM}_2}\Bell(p),\qquad
-\beta_{\PVM}(\Bell)
-:=\sup_{p\in\Qbar^{\PVM}_2}\Bell(p).
-\]
 
-\begin{theorem}[Exact fixed-qubit separation]
+\begin{theorem}[Qubit separation]
 \label{thm:separation}
-A qubit POVM strategy attains \(L_0=20\sqrt2+16/25\), and a second attains
-\(L_1=(16+8\sqrt{7813})/25\). Every qubit PVM strategy has
-\(\Bell\le289/10\). Consequently
+Qubit POVM strategies attain \(\Bell=L_0=2\sqrt2+16/25\) and
+\(\Bell=L_1=(16+2\sqrt{1258})/25\). Every qubit PVM strategy has
+\(\Bell\le173/50\). Consequently
 \[
  \beta_{\POVM}(\Bell)-\beta_{\PVM}(\Bell)
- \ \ge\ \frac{16\sqrt{7813}-1413}{50}>0.02517.
+ \ \ge\ L_1-\frac{173}{50}>0.0174.
 \]
-The exact optima are undetermined.
 \end{theorem}
 
-The first construction below uses a maximally entangled state.
-\Cref{app:strengthened} gives the second construction. We give a rational
-operator certificate for the projective bound and an independent analytic
-derivation of the weaker upper bound
-\[
- U=20\sqrt2+\frac35+\frac{4+3\sqrt2}{250}<L_0 .
-\]
+Here \(L_0\approx3.4684\) and \(L_1\approx3.4775\). The strategy for \(L_0\)
+uses a maximally entangled state and already proves the separation, because
+\(L_0>173/50\) is equivalent to \(8>2.82^2\). A numerical search over general
+qubit strategies found no value above \(L_1\) for POVMs and none above
+\(3.4567\) for PVMs, but we do not prove that these are the optima.
 
-\subsection{The simple exact strategy}
+\subsection{A strategy with a maximally entangled state}
 
 Let \(X,Z\) be Pauli matrices and
 \[
@@ -1508,17 +1557,15 @@ M_1&=(17\id-8X-15Z)/50,\\
 M_2&=(16\id+16X)/50.
 \end{aligned}
 \]
-The rank-one factorizations
+They sum to \(\id\), and the factorizations
 \[
-M_0=\frac1{25}\binom4{-1}(4,-1),\quad
-M_1=\frac1{25}\binom1{-4}(1,-4),\quad
-M_2=\frac8{25}\binom11(1,1)
+\begin{gathered}
+M_0=\tfrac1{25}\tbinom4{-1}(4,-1),\quad
+M_1=\tfrac1{25}\tbinom1{-4}(1,-4),\\
+M_2=\tfrac8{25}\tbinom11(1,1)
+\end{gathered}
 \]
-prove positivity. Direct addition of the displayed matrices gives
-\[
-M_0+M_1+M_2=\id,
-\]
-which proves normalization separately. Their nonzero eigenvalues are
+show that they are positive of rank one. Their nonzero eigenvalues are
 \(17/25,17/25,16/25\), so the measurement is not a PVM.
 
 The identity
@@ -1530,40 +1577,33 @@ gives CHSH value \(2\sqrt2\) and
 \[
 p(0,0|2,0)=p(1,1|2,0)=p(2,0|2,1)=\frac8{25}.
 \]
-Thus the simpler value
-\[
-L_0=20\sqrt2+\frac{16}{25}
-\]
-already exceeds \(U\), since
-\[
-L_0-U=\frac{3(2-\sqrt2)}{250}>0.
-\]
+The value of \(\Bell\) is therefore \(L_0=2\sqrt2+16/25\).
 
-At the ideal point the auxiliary term is a state-discrimination problem with
+For these measurements of Bob, the last three terms of \cref{eq:bell-functional}
+are a state-discrimination score \(\sum_i\Tr(W_iM_i)\) with
 \[
-W_0=\frac3{20}(\id+Z),\quad
-W_1=\frac3{20}(\id-Z),\quad
-W_2=\frac15(\id+X).
+W_0=\tfrac3{20}(\id+Z),\quad
+W_1=\tfrac3{20}(\id-Z),\quad
+W_2=\tfrac15(\id+X).
 \]
 The dual operator
 \[
 \Gamma=\frac8{25}\id+\frac2{25}X
 \]
 satisfies \(\Gamma\ge W_i\) and
-\((\Gamma-W_i)M_i=0\), so the POVM value is \(16/25\).
-Explicitly,
+\((\Gamma-W_i)M_i=0\), because
 \[
-\begin{aligned}
-\Gamma-W_0&=\frac1{50}\binom14(1,4),&
-\Gamma-W_1&=\frac1{50}\binom41(4,1),\\
-\Gamma-W_2&=\frac3{25}\binom1{-1}(1,-1),
-\end{aligned}
+\begin{gathered}
+\Gamma-W_0=\tfrac1{50}\tbinom14(1,4),\quad
+\Gamma-W_1=\tfrac1{50}\tbinom41(4,1),\\
+\Gamma-W_2=\tfrac3{25}\tbinom1{-1}(1,-1).
+\end{gathered}
 \]
-so dual feasibility is positive-semidefinite by inspection.
-Every one- or two-label qubit PVM support scores at most \(3/5\). The ideal
-discrimination advantage is therefore \(1/25\).
+Hence \(\Tr\Gamma=16/25\) is the largest score of any POVM. A
+qubit PVM has at most two nonzero effects, and the largest score is \(3/5\)
+for each of the three pairs of labels.
 
-\subsection{The rational projective bound}
+\subsection{The projective bound}
 
 A three-label qubit PVM has at most two nonzero projectors. Its support is
 therefore contained in \(\{0,2\}\), \(\{1,2\}\), or \(\{0,1\}\), including
@@ -1574,248 +1614,164 @@ between parties. For support contained in \(\{0,2\}\) put
 \(M_0=(\id+A_2)/2\), \(M_2=(\id-A_2)/2\). Expansion of
 \eqref{eq:bell-functional} gives the Bell operator
 \[
- \widehat{\Bell}_{02}=10\widehat S+
- \tfrac7{20}\id+\tfrac3{20}B_0+\tfrac15 B_1-\tfrac1{20} A_2
-   +\tfrac3{20}A_2 B_0-\tfrac15 A_2 B_1 .
+\begin{aligned}
+ \widehat{\Bell}_{02}={}&\widehat S+
+ \tfrac7{20}\id+\tfrac3{20}B_0+\tfrac15 B_1\\
+ &-\tfrac1{20} A_2+\tfrac3{20}A_2 B_0-\tfrac15 A_2 B_1 .
+\end{aligned}
 \]
-Use the ordered word vector
-\[
- W=(\id,A_0,A_1,A_2,B_0,B_1,A_0B_0,A_0B_1,A_1B_0,A_1B_1,A_2B_0,A_2B_1)^T .
-\]
+Use the ordered list of words
+\begin{equation}
+\label{eq:words}
+\begin{aligned}
+ W=(&\id,A_0,A_1,A_2,B_0,B_1,A_0B_0,\\
+ &A_0B_1,A_1B_0,A_1B_1,A_2B_0,A_2B_1).
+\end{aligned}
+\end{equation}
 The positive definite integer matrix \(G\) in \cref{app:sos-gram}
 satisfies the identity
 \[
- \frac{289}{10}\id-\widehat{\Bell}_{02}
-   =\frac1{600}\sum_{i,j}G_{ij}W_i^\dagger W_j\succeq0 .
+ \frac{173}{50}\id-\widehat{\Bell}_{02}
+   =\frac1{3000}\sum_{i,j}G_{ij}W_i^\dagger W_j\succeq0 .
 \]
 It follows by multiplying the listed words, using involutivity of each
 observable and commutation between parties. Certificates of this
 sum-of-squares form underlie the hierarchy of Navascu\'es, Pironio and
 Ac\'in \cite{navascues2007,navascues2008}. This one holds in every
-dimension when each setting is a two-outcome projective measurement; the
-qubit hypothesis enters only through the first sentence of this subsection.
-For support \(\{1,2\}\), label
-1 now denotes the \(+1\) outcome of \(A_2\). Substituting
-\((-A_1,-A_0,A_2,-B_0,B_1)\) for
-\((A_0,A_1,A_2,B_0,B_1)\) preserves \(\widehat S\) and gives the required
-Bell operator from \(\widehat{\Bell}_{02}\).
+dimension when each setting is a two-outcome projective measurement. The
+qubit hypothesis enters only by limiting Alice's third measurement to two
+nonzero outcomes.
+For support \(\{1,2\}\), let label \(1\) be the \(+1\) outcome of \(A_2\).
+The substitution
+\[
+(A_0,A_1,A_2,B_0,B_1)\mapsto(-A_1,-A_0,A_2,-B_0,B_1)
+\]
+preserves \(\widehat S\) and maps \(\widehat{\Bell}_{02}\) to the required
+Bell operator.
 For support \(\{0,1\}\), the auxiliary term is at most \(3/5\), since
 the two joint events in it are disjoint at the same input pair.
 The Tsirelson bound \(\widehat S\preceq2\sqrt2\,\id\) \cite{tsirelson1980}
-then gives \(20\sqrt2+3/5<289/10\).
-Taking expectations and using \cref{lem:convexification} proves the stated
-bound over the full PVM hull.
+then gives \(2\sqrt2+3/5<173/50\).
+Taking expectations and using \cref{lem:convexification} proves the
+bound for the full PVM hull.
 
-\subsection{An alternative analytic projective bound}
+\subsection{A better state and the tolerance to noise}
+\label{sec:noise}
 
-Write \(\Bell=10S+T\), where \(S=E_{00}+E_{01}+E_{10}-E_{11}\) is the
-expectation of the CHSH operator \(\widehat S\) and \(T\) is the auxiliary
-term. For a PVM strategy, the displayed CHSH observables are
-Hermitian unitaries, including possible values \(\pm\id\). If either
-party's two observables commute, the CHSH identity
-\[
-\widehat S^{\,2}
-=4\id-[A_0,A_1]\otimes[B_0,B_1]
-\]
-gives \(S\le2\). As \(T\le7/5\), one has \(\Bell\le20+7/5<U\).
-This covers scalar observables and the case of parallel or antiparallel
-Bloch axes. In the remaining case both parties have noncommuting pairs.
-
-Optimize the state to a pure state and put it in Schmidt form
+The value \(L_1\) is obtained from a slightly less entangled state. For
+\(0\le\eta<1\) let
 \[
 |\psi_\eta\rangle=
-\sqrt{\frac{1+\eta}{2}}|00\rangle+
-\sqrt{\frac{1-\eta}{2}}|11\rangle,\qquad0\le\eta\le1.
+\sqrt{\tfrac{1+\eta}{2}}|00\rangle+
+\sqrt{\tfrac{1-\eta}{2}}|11\rangle,\quad s=\sqrt{1-\eta^2}.
 \]
-Its correlation matrix is
+Bob measures \(B_0=X\), \(B_1=Z\), and Alice's first two observables are
+\((sX\pm Z)/\sqrt{1+s^2}\). Since \(\langle X\otimes X\rangle=s\),
+\(\langle Z\otimes Z\rangle=1\), and
+\(\langle X\otimes Z\rangle=\langle Z\otimes X\rangle=0\), the CHSH value is
+\(2\sqrt{1+s^2}=2\sqrt{2-\eta^2}\). Her third measurement is
 \[
-R=\operatorname{diag}(\sqrt{1-\eta^2},-\sqrt{1-\eta^2},1).
+\begin{gathered}
+M_0=\tfrac12\begin{pmatrix}k^2&k\\k&1\end{pmatrix},\quad
+M_1=\tfrac12\begin{pmatrix}k^2&-k\\-k&1\end{pmatrix},\\
+M_2=\begin{pmatrix}1-k^2&0\\0&0\end{pmatrix},\quad
+k=\tfrac35\sqrt{\tfrac{1-\eta}{1+\eta}} .
+\end{gathered}
 \]
-If \(u=|\bm b_0\cdot\bm b_1|\) and
-\(\delta=2\sqrt2-S\), optimizing Alice's directions first gives
+These effects are positive of rank one and sum to \(\id\). They give
+\(p(0,0|2,0)=p(1,1|2,0)=8(1-\eta)/25\) and
+\(p(2,0|2,1)=(1-k^2)(1+\eta)/2=(8+17\eta)/25\), so that
 \[
-S\le
-\lVert R(\bm b_0+\bm b_1)\rVert+
-\lVert R(\bm b_0-\bm b_1)\rVert.
+\Bell=2\sqrt{2-\eta^2}+\frac{16+4\eta}{25}.
 \]
-The normalized sum and difference directions are orthogonal. Since the two
-largest eigenvalues of \(R^TR\) sum to \(2-\eta^2\), Cauchy--Schwarz gives
-\[
-S\le2\sqrt{2-\eta^2}
-\le2\sqrt2-\frac{\eta^2}{\sqrt2}.
-\]
-The last comparison follows by squaring two nonnegative sides; their squared
-difference is \(\eta^4/2\). Independently, \(R\) is a contraction, so
-\[
-\begin{aligned}
-S&\le\sqrt{2+2u}+\sqrt{2-2u}\\
-&=\sqrt{4+4\sqrt{1-u^2}}
-\le\sqrt{8-2u^2}
-\le2\sqrt2-\frac{u^2}{2\sqrt2}.
-\end{aligned}
-\]
-Here \(\sqrt{1-u^2}\le1-u^2/2\) and
-\(\sqrt{4-u^2}\le2-u^2/4\); the exact squared differences and their
-nonnegative right sides are recorded in
-\cref{app:separation-algebra}. Hence
-\begin{equation}
-\label{eq:deficit-bounds}
-S\le2\sqrt2-\frac{\eta^2}{\sqrt2},\qquad
-S\le2\sqrt2-\frac{u^2}{2\sqrt2},
-\end{equation}
-hence
-\[
-\eta\le2^{1/4}\sqrt\delta,\qquad
-u\le2^{3/4}\sqrt\delta.
-\]
+This concave function of \(\eta\) is stationary at \(\eta^2=8/629\), where
+\(\sqrt{2-\eta^2}=25\eta/2\) and \(\Bell=(16+629\eta)/25=L_1\). This completes
+the proof of \cref{thm:separation}.
 
-A ternary qubit PVM has one of the six labeled rank patterns obtained by
-permuting \((2,0,0)\) or \((1,1,0)\). For every singleton support and the
-pair \(\{0,1\}\), \(T\le3/5+2(\eta+u)/5\). A pair involving label \(2\)
-reduces to binary discrimination between
-\[
-\Pi(\bm v):=\frac12(\id+\bm v\cdot\bm\sigma),\qquad
-D=\operatorname{diag}\!\left(
-\sqrt{\frac{1+\eta}{2}},\sqrt{\frac{1-\eta}{2}}\right).
-\]
-Writing \(\widetilde{\bm b}_y\) for the reflection of \(\bm b_y\) induced by
-matrix transposition, the three score operators are
-\[
-K_0=\frac35D\Pi(\widetilde{\bm b}_0)D,\quad
-K_1=\frac35D\Pi(-\widetilde{\bm b}_0)D,\quad
-K_2=\frac45D\Pi(\widetilde{\bm b}_1)D.
-\]
-The reflection preserves \(z\)-coordinates, dot products, and \(u\). In a
-pair involving label \(2\), write the two selected score operators as
-\[
-K_{\bm n}=\frac35D \Pi(\bm n)D,\qquad
-K_{\bm m}=\frac45D \Pi(\bm m)D,
-\]
-and let \(F_\eta\) be the largest value of
-\(\Tr(K_{\bm n}\Pi)+\Tr[K_{\bm m}(\id-\Pi)]\) over projections \(\Pi\).
-With \(x=n_z\), \(y=m_z\), and \(r=\bm n\cdot\bm m\), \cref{app:separation-algebra}
-gives
-\[
-20F_\eta
-=7+\eta(3x+4y)
-+\sqrt{[-1+\eta(3x-4y)]^2+24(1-\eta^2)(1-r)}.
-\]
-The exact comparison
-\[
-F_\eta\le F_0(r)+\frac{2\eta}{5}
-\le\frac35+\frac25(\eta+u)
-\]
-is proved by the manifestly nonnegative polynomial certificate in
-\cref{app:separation-algebra}. Consequently
-\begin{center}
-\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Nonzero labels & Rank pattern & Bound used for \(T\)\\
-\midrule
-\(\{0\}\) & \((2,0,0)\) & \(\Tr K_0\le3(1+\eta)/10\)\\
-\(\{1\}\) & \((0,2,0)\) & \(\Tr K_1\le3(1+\eta)/10\)\\
-\(\{2\}\) & \((0,0,2)\) & \(\Tr K_2\le2(1+\eta)/5\)\\
-\(\{0,1\}\) & \((1,1,0)\) & \(\Tr(K_0+K_1)\le3/5\)\\
-\(\{0,2\}\) & \((1,0,1)\) & \(F_\eta\le3/5+2(\eta+u)/5\)\\
-\(\{1,2\}\) & \((0,1,1)\) & \(F_\eta\le3/5+2(\eta+u)/5\)\\
-\bottomrule
-\end{tabular}
-\end{center}
-Each of the first four displayed estimates is no larger than the common
-bound \(3/5+2(\eta+u)/5\). Therefore
-\[
-T\le\frac35+\frac25(\eta+u)
-\le\frac35+\kappa\sqrt\delta,
-\quad
-\kappa=\frac25(2^{1/4}+2^{3/4}),
-\]
-where \(\kappa^2=(16+12\sqrt2)/25\). Completing the square,
-\[
-\Bell\le20\sqrt2+\frac35+\kappa\sqrt\delta-10\delta
-\le20\sqrt2+\frac35+\frac{\kappa^2}{40}=U.
-\]
-This covers every state, support pattern, direction, relabeling, and
-degeneracy. \Cref{lem:convexification} covers shared randomness and
-postprocessing. A stronger algebraic strategy and its exact gap comparison
-are given separately in \cref{app:strengthened}.
+Mixing the state with white noise, \(v\psi_\eta+(1-v)\id/4\), makes the
+correlators vanish in the noise term and gives
+\(\Bell=vL_1+(1-v)(7-k^2)/20\). At the optimal \(\eta\) this exceeds the bound
+\(173/50\) for \(v>0.9945\). The certified advantage therefore tolerates
+\(0.55\%\) of white noise. The corresponding figures are \(0.25\%\) for the
+inequality of V\'ertesi and Bene with a maximally entangled state
+\cite{vertesi2010} and \(0.036\%\) for that of Zhu \emph{et al.}\
+\cite{zhu2026}, who point out the improvement of the noise tolerance as an
+open direction. With the numerical projective optimum in place of \(173/50\), our
+tolerance would be \(0.66\%\).
 
 \begin{corollary}[Minimum input architecture]
 \label{cor:minimality}
 Up to exchanging the parties, \(3\times2\) is the minimum input architecture
-for a strict fixed-qubit POVM-over-PVM Bell separation.
+for a strict qubit POVM-over-PVM Bell separation.
 \end{corollary}
 
 \begin{proof}
-With one input on either party every nonsignaling behavior is local, hence a
+With one input on either party every no-signaling behavior is local, so a
 deterministic PVM behavior maximizes every Bell functional. Two inputs on both
 parties are excluded by \cref{thm:two-input-equality}.
-\Cref{thm:separation} supplies an exact \(3\times2\) separation.
+\Cref{thm:separation} supplies a \(3\times2\) separation.
 \end{proof}
 
 \section{Discussion}
 
-The equality theorem optimizes over states and measurements jointly. In a
-two-setting Bell test a family of genuine nonprojective qubit measurements
-may produce a table that no single pair of projective devices can realize,
-as in \cref{rem:trine}. Permitting a shared classical variable suffices to
-recover the whole table with projective qubit strategies. At three settings
-one can use two to constrain the state and measurement axes while reserving
-the third for a discrimination task.
+With two settings per party, generalized measurements give no advantage in any
+Bell test on a pair of qubits. The result is a statement about optimized
+behaviors with shared randomness. It does not say that a given POVM can be
+simulated by projective measurements, and it does not say that a given state
+reaches the same violations with projective measurements, because the branches
+of the simulating mixture may use other states. Whether the equality holds for
+each fixed two-qubit state is a separate question that our proof does not
+address. The mechanism of the threshold is visible in \cref{sec:separation}:
+two settings can constrain the state and the other party's axes, and a third is
+then available for a discrimination task in which a three-outcome measurement
+is useful.
 
-The minimum in higher local dimensions, the exact qubit optima of
-\eqref{eq:bell-functional}, and the measurement choices that yield the most
-noise-tolerant separation at \(3\times2\) remain natural questions. For
-qutrits, numerical evidence suggests that general measurements do not raise
-the value of a two-setting, four-outcome inequality \cite{cai2016}, which
-is consistent with a two-setting equality beyond qubits. The perturbative
-program of Ref.~\cite{cerf2026} remains open there and for more than two
-parties. For the
-two-setting simulation the proof guarantees a finite ensemble. A practical
-algorithm to find such an ensemble for a given behavior, and sharp bounds on
-the amount of shared randomness it needs, would make the simulation
-constructive at experimentally relevant sizes.
+The equality has a practical side. For more than two outcomes, qubit bounds for
+two-setting inequalities were previously available for projective measurements or
+as numerical bounds \cite{brunner2008dim,moroder2013,navascues2015}, whereas \cref{thm:pr-bound,cor:two-angle} apply to
+arbitrary measurements and any number of outcomes. For CGLMP, tests with more outcomes certify Schmidt number three at
+a lower visibility of the ideal correlations.
+
+Several questions remain. For qutrits, numerical evidence suggests that general
+measurements do not raise the value of a two-setting, four-outcome inequality
+\cite{cai2016}, which is consistent with a two-setting equality beyond qubits.
+Neither that extension nor the case of more than two parties, both of which
+belong to the program of Ref.~\cite{cerf2026}, is settled here. Our proof
+guarantees a finite ensemble but does not construct it efficiently or bound the
+shared randomness it needs. Finally, the exact qubit optima of
+\cref{eq:bell-functional} and the most noise-tolerant \(3\times2\) separation
+are unknown.
 
 \section*{Data availability}
 
-The exact Bell coefficients, both physical strategies, the rational
-sum-of-squares certificate, the symbolic verification scripts, and the
-Lean~4 proof sources are available in a versioned public software
-snapshot \cite{kriebel2026verification}. The same revision includes the
-\href{https://github.com/AlecKriebel/Math/tree/9528ad33e13d4467704426d465795b774bff6495/qubit_povm_pvm_pra_review_20261122}{independent input checker and November verification records}.
-\Cref{app:verification} identifies the kernel-checked results and the
-auxiliary manuscript arguments.
+The Lean proofs, the Bell coefficients and qubit strategies in exact form, the
+sum-of-squares certificate, the verification scripts, and the data of
+\cref{fig:cglmp} are publicly available \cite{kriebel2026verification}.
+
+\section*{Use of artificial intelligence}
+
+The author directed the research and selected its claims, and used generative AI
+tools throughout. OpenAI ChatGPT and Codex assisted with mathematical
+exploration and derivations, literature search, programming, the Lean
+formalization, and writing; Codex (GPT-6 family) also assisted with a
+pre-submission revision. Anthropic Claude was used to review drafts. In
+particular, Claude Fable 5.2 and Claude Opus 5.6, both used through Claude Code,
+refereed the manuscript, checked its proofs, bibliography, and formal
+statements, and revised the text; Claude Opus 5.6 derived the bounds in
+\cref{thm:pr-bound,cor:cglmp} and the functional \eqref{eq:bell-functional} with its
+certificate and formal proof. Model versions were not recorded for every earlier
+session. The results were checked by independent derivations, exact arithmetic,
+numerical searches for counterexamples, and the Lean verification described in
+\cref{app:verification}. The author takes responsibility for the content of the
+manuscript.
 
 \section*{Competing interests and funding}
 
-The author declares no competing interests and received no external
-funding for this research.
+The author declares no competing interests and received no external funding.
 
-\section*{AI Use Disclosure}
-
-The author directed the research questions and selection of claims and
-used generative AI for mathematical exploration and derivations, literature
-review, writing, programming, and Lean formalization. OpenAI Codex
-(GPT-6 family) assisted with the pre-submission review and revision.
-Anthropic Claude (Claude Fable 5.2, used through Claude Code) then
-refereed the revised manuscript independently, audited the bibliography
-and the formal theorem statements against the text, and made the
-resulting corrections.
-The retained records for the earlier research stages do not identify
-the model versions. Verification included independent agent attempts to
-falsify the claims, exact arithmetic on the supplied states and Bell
-coefficients, and a pinned Lean build with checks of the physical theorem
-statements and their proof dependencies. The author takes responsibility
-for the manuscript.
-
-\appendix
+\bigskip
 \input{appendices.tex}
 
-\begingroup
-\small
-\setlength{\bibsep}{2pt}
-\bibliographystyle{unsrtnat}
 \bibliography{references}
-\endgroup
 
 \end{document}

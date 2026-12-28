@@ -4,9 +4,25 @@ This directory contains only the exact computational artifacts used by the
 minimum-setting classification. Numerical searches and conjecture-generation
 scripts are deliberately excluded from the proof runner.
 
+## `unit_weight_separation`
+
+This suite checks the \(3\times2\) separation stated in the current manuscript:
+the rational Bell functional whose CHSH term has weight one, both qubit-POVM
+strategies, the sum-of-squares certificate that bounds every projective qubit
+strategy by \(173/50\), and the white-noise threshold.
+
+## `two_setting_bounds`
+
+This suite checks the applications of the two-setting theorem to the CGLMP
+expressions: the residue form against the original definition, the local and
+relabeled-box maxima, the qubit strategies that attain the bound, and the values
+plotted in the figure of the manuscript. The proof for every number of outcomes
+is in the manuscript; the enumerations here are finite.
+
 ## `three_by_two_separation`
 
-This suite checks the explicit rational \(3\times2\) Bell functional, the
+Earlier manuscript versions used the same functional with CHSH weight ten. This
+suite checks the explicit rational \(3\times2\) Bell functional, the
 simple and strengthened algebraic qubit-POVM strategies, and the finite
 algebraic identities used in the global fixed-qubit PVM upper bound.
 
@@ -39,8 +55,9 @@ The runner:
 
 1. checks Python and the pinned SymPy version;
 2. verifies every exact source artifact against `SHA256SUMS.txt`;
-3. runs the exact \(3\times2\) separation verifier;
+3. runs the exact \(3\times2\) separation verifiers for both weights;
 4. runs the exact \(2\times2\) closure verifier;
-5. runs the rank-zero rational simulator.
+5. runs the rank-zero rational simulator;
+6. runs the CGLMP and relabeling checks.
 
 It performs no dependency installation and makes no network requests.

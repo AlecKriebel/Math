@@ -18,6 +18,8 @@ REQUIRED_MAIN={
  'Bell.at_most_two_input_equality','Bell.main_claims','Bell.minimum_inputs',
  'Bell.minimum_inputs_attained','Bell.no_two_input_strict_separation',
  'Bell.strengthened_attainment','Bell.main_claims_with_strengthening',
+ 'Bell.three_by_two_unit_separation','Bell.convex_projective_unit_upper',
+ 'Bell.unit_witness_value','Bell.unit_strengthened_attainment',
  'Bell.StochasticChannel.decomposition',
  'Bell.StochasticProcessing.behavior_decomposition',
  'Bell.StochasticProcessing.mem_convexPVM',

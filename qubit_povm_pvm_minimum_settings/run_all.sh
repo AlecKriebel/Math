@@ -65,9 +65,13 @@ for raw_line in manifest.read_text(encoding="utf-8").splitlines():
 print(f"Verified {checked} exact artifacts.")
 PY
 
-printf '%s\n' '== Exact 3x2 separation =='
+printf '%s\n' '== Weight-10 3x2 separation (earlier manuscript versions) =='
 "$python_bin" \
     "$project_dir/artifacts/three_by_two_separation/verify_exact.py"
+
+printf '%s\n' '== Unit-weight 3x2 separation used in the manuscript =='
+"$python_bin" \
+    "$project_dir/artifacts/unit_weight_separation/verify_exact.py"
 
 printf '%s\n' '== Exact 2x2 closure identities =='
 "$python_bin" \
@@ -76,5 +80,9 @@ printf '%s\n' '== Exact 2x2 closure identities =='
 printf '%s\n' '== Exact rank-zero construction =='
 "$python_bin" \
     "$project_dir/artifacts/two_by_two_closure/rank_zero_simulator.py"
+
+printf '%s\n' '== Two-setting CGLMP maxima and relabeling bounds =='
+"$python_bin" \
+    "$project_dir/artifacts/two_setting_bounds/verify_cglmp.py"
 
 printf '%s\n' '== All exact reproducibility checks passed =='

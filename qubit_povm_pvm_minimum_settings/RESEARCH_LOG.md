@@ -102,3 +102,11 @@ Corrected Definition 5.1: Lorentz signature is a separate requirement, not impli
 - 22:04 UTC (80%). An adversarial reading found that stationarity of the maximizer and the second derivative along curved feasible curves were asserted without derivation. Both derivations are now in Sections 7 and 8. Smaller imprecisions in the reductions, the rank-zero case and the verification appendix were repaired.
 - 22:32 UTC (92%). An independent numerical attack reproduced the sum-of-squares identity exactly, found no projective value above 28.8877 for the three-setting functional, and found no POVM-over-PVM gap in 7,845 two-setting functionals. The search detects the known three-setting advantage, so it is a meaningful control.
 - Remaining before submission (author decisions): name the AI tools used in the earlier research stages in the disclosure, and consider a DOI-bearing archive for the verification software. The [referee report](../qubit_povm_pvm_pra_referee_20261122/REFEREE_REPORT.md) lists the checks, changes and residual risks. No outside individual was contacted.
+
+
+## 2026-12-28 — third referee pass before PRA submission
+
+- 21:16 to 21:58 UTC (90% of the pass). Claude Opus 5.6 derived every proof again and found no error in a stated result. The changes concern significance, literature and presentation.
+- New consequences of the two-setting equality: an explicit qubit bound for every two-setting functional and the exact CGLMP qubit maximum 2 + (√2 − 1)d/(d − 1). Added Moroder et al. (2013), who had bounded the d = 3 value numerically, and the literature on binary correlations.
+- The three-by-two functional now has CHSH weight one. It has a new integer certificate for the bound 173/50, POVM values 2√2 + 16/25 and (16 + 2√1258)/25, a certified white-noise tolerance of 0.55%, and a Lean proof in three new modules. The weight-ten artifacts remain for the earlier versions.
+- The manuscript is now 18 two-column pages. Author decisions remaining: the title, a DOI-bearing archive for the code, and confirmation of the AI statement. The [referee report](../qubit_povm_pvm_pra_referee_20261228/REFEREE_REPORT.md) lists the checks and changes. No outside individual was contacted and no release was made.

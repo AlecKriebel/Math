@@ -34,12 +34,16 @@ cp "$paper_dir/main.tex" "$paper_dir/appendices.tex" "$paper_dir/references.bib"
 cp "$paper_dir"/figures/*.tex "$build_dir/figures/"
 cd "$build_dir"
 
+# Underfull boxes, deferred floats and the REVTeX journal-list notice are routine
+# in two-column layout. Anything else, including overfull boxes, is an error.
+problems='warning:|invalid utf|undefined (citation|reference|control sequence)|overfull'
+routine='float is stuck|deferred float stuck|infwarerr|jnrlst \(dependency: not reversed\)'
 for source in main review; do
     tectonic "$@" --keep-logs --keep-intermediates "$source.tex"
-    if grep -Eiq 'warning:|invalid utf|undefined (citation|reference|control sequence)|overfull|underfull' "$source.log" ||
-       grep -Eiq 'warning--|error message' "$source.blg"; then
-        echo "TeX or BibTeX warnings in $source:" >&2
-        grep -Ein 'warning:|warning--|error message|invalid utf|undefined (citation|reference|control sequence)|overfull|underfull' "$source.log" "$source.blg" >&2
+    if { grep -Ei "$problems" "$source.log" || true
+         grep -Ei 'warning--|error message' "$source.blg" || true
+       } | grep -Eiv "$routine" >&2; then
+        echo "TeX or BibTeX warnings in $source (listed above)." >&2
         exit 1
     fi
 done
@@ -68,4 +72,4 @@ fi
 for source in main review; do
     mv "$source.pdf" "$source.log" "$source.blg" "$paper_dir/"
 done
-echo 'Built warning-free main.pdf and review.pdf.'
+echo 'Built main.pdf and review.pdf without unexpected warnings.'

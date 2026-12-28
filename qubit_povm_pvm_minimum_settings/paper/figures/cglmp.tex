@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.98\columnwidth, height=0.74\columnwidth,
+  xlabel={number of outcomes \(d\)}, ylabel={\(I_d\)},
+  xmin=1.6, xmax=10.4, ymin=1.92, ymax=3.24,
+  xtick={2,...,10}, ytick={2,2.2,2.4,2.6,2.8,3,3.2},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  legend style={font=\footnotesize, draw=none, fill=none,
+    at={(0.98,0.03)}, anchor=south east, legend columns=1},
+  legend cell align=left, clip=false]
+\addplot[only marks, mark=square, mark size=1.9pt] coordinates {
+ (2,2.82843)(3,2.91485)(4,2.97270)(5,3.01571)(6,3.04970)
+ (7,3.07765)(8,3.10128)(9,3.12168)(10,3.13959)};
+\addplot[only marks, mark=triangle, mark size=2.3pt] coordinates {
+ (2,2.82843)(3,2.87293)(4,2.89624)(5,2.91054)(6,2.92020)
+ (7,2.92716)(8,2.93241)(9,2.93651)(10,2.93980)};
+\addplot[thick, mark=*, mark size=1.8pt] coordinates {
+ (2,2.82843)(3,2.62132)(4,2.55228)(5,2.51777)(6,2.49706)
+ (7,2.48325)(8,2.47339)(9,2.46599)(10,2.46024)};
+\addplot[dashed, domain=1.6:10.4, samples=2] {2};
+\node[font=\footnotesize, anchor=south west] at (axis cs:6.1,2.50) {qubits, exact};
+\node[font=\footnotesize, anchor=north west] at (axis cs:6.1,2.90) {maximally entangled};
+\node[font=\footnotesize, anchor=south east] at (axis cs:7.0,3.08) {largest eigenvalue};
+\node[font=\footnotesize, anchor=south west] at (axis cs:6.1,2.0) {local bound};
+\end{axis}
+\end{tikzpicture}
