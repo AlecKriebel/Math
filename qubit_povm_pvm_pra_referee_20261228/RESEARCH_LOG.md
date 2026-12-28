@@ -11,5 +11,6 @@ Times in UTC. Percentages estimate progress toward a manuscript ready to submit 
 | 21:44 | 70% | Acted on the cold referee's report: added the literature on binary correlations, and replaced the CHSH weight ten by one, which raises the certified noise tolerance to 0.55%. Proved the new separation in Lean. The falsification review found no wrong theorem or number; its text corrections are included. |
 | 21:51 | 80% | Installed the revision, the new exact checks and three Lean modules. The full Lean project and the contract files compile. The build of the line-numbered copy exposed a fault in the figure, now fixed. |
 | 21:58 | 90% | Rewrote the cover letter and submission notes, archived the searches, and wrote the referee report. |
+| 22:26 | 97% | Continuous integration passed on commit `5726159d` ([run 52394630291](https://github.com/AlecKriebel/Math/actions/runs/52394630291)): exact suite, both PDFs, a byte-identical upload archive, all Lean modules and contracts from source, the axiom audit, and the kernel replay of the main equality. The author decisions in the referee report remain. |
 
 No outside individual was contacted. No GitHub or Zenodo release was made.
