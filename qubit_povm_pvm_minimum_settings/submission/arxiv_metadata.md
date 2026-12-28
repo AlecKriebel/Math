@@ -10,4 +10,4 @@
 
 Use the [manuscript title and abstract](title_and_abstract.md). Upload the [TeX archive](arxiv_source.tar.gz). The manuscript’s data availability statement identifies the exact version of the Lean formalization and supporting verification materials.
 
-An earlier version of the preprint is available on [Zenodo](https://doi.org/10.5281/zenodo.21699161).
+The preprint, proofs and data are archived on [Zenodo](https://doi.org/10.5281/zenodo.21699160). The first version, of July 2026, had the title *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.

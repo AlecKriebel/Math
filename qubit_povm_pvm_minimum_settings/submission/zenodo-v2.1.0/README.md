@@ -1,0 +1,34 @@
+# Zenodo version 2.1.0
+
+In July 2026 the paper was deposited as five separate Zenodo records, one per file. Published DOIs cannot be merged. This version puts everything into the record that holds the paper, [21699161](https://zenodo.org/records/21699161). Its DOI for all versions, [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160), always opens the latest version and is the one to cite.
+
+| File | Source |
+| --- | --- |
+| Paper | [paper/main.pdf](../../paper/main.pdf) |
+| Copy with line numbers | [paper/review.pdf](../../paper/review.pdf) |
+| LaTeX source | [arxiv_source.tar.gz](../arxiv_source.tar.gz) |
+| Verification archive | Built by [build_archive.py](build_archive.py) from committed files, with [its own README](ARCHIVE_README.md) |
+
+[zenodo-deposit.json](zenodo-deposit.json) holds the metadata and the file list. The archive is not committed, because it only repeats files of this repository.
+
+## Publish
+
+Run these from the repository root on the merged `main` branch. First set `publication_date` in the manifest to the current day.
+
+```sh
+python3 qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/build_archive.py
+python3 zenodo_deposit_tool/zenodo.py stage qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/zenodo-deposit.json --new-version-of 21699161
+python3 zenodo_deposit_tool/zenodo.py inspect qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/zenodo-deposit.json
+python3 zenodo_deposit_tool/zenodo.py publish qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/zenodo-deposit.json --confirm-id DRAFT_ID
+```
+
+Publication is permanent. `stage` prints the draft ID and changes nothing that is public. Do not make a GitHub release for this version, because that would create another separate DOI.
+
+## Mark the other four records
+
+The files in [superseded/](superseded/) add the relation "is obsoleted by 10.5281/zenodo.21699160" to records 21699069, 21699181, 21699205 and 21699224. They keep the existing links, files and DOIs. Apply each one after the new version is public, for example:
+
+```sh
+python3 zenodo_deposit_tool/zenodo.py update-metadata 21699069 qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/superseded/21699069.json --confirm-id 21699069
+python3 zenodo_deposit_tool/zenodo.py publish-metadata 21699069 --confirm-id 21699069
+```

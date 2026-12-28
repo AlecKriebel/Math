@@ -51,6 +51,157 @@ class FakeZenodo:
         return self.get(deposit_id)
 
 
+class FakeVersionedZenodo(FakeZenodo):
+    """Published record 100 (family 99) whose next draft, 123, inherits its files."""
+
+    def __init__(self):
+        super().__init__()
+        self.new_versions = 0
+        self.deleted = []
+        self.draft_id = 123
+        self.lose_response = False
+        self.records[100] = {"id": 100, "conceptrecid": "99", "submitted": True, "links": {},
+                             "metadata": {"title": "Old title"}, "doi": "10.5281/zenodo.100",
+                             "files": [self.file("old.pdf", b"old paper"), self.file("notes.txt", b"kept notes")]}
+
+    @staticmethod
+    def file(name, content):
+        return {"id": "id-" + name, "filename": name, "filesize": len(content),
+                "checksum": hashlib.md5(content).hexdigest()}
+
+    def new_version(self, record_id):
+        self.new_versions += 1
+        if self.draft_id not in self.records:
+            draft = copy.deepcopy(self.records[record_id])
+            del draft["doi"]
+            draft.update({"id": self.draft_id, "submitted": False,
+                          "links": {"bucket": "https://zenodo.org/api/files/test",
+                                    "html": "https://zenodo.org/deposit/123"}})
+            self.records[self.draft_id] = draft
+        if self.lose_response:
+            self.lose_response = False
+            raise zenodo.DepositError("connection lost")
+        answer = self.get(record_id)
+        answer["links"]["latest_draft"] = f"https://zenodo.org/api/deposit/depositions/{self.draft_id}"
+        return answer
+
+    def delete_file(self, deposit_id, file_id):
+        self.deleted.append((deposit_id, file_id))
+        record = self.records[deposit_id]
+        record["files"] = [item for item in record["files"] if item.get("id") != file_id]
+
+
+class NewVersionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        patcher = patch.object(zenodo, "STATE_DIR", root / "state")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        (root / "paper.pdf").write_bytes(b"new paper")
+        (root / "notes.txt").write_bytes(b"kept notes")
+        self.manifest = root / "deposit.json"
+        self.metadata = {"title": "New title", "description": "Abstract", "upload_type": "publication",
+                         "publication_type": "preprint", "creators": [{"name": "Kriebel, Alec"}]}
+        self.manifest.write_text(json.dumps({"metadata": self.metadata,
+                                            "files": [{"path": "paper.pdf"}, {"path": "notes.txt"}]}))
+        self.client = FakeVersionedZenodo()
+        patcher = patch.object(zenodo, "doi_status", return_value={"status": "not_resolved", "http_status": 404})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def call(self, command, **options):
+        args = argparse.Namespace(command=command, manifest=self.manifest, sandbox=False,
+                                  confirm_id=options.pop("confirm_id", None), check_doi=False, **options)
+        return zenodo.run(args, self.client)
+
+    def names(self, record_id):
+        return sorted(item["filename"] for item in self.client.records[record_id]["files"])
+
+    def test_replaces_inherited_files_resumes_and_leaves_the_old_version_alone(self):
+        before = copy.deepcopy(self.client.records[100])
+        staged = self.call("stage", new_version_of=100)
+        self.assertEqual((staged["id"], staged["new_version_of"]), (123, 100))
+        self.assertEqual(self.client.deleted, [(123, "id-old.pdf")])
+        self.assertEqual(self.names(123), ["notes.txt", "paper.pdf"])
+        self.assertEqual(self.client.records[123]["metadata"], self.metadata)
+        self.call("stage", new_version_of=100)
+        self.assertEqual((self.client.new_versions, self.client.uploads, self.client.creates), (1, 1, 0))
+        self.assertEqual(self.call("inspect")["all_versions_doi"], "10.5281/zenodo.99")
+        with self.assertRaisesRegex(zenodo.DepositError, "confirm-id"):
+            self.call("publish", confirm_id=100)
+        self.assertEqual(self.client.publishes, 0)
+        published = self.call("publish", confirm_id=123)
+        self.assertEqual(published["doi"], "10.5281/zenodo.123")
+        self.assertEqual(self.client.records[100], before)
+
+    def test_resume_needs_the_same_record(self):
+        self.call("stage", new_version_of=100)
+        for other in (None, 101):
+            with self.assertRaisesRegex(zenodo.DepositError, "different --new-version-of"):
+                self.call("stage", new_version_of=other)
+
+    def test_an_ordinary_draft_cannot_become_a_new_version(self):
+        self.manifest.write_text(json.dumps({"metadata": self.metadata, "files": [{"path": "paper.pdf"}]}))
+        self.call("stage")
+        with self.assertRaisesRegex(zenodo.DepositError, "different --new-version-of"):
+            self.call("stage", new_version_of=100)
+        self.assertEqual(self.client.new_versions, 0)
+
+    def test_lost_response_is_recovered_without_a_second_draft(self):
+        self.client.lose_response = True
+        with self.assertRaisesRegex(zenodo.DepositError, "connection lost"):
+            self.call("stage", new_version_of=100)
+        self.assertEqual(self.call("stage", new_version_of=100)["id"], 123)
+        self.assertEqual(sorted(self.client.records), [100, 123])
+
+    def test_unpublished_parent_and_wrong_drafts_are_rejected_before_any_change(self):
+        self.client.records[100]["submitted"] = False
+        with self.assertRaisesRegex(zenodo.DepositError, "not published"):
+            self.call("stage", new_version_of=100)
+        self.assertEqual(self.client.new_versions, 0)
+        self.client.records[100]["submitted"] = True
+        self.client.draft_id = 100
+        with self.assertRaisesRegex(zenodo.DepositError, "did not return a new draft"):
+            self.call("stage", new_version_of=100)
+        for change in ({"conceptrecid": "55"}, {"submitted": True}):
+            self.client.draft_id = 123
+            self.client.records[123] = {**copy.deepcopy(self.client.records[100]), "id": 123,
+                                        "submitted": False, **change}
+            with self.assertRaisesRegex(zenodo.DepositError, "not an unpublished version"):
+                self.call("stage", new_version_of=100)
+        self.assertEqual((self.client.deleted, self.client.uploads), ([], 0))
+
+    def test_files_added_elsewhere_are_never_deleted(self):
+        self.client.new_version(100)
+        for name, content, message in (("extra.txt", b"mine", "absent from manifest"),
+                                       ("paper.pdf", b"another paper", "Draft file differs")):
+            self.client.records[123]["files"].append(self.client.file(name, content))
+            with self.assertRaisesRegex(zenodo.DepositError, message):
+                self.call("stage", new_version_of=100)
+            self.assertIn(name, self.names(123))
+            self.client.records[123]["files"].pop()
+
+    def test_publish_stops_if_the_draft_left_the_record_family(self):
+        self.call("stage", new_version_of=100)
+        self.client.records[123]["conceptrecid"] = "55"
+        for command, options in (("stage", {"new_version_of": 100}), ("inspect", {}), ("publish", {"confirm_id": 123})):
+            with self.assertRaisesRegex(zenodo.DepositError, "intended record"):
+                self.call(command, **options)
+        self.assertEqual(self.client.publishes, 0)
+
+    def test_only_file_deletion_accepts_an_empty_reply(self):
+        connection = MagicMock()
+        connection.getresponse.return_value = SimpleNamespace(status=204, read=lambda maximum: b"")
+        client = zenodo.ZenodoClient("production", "private-token")
+        with patch.object(zenodo.http.client, "HTTPSConnection", return_value=connection):
+            client.delete_file(123, "a/b")
+            connection.putrequest.assert_called_once_with("DELETE", "/api/deposit/depositions/123/files/a%2Fb")
+            with self.assertRaises(zenodo.DepositError):
+                client.new_version(100)
+
+
 class DepositFlowTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

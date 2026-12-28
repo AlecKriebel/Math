@@ -21,4 +21,4 @@ The journal form should use the title, abstract, data availability statement and
 | [review.pdf](../paper/review.pdf) | Line-numbered version for review |
 | [cover_letter.md](cover_letter.md) | Cover letter text for the submission form |
 
-The earlier public preprint is [version 1.1.0 on Zenodo](https://doi.org/10.5281/zenodo.21699161). Cite the software snapshot listed in the current manuscript when identifying the Lean formalization.
+The preprint, the Lean proofs and the data share one [Zenodo DOI](https://doi.org/10.5281/zenodo.21699160), which opens the latest version. Version 1.1.0 of July 2026 has the DOI [10.5281/zenodo.21699161](https://doi.org/10.5281/zenodo.21699161) and the earlier title *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.

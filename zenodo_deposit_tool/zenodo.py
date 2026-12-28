@@ -206,7 +206,8 @@ class ZenodoClient:
         self.token = token
 
     def request(self, method: str, url: str, payload: dict | None = None,
-                file: Path | None = None, accept: str = "application/json") -> dict:
+                file: Path | None = None, accept: str = "application/json",
+                allow_empty: bool = False) -> dict:
         parsed = urlsplit(url)
         if parsed.scheme != "https" or parsed.hostname != self.host or parsed.port not in (None, 443) or parsed.username:
             raise DepositError("Refusing an API URL outside the selected Zenodo environment")
@@ -246,6 +247,8 @@ class ZenodoClient:
             result = None
         if not 200 <= status < 300:
             raise DepositError(response_error(status, result, body, self.token))
+        if allow_empty and not body:
+            return {}
         if len(body) > MAX_RESPONSE_BYTES or not isinstance(result, dict) or not result:
             raise DepositError("Unexpected or incomplete Zenodo JSON response; operation outcome "
                                "is unconfirmed. Inspect the saved draft/account before retrying")
@@ -270,6 +273,13 @@ class ZenodoClient:
 
     def publish(self, deposit_id: int) -> dict:
         return self.request("POST", self.base + f"/api/deposit/depositions/{deposit_id}/actions/publish")
+
+    def new_version(self, record_id: int) -> dict:
+        return self.request("POST", self.base + f"/api/deposit/depositions/{record_id}/actions/newversion")
+
+    def delete_file(self, deposit_id: int, file_id: str) -> None:
+        self.request("DELETE", self.base + f"/api/deposit/depositions/{deposit_id}/files/{quote(file_id, safe='')}",
+                     allow_empty=True)
 
     def edit(self, deposit_id: int) -> dict:
         return self.request("POST", self.base + f"/api/deposit/depositions/{deposit_id}/actions/edit")
@@ -375,6 +385,58 @@ def local_state(path: Path, environment: str) -> tuple[Path, dict | None]:
     return place, state
 
 
+def concept_id(deposit: dict) -> str:
+    value = str(deposit.get("conceptrecid") or "")
+    if not value.isdigit():
+        raise DepositError("Zenodo did not return the record's version family (conceptrecid)")
+    return value
+
+
+def start_new_version(client: ZenodoClient, record_id: int, summary: dict) -> tuple[dict, dict]:
+    """Open the unpublished next version of a published record; return its state and deposit.
+
+    Zenodo answers this action with the published record and links to the draft.
+    Repeating it returns the same draft, so a lost response is safe to repeat.
+    """
+    parent = client.get(record_id)
+    validate_record(parent, record_id)
+    if not parent["submitted"]:
+        raise DepositError(f"Record {record_id} is not published; a new version needs a published record")
+    family = concept_id(parent)
+    link = str(client.new_version(record_id).get("links", {}).get("latest_draft") or "")
+    match = re.fullmatch(r"https://[^/]+/api/(?:deposit/depositions|records)/(\d+)(?:/draft)?", link)
+    if not match or int(match.group(1)) == record_id:
+        raise DepositError(f"Zenodo did not return a new draft for record {record_id}; use its latest version")
+    draft_id = int(match.group(1))
+    draft = client.get(draft_id)
+    validate_record(draft, draft_id)
+    if draft["submitted"] or concept_id(draft) != family:
+        raise DepositError(f"Draft {draft_id} is not an unpublished version of record {record_id}")
+    summary["new_version_of"] = record_id
+    # Only these copies of already published files may be removed from the draft.
+    inherited = {name: str(item.get("checksum", "")).lower().removeprefix("md5:")
+                 for name, item in server_files(parent).items()}
+    return {"id": draft_id, "new_version_of": record_id, "conceptrecid": family,
+            "inherited_md5": inherited}, draft
+
+
+def remove_inherited_files(client: ZenodoClient, state: dict, deposit: dict, files: list[dict]) -> dict:
+    """Drop the previous version's files from a new-version draft unless the manifest repeats them."""
+    wanted = {f["name"]: f for f in files}
+    removed = False
+    for name, item in server_files(deposit).items():
+        if name in wanted and matching_file(item, wanted[name]):
+            continue
+        checksum = str(item.get("checksum", "")).lower().removeprefix("md5:")
+        if not checksum or state["inherited_md5"].get(name) != checksum:
+            continue  # Not from the published version: the usual conflict checks report it.
+        if not isinstance(item.get("id"), str) or not item["id"]:
+            raise DepositError(f"Zenodo returned no file ID for {name}")
+        client.delete_file(state["id"], item["id"])
+        removed = True
+    return client.get(state["id"]) if removed else deposit
+
+
 def published_summary(summary: dict, deposit: dict, state: dict, place: Path,
                       environment: str, check_doi: bool) -> dict:
     raw_doi = deposit.get("doi") or deposit.get("metadata", {}).get("doi")
@@ -422,11 +484,18 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
     if client is None:
         client = ZenodoClient(environment, token_for(environment))
     if args.command == "stage":
+        parent_id = getattr(args, "new_version_of", None)
+        if state and parent_id != state.get("new_version_of"):
+            raise DepositError("The saved draft was started with a different --new-version-of value")
         if state:
             deposit = client.get(state["id"])
             validate_record(deposit, state["id"])
             if deposit.get("submitted"):
                 raise DepositError("Local draft is already published")
+        elif parent_id is not None:
+            started, deposit = start_new_version(client, parent_id, summary)
+            state = {"manifest": str(path), "environment": environment, **started}
+            save_state(place, state)
         else:
             try:
                 deposit = client.create(metadata)
@@ -444,6 +513,10 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
                                    "Retain this ID and reconcile it before restaging") from exc
             validate_record(deposit, deposit_id)
         deposit_id = state["id"]
+        if "new_version_of" in state:
+            if concept_id(deposit) != state["conceptrecid"]:
+                raise DepositError("The draft no longer belongs to the intended record")
+            deposit = remove_inherited_files(client, state, deposit, files)
         remote_files = server_files(deposit)
         expected = {f["name"] for f in files}
         extra = set(remote_files) - expected
@@ -469,6 +542,11 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         raise DepositError("No saved draft for this manifest/environment; run stage first")
     deposit = client.get(state["id"])
     validate_record(deposit, state["id"])
+    if "new_version_of" in state:
+        if concept_id(deposit) != state["conceptrecid"]:
+            raise DepositError("The saved draft does not belong to the intended record")
+        summary.update({"new_version_of": state["new_version_of"],
+                        "all_versions_doi": f"10.5281/zenodo.{state['conceptrecid']}"})
     if args.command == "inspect":
         summary["metadata_normalizations"] = verify(deposit, metadata, files)
         if deposit.get("submitted"):
@@ -519,6 +597,9 @@ def main() -> int:
         sub.add_argument("--sandbox", action="store_true", help="Use sandbox.zenodo.org and its separate token")
         if command == "inspect":
             sub.add_argument("--check-doi", action="store_true", help="Also check public DOI resolution")
+        if command == "stage":
+            sub.add_argument("--new-version-of", type=int, metavar="ID",
+                             help="Stage a new version of this published record instead of a new record")
         if command == "publish":
             sub.add_argument("--confirm-id", type=int, required=True)
     for command in ("metadata", "update-metadata", "publish-metadata", "discard-metadata"):

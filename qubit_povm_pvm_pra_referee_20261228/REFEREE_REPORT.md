@@ -1,10 +1,10 @@
-# Referee report on *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*
+# Referee report on *Projective measurements suffice for qubits in two-setting Bell experiments*
 
-**Date.** 28 December 2026. **Version reviewed.** Commit `c5f71117`, a 33-page single-column manuscript. **Reviewer.** Claude Opus 5.6 (Anthropic), working in Claude Code, with three separate AI sub-reviews: prior art, a cold reading by a referee who had not seen earlier reviews, and an attempt to falsify the revised draft. No person outside the project was contacted.
+**Date.** 28 December 2026. **Version reviewed.** Commit `c5f71117`, a 33-page single-column manuscript titled *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*. **Reviewer.** Claude Opus 5.6 (Anthropic), working in Claude Code, with three separate AI sub-reviews: prior art, a cold reading by a referee who had not seen earlier reviews, and an attempt to falsify the revised draft. No person outside the project was contacted.
 
 **Assessment of the version reviewed.** The mathematics is correct. As it stood, I expected a request for major revision, or rejection for limited interest. The main theorem was presented as a structural fact without a consequence a reader could use, the closest literature was missing, the three-by-two example tolerated almost no noise, and the proof was hard to find in 33 pages.
 
-**Assessment after the changes below.** Ready to submit, subject to the author decisions at the end. No review can guarantee acceptance.
+**Assessment after the changes below.** Ready to submit, subject to the author's confirmation of the AI statement. No review can guarantee acceptance.
 
 ## What was checked
 
@@ -32,7 +32,7 @@ The searches are evidence and not proof. They are kept in [numerics](numerics/),
 
 3. **Moroder et al. (Phys. Rev. Lett. 111, 030501) was missing.** They obtained the d = 3 qubit value as a numerical upper bound in 2013. The previous text and cover letter presented this case as open except for a conjecture. A referee who knew that paper would have objected. The manuscript now claims an analytic proof at d = 3 and the values for larger d.
 4. **The work on binary correlations was missing.** Kleinmann and Cabello and later papers study correlations that arise from two-outcome measurements. The two-setting theorem says that qubit correlations are of this kind. This also gives a consequence for the experiment of Hu et al., whose reported violation excludes all qubit models under its assumptions.
-5. The software citation pointed to a commit without the new material and now points to one that contains it.
+5. The software citation pointed to a commit without the new material. It now gives the Zenodo DOI that always opens the latest version, and a commit that contains the material.
 
 ### Presentation
 
@@ -50,6 +50,6 @@ The searches are evidence and not proof. They are kept in [numerics](numerics/),
 
 ## Decisions for the author
 
-1. **Title.** I left it unchanged. A title that states the result would serve the paper better, for example *Projective measurements suffice for qubits in two-setting Bell experiments*.
-2. **Archive for the code.** The manuscript cites a fixed GitHub commit. A Zenodo release would give it a DOI, which journals prefer. A release is permanent, so none was made.
-3. **AI statement.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.
+1. **Title: decided.** The author chose the title above, which states the main result.
+2. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
+3. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.

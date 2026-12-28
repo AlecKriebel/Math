@@ -2,9 +2,9 @@
 
 Dear Editors,
 
-Please consider the manuscript **“Minimum Bell-Setting Complexity for Qubit
-POVM–PVM Separation”** for publication as a Regular Article in *Physical
-Review A* (quantum information science).
+Please consider the manuscript **“Projective measurements suffice for qubits in
+two-setting Bell experiments”** for publication as a Regular Article in
+*Physical Review A* (quantum information science).
 
 **The question.** At fixed local dimension, generalized measurements (POVMs) are
 more general than projective ones. Gisin asked whether a Bell inequality can
@@ -47,9 +47,11 @@ derivations, programming, formalization, writing, and pre-submission review.
 The manuscript contains a statement that names the tools and their roles. I
 directed the work and take full responsibility for its content.
 
-**Prior posting.** An earlier version is public as a preprint
-(https://doi.org/10.5281/zenodo.21699161). The manuscript has not been published
-and is not under consideration elsewhere.
+**Prior posting.** The manuscript is public as a preprint on Zenodo, together
+with the proofs and data (https://doi.org/10.5281/zenodo.21699160). Its first
+version, of July 2026, had the title “Minimum Bell-Setting Complexity for Qubit
+POVM–PVM Separation”. The manuscript has not been published in a journal and is
+not under consideration elsewhere.
 
 Sincerely,
 

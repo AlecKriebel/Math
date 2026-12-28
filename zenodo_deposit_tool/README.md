@@ -38,7 +38,19 @@ Metadata fields must match exactly, with narrow representation exceptions. For p
 
 If the publication response is lost, the tool attempts one read-back, never an automatic second publication request. If it confirms publication, it returns the verified receipt. Otherwise it reports the outcome as unconfirmed and directs you to `inspect`. Repeating `publish` with the same confirmation ID returns an already-published record without another POST, provided its metadata and files still match. If local receipt writing fails, output still reports confirmed publication with `receipt_saved: false` and a recovery warning; retain that output and use `inspect` after fixing local storage.
 
-Add `--sandbox` to **every** command in a sandbox run. Sandbox and production draft state and tokens are separate. Use the sandbox to test API behavior, though its deposits and test DOIs can be wiped. The tool currently handles new deposits, not creating a new version of an existing published record. If a draft already has conflicting or extra files, it stops rather than silently replacing them. If the local state file is lost after draft creation, find and reconcile that draft in the Zenodo account before rerunning `stage` to avoid duplicates.
+Add `--sandbox` to **every** command in a sandbox run. Sandbox and production draft state and tokens are separate. Use the sandbox to test API behavior, though its deposits and test DOIs can be wiped. If a draft already has conflicting or extra files, it stops rather than silently replacing them. If the local state file is lost after draft creation, find and reconcile that draft in the Zenodo account before rerunning `stage` to avoid duplicates.
+
+### Publish a new version of an existing record
+
+To add a version to a published record, instead of creating a separate one, pass the ID of its **latest** version when staging:
+
+```sh
+python3 zenodo_deposit_tool/zenodo.py stage path/to/zenodo-deposit.json --new-version-of 12345678
+python3 zenodo_deposit_tool/zenodo.py inspect path/to/zenodo-deposit.json
+python3 zenodo_deposit_tool/zenodo.py publish path/to/zenodo-deposit.json --confirm-id 12345999
+```
+
+The new version gets its own DOI, and the record's all-versions DOI (`all_versions_doi` in the output) then opens the new version. The published version keeps its files, metadata and DOI. The manifest describes the complete new version: Zenodo copies the previous files into the draft, and `stage` removes those copies unless the manifest lists the same file. It removes only copies whose name and checksum match the published version, so a file someone added to the draft stops the run instead. `stage` checks that the draft belongs to the requested record, and later commands check it again. Repeat the same `--new-version-of` value to resume an interrupted stage; asking Zenodo again for the next version returns the same draft. Use a new manifest file for each version.
 
 Zenodo API references: [developer guide](https://developers.zenodo.org/) and [sandbox](https://sandbox.zenodo.org/).
 
