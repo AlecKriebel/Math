@@ -12,7 +12,7 @@ Alec Kriebel, version 2.1.0. The paper is a separate file of the same Zenodo rec
 | `qubit_povm_pvm_minimum_settings/hardening_audit_20261024` | A script that replays the main theorem in an empty Lean kernel environment |
 | `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values, the examples of Section XI and the figure data printed in the paper from its source, longer versions of the proofs for these examples, exact checks of two of them, and numerical searches and bounds with their output |
 
-`SOURCE.txt` names the repository commit. The proofs, certificates and exact checks are the same as in commit `a8c26db27f83`, which the paper cites. `SHA256SUMS.txt` lists the checksum of every file.
+`SOURCE.txt` names the repository commit. The proofs, certificates and exact checks are the same as in commit `b2433dd4acb0`, which the paper cites. `SHA256SUMS.txt` lists the checksum of every file.
 
 ## Check the files
 
