@@ -13,7 +13,13 @@ In July 2026 the paper was deposited as five separate Zenodo records, one per fi
 
 ## Publish
 
-Run these from the repository root on `main`. First set `publication_date` in the manifest to the current day and commit it, because the archive is built only from committed files.
+The archive is built only from committed files, and it names the commit. So prepare that commit first:
+
+1. Set `publication_date` in the manifest to the current day.
+2. Refresh the checksum lists: `python3 qubit_povm_pvm_minimum_settings/version2_completion_20260921/refresh_repository_manifests.py`.
+3. Commit and push.
+
+Then run these from the repository root on `main`, one at a time:
 
 ```sh
 python3 qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/build_archive.py
@@ -22,7 +28,9 @@ python3 zenodo_deposit_tool/zenodo.py inspect qubit_povm_pvm_minimum_settings/su
 python3 zenodo_deposit_tool/zenodo.py publish qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/zenodo-deposit.json --confirm-id DRAFT_ID
 ```
 
-Publication is permanent. `stage` prints the draft ID and changes nothing that is public. Do not make a GitHub release for this version, because that would create another separate DOI.
+`stage` prints the draft ID and changes nothing that is public. The tool remembers the draft for this checkout only, so run all steps in the same one. If the archive is built again after a new commit, delete the old copy from the draft on Zenodo before staging again.
+
+Publication is permanent. Do not make a GitHub release for this version, because that would create another separate DOI. The API that the tool uses for deposits cannot store the author role “Researcher” that version 1.1.0 shows, so version 2.1.0 has none.
 
 ## Mark the other four records
 

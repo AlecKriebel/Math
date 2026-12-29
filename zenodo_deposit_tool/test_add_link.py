@@ -29,7 +29,8 @@ class NativeZenodo:
 
     As in Zenodo's source: a save replaces metadata, custom fields and the preview choice,
     reports problems in "errors" instead of failing, and refuses vocabulary titles; the
-    draft is removed by publishing or discarding it.
+    draft is removed by publishing or discarding it. The older API (get) shows the files of
+    an open edit, and the current one lists the public files with the public record.
     """
 
     def __init__(self):
@@ -48,17 +49,22 @@ class NativeZenodo:
             "files": {"enabled": True, "default_preview": "paper.pdf", "order": []}}
         self.draft = None
         self.entries = [{"filename": "paper.pdf", "checksum": "a" * 32, "filesize": 42}]
+        self.draft_entries = None  # if an open edit has other files
         self.writes, self.lost, self.errors, self.spoil = [], {}, None, None
 
     # reading
     def get(self, record_id):
+        entries = self.draft_entries if self.draft and self.draft_entries else self.entries
         return {"id": record_id, "submitted": True, "state": "inprogress" if self.draft else "done",
-                "doi": "10.5281/zenodo.123", "metadata": {"title": "Old paper"}, "files": copy.deepcopy(self.entries)}
+                "doi": "10.5281/zenodo.123", "metadata": {"title": "Old paper"}, "files": copy.deepcopy(entries)}
 
     def native_get(self, record_id, draft=False):
         if draft and self.draft is None:
             raise zenodo.DepositError("Zenodo HTTP 404: no draft")
         source = copy.deepcopy(self.draft if draft else self.stored)
+        if not draft and source["files"]["enabled"]:
+            source["files"]["entries"] = {item["filename"]: {"key": item["filename"], "size": item["filesize"],
+                                                             "checksum": "md5:" + item["checksum"]} for item in self.entries}
         return {"id": str(record_id), "status": "published", **with_titles(source),
                 "access": {**source["access"], "status": "open"}}
 
@@ -92,6 +98,7 @@ class NativeZenodo:
     def native_publish(self, record_id):
         def effect():
             self.stored, self.draft = self.draft, None
+            self.entries, self.draft_entries = self.draft_entries or self.entries, None
             return self.native_get(record_id)
         return self.write("publish", effect)
 
@@ -198,12 +205,51 @@ class AddLinkTests(unittest.TestCase):
         self.assert_untouched()
 
     def test_changed_files_stop_the_publication(self):
-        def change(record):
-            self.client.entries[0]["checksum"] = "b" * 32
-        self.client.spoil = change
-        with self.assertRaisesRegex(zenodo.DepositError, "files changed"):
+        original, added = self.client.entries[0], {"filename": "new.txt", "checksum": "c" * 32, "filesize": 1}
+        for entries in ([{**original, "checksum": "b" * 32}], [original, added], [added]):
+            with self.subTest("changed while saving", entries=entries):
+                self.client = NativeZenodo()
+                self.client.spoil = lambda record: setattr(self.client, "draft_entries", entries)
+                with self.assertRaisesRegex(zenodo.DepositError, "files changed"):
+                    self.call()
+                self.assertNotIn("publish", self.client.writes)
+                self.assert_untouched()
+            for metadata in (self.before["metadata"], {**self.before["metadata"], "related_identifiers": [
+                    *self.before["metadata"]["related_identifiers"], LINK]}):
+                with self.subTest("changed in an open edit", entries=entries):
+                    self.client = NativeZenodo()
+                    self.client.draft = {**copy.deepcopy(self.before), "metadata": copy.deepcopy(metadata)}
+                    self.client.draft_entries = entries
+                    with self.assertRaisesRegex(zenodo.DepositError, "files changed"):
+                        self.call()
+                    self.assertNotIn("publish", self.client.writes)
+                    self.assert_untouched()
+
+    def test_a_repeat_does_not_hide_other_changes_published_by_an_unconfirmed_run(self):
+        publish = self.client.native_publish
+        def edited_in_the_browser(record_id):
+            self.client.draft["metadata"]["title"] = "Changed at the last moment"
+            return publish(record_id)
+        self.client.native_publish = edited_in_the_browser
+        with self.assertRaisesRegex(zenodo.DepositError, "not confirmed the new link .content differs"):
             self.call()
-        self.assertNotIn("publish", self.client.writes)
+        for confirm_id in (123, None):
+            with self.assertRaisesRegex(zenodo.DepositError, "also left other changes"):
+                self.call(confirm_id=confirm_id)
+        self.client.stored["metadata"]["title"] = "Old paper"
+        self.client.entries[0]["filesize"] += 1
+        with self.assertRaisesRegex(zenodo.DepositError, "also left other changes"):
+            self.call()
+        self.client.entries[0]["filesize"] -= 1
+        self.assertEqual((self.call(confirm_id=None)["state"], self.call()["state"], self.call()["state"]),
+                         ("unchanged", "published", "unchanged"))
+        self.assertEqual(self.client.writes, ["edit", "save", "publish"])
+        self.assert_only_link_added()
+
+    def test_a_refused_edit_is_reported_with_its_own_reason(self):
+        with patch.object(self.client, "native_edit", side_effect=zenodo.DepositError("Zenodo HTTP 403: Permission denied")):
+            with self.assertRaisesRegex(zenodo.DepositError, "Cannot open an edit of the record: Zenodo HTTP 403"):
+                self.call()
         self.assert_untouched()
 
     def test_wrong_arguments_and_unsupported_records_send_nothing(self):
@@ -211,6 +257,9 @@ class AddLinkTests(unittest.TestCase):
                           {"doi": "10.5281/a b"}, {"relation": "is-obsoleted by"}):
             with self.subTest(arguments), self.assertRaises(zenodo.DepositError):
                 self.call(**arguments)
+        with patch.object(self.client, "entries", [{"filename": "paper.pdf", "checksum": "?", "filesize": 42}]):
+            with self.assertRaisesRegex(zenodo.DepositError, "invalid remote filename/checksum/size"):
+                self.call()
         self.client.stored["files"] = {"enabled": False}
         with self.assertRaisesRegex(zenodo.DepositError, "only records with files"):
             self.call()

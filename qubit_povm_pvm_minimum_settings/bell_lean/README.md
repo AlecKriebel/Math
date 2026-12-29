@@ -41,7 +41,7 @@ python3 scripts/preflight_all.py
 
 Explicit operator-Hilbert, finite-label, and stochastic-output bridges are detailed in [MODEL_CONVENTIONS.md](docs/MODEL_CONVENTIONS.md).
 
-The model permits mixed states, input-dependent finite output alphabets, unused labels, zero/identity projectors, and finite shared randomness selecting complete state-and-measurement strategies. Equality concerns the convexified behavior sets. The attained values are not claimed to be exact global POVM optima. The precise manuscript correspondence and modelling conventions are recorded in the certification and independent review.
+The model has two parties, each holding one qubit. It permits mixed states, input-dependent finite output alphabets, unused labels, zero/identity projectors, and finite shared randomness selecting complete state-and-measurement strategies. Equality concerns the convexified behavior sets. The attained values are not claimed to be exact global POVM optima. The precise manuscript correspondence and modelling conventions are recorded in the certification and independent review.
 
 ## Evidence and provenance
 

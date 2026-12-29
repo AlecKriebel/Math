@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Recompute the numbers printed in the manuscript from the TeX itself.
 
-Covered: the 3x2 functional, its projective certificate, both generalized-measurement
-strategies, the noise figures (Sec. X, App. A, abstract, Main Theorem), and the CGLMP
-values, thresholds and figure data (Sec. III, Fig. 1). Formulas are read from
-paper/*.tex and evaluated; nothing is imported from the project's verifiers. The
-printed matrix is also compared with the JSON certificate and the Lean source.
+Covered: the trine example (Sec. II); the two-setting bound with its lemma, the CGLMP
+values, thresholds and figure data (Sec. III, Fig. 1); the 3x2 functional, its projective
+certificate, both generalized-measurement strategies and the noise figures (Sec. X,
+App. A, abstract, Main Theorem). Formulas are read from paper/*.tex and evaluated;
+nothing is imported from the project's verifiers. The printed matrix is also compared
+with the JSON certificate and the Lean source.
 
-Not covered: the proofs, the numerical optima (3.4567 and the statement that no value
-above L_1 was found), values quoted from other papers, labels and index ranges in the
-prose, and the layout of the figure. Needs SymPy.
+Not covered: the proofs (Secs. IV to IX, Apps. B to E), the counts for the formal proof
+(App. F), the numerical optima (3.4567 and the statement that no value above L_1 was
+found), values quoted from other papers, labels and index ranges in the prose, and the
+layout of the figure. Needs SymPy.
 """
 from fractions import Fraction
 import itertools
@@ -138,9 +140,14 @@ require(alpha == [1, -1, 1] and beta == [1, -1], "signs in the correlators")
 printed(r"E_\{xy\}=\\sum_\{a,b\}\\alpha_a\\beta_b\\,p\(a,b\|x,y\)\.")
 coefficients = sp.expand(functional.subs({E(x, y): sum(alpha[a]*beta[b]*p(a, b, x, y) for a in range(3) for b in range(2))
                                           for x in range(2) for y in range(2)}))
-outcomes = [len({tuple(coefficients.coeff(p(a, b, x, y)) for b in range(2) for y in range(2)) for a in range(3)})
-            for x in range(3)]
-require([int(n) for n in printed(r"effectively \\\(\((\d),(\d),(\d)\)\\\) for Alice")] == outcomes, "numbers of outcomes")
+alice = [[tuple(coefficients.coeff(p(a, b, x, y)) for b in range(2) for y in range(2)) for a in range(3)] for x in range(3)]
+bob = [[tuple(coefficients.coeff(p(a, b, x, y)) for a in range(3) for x in range(3)) for b in range(2)] for y in range(2)]
+outcomes = [int(n) for n in printed(r"effectively \\\(\((\d),(\d),(\d)\)\\\) for Alice and \\\(\((\d),(\d)\)\\\) for Bob")]
+require(outcomes == [len(set(rows)) for rows in alice + bob], "numbers of outcomes")
+first, last, *merged = [int(n) for n in printed(
+    r"For \\\(x=(\d),(\d)\\\), Alice's labels \\\((\d)\\\) and \\\((\d)\\\) have identical coefficients")]
+require([x for x in range(3) if alice[x][merged[0]] == alice[x][merged[1]]] == [first, last] and merged[0] != merged[1],
+        "labels with identical coefficients")
 
 letters = {name: sp.Symbol(name) for name in ("A_0", "A_1", "A_2", "B_0", "B_1")}
 A, B = [letters[f"A_{i}"] for i in range(3)], [letters[f"B_{i}"] for i in range(2)]
@@ -273,21 +280,23 @@ require(common == probability(rho, M[0], B0[0], 0) == probability(rho, M[1], B0[
 square = printed(r"equivalent to \\\(8>([\d.]+)\^2\\\)")
 require(L0 - 2*sp.sqrt(2) + R(square) == bound and 8 > R(square)**2, "the comparison of squares")
 
-C = [evaluate(printed(rf" C_{a}=(\S+?)(?:,\\quad|\.) "), pauli) for a in range(3)]
+J = [evaluate(printed(rf" J_{a}=(\S+?)(?:,\\quad|\.) "), pauli) for a in range(3)]
 for a, (b, y) in enumerate(((0, 0), (1, 0), (0, 1))):
-    require(C[a] == functional.coeff(p(a, b, 2, y)) / 2 * (I2 + (-1)**b * B0[y]) / 2, f"score operator C_{a}")
+    require(J[a] == functional.coeff(p(a, b, 2, y)) / 2 * (I2 + (-1)**b * B0[y]) / 2, f"score operator J_{a}")
 dual = evaluate(printed(r"\\Gamma=(\\frac.*?) \\\]"), pauli)
 for a in range(3):
-    factor, column, row = printed(rf"\\Gamma-C_{a}={RANK_ONE}")
-    require(evaluate(factor) * outer(column, row) == dual - C[a] and evaluate(factor) > 0
-            and (dual - C[a]) * M[a] == sp.zeros(2), f"dual slack {a}")
+    factor, column, row = printed(rf"\\Gamma-J_{a}={RANK_ONE}")
+    require(evaluate(factor) * outer(column, row) == dual - J[a] and evaluate(factor) > 0
+            and (dual - J[a]) * M[a] == sp.zeros(2), f"dual slack {a}")
+printed(r"satisfies \\\(\\Gamma\\ge J_i\\\) and \\\(\(\\Gamma-J_i\)M_i=0\\\), because")
 require(evaluate(printed(r"\\\(\\Tr\\Gamma=(\S+?)\\\)")) == dual.trace(), "largest score")
 pairs = evaluate(printed(r"the largest score is \\\((\S+?)\\\) for each of the three pairs"))
 for a, b in itertools.combinations(range(3), 2):
-    positive = sum(m * e for e, m in (C[a] - C[b]).eigenvals().items() if e > 0)
-    require(sp.simplify(C[b].trace() + positive - pairs) == 0, f"projective score of the labels {a}, {b}")
+    positive = sum(m * e for e, m in (J[a] - J[b]).eigenvals().items() if e > 0)
+    require(sp.simplify(J[b].trace() + positive - pairs) == 0, f"projective score of the labels {a}, {b}")
 
 eta_symbol = sp.Symbol("eta", positive=True)
+printed(r"For \\\(0\\le\\eta<1\\\) let")
 s_text = printed(r"\\sqrt\{\\tfrac\{1-\\eta\}\{2\}\}\|11\\rangle,\\quad s=(\S+?)\. ")
 k_text = printed(r"\\quad k=(\S+) \. ")
 observables = printed(r"Bob measures \\\(B_0=([XZ])\\\), \\\(B_1=([XZ])\\\), and Alice's first two observables are "
@@ -344,7 +353,8 @@ require(sp.minimal_polynomial(sp.nsimplify(curve.subs(eta_symbol, sp.sqrt(statio
         "L1 exactly")
 approximate = printed(r"\\\(L_0\\approx([\d.]+)\\\) and \\\(L_1\\approx([\d.]+)\\\)")
 require(rounded(approximate[0], L0) and rounded(approximate[1], L1), "decimals of L0 and L1")
-require(cut(printed(r"L_1-\\frac\{173\}\{50\}>([\d.]+?)\. "), L1 - bound), "size of the gap")
+require(cut(printed(r"\\beta_\{\\POVM\}\(\\Bell\)-\\beta_\{\\PVM\}\(\\Bell\) \\ \\ge\\ L_1-\\frac\{173\}\{50\}>([\d.]+?)\. "),
+            L1 - bound), "size of the gap")
 require(cut(printed(r"raises above \\\(([\d.]+)\\\)"), L1) and
         R(printed(r"bounds all projective qubit strategies by \\\(([\d.]+)\\\)")) == bound, "values in the abstract")
 critical = (bound - noise) / (L1 - noise)
@@ -358,6 +368,69 @@ require(cut(printed(r"tolerance would be \\\(([\d.]+)\\%\\\)"), 100 * (1 - (opti
         "tolerance against the numerical optimum")
 print(f"[PASS] both strategies: L0 = {sp.N(L0, 10)}, L1 = {sp.N(L1, 10)}, critical visibility {sp.N(critical, 7)}")
 
+# --- The trine example and the bound for two settings --------------------
+parts, angle = printed(r"planar trine POVM \\\(E_i=\(\\id\+\\bm n_i\\cdot\\bm\\sigma\)/(\d+)\\\), where the three unit Bloch vectors "
+                       r"are \\\((\d+)\^\\circ\\\) apart")
+axes = [(sp.cos(i * sp.pi * R(angle) / 180), sp.sin(i * sp.pi * R(angle) / 180)) for i in range(3)]
+trine = [(I2 + u*Z + v*X) / int(parts) for u, v in axes]
+singlet = sp.Matrix([0, 1, -1, 0]) / sp.sqrt(2)
+table = sp.Matrix(3, 3, lambda i, j: (singlet.T * sp.kronecker_product(trine[i], trine[j]) * singlet)[0])
+divisor, entry, determinant = printed(r"\\\(p\(i,j\)=\(1-\\bm n_i\\cdot\\bm n_j\)/(\d+)\\\), with zero diagonal and off-diagonal "
+                                      r"entries \\\((\S+?)\\\), whose determinant is \\\((\S+?)\\\)")
+require(equal(sum(trine, sp.zeros(2)), I2) and equal(table.det(), evaluate(determinant))
+        and equal(table, sp.Matrix(3, 3, lambda i, j: evaluate(entry) if i != j else 0))
+        and equal(table, sp.Matrix(3, 3, lambda i, j: (1 - axes[i][0]*axes[j][0] - axes[i][1]*axes[j][1]) / int(divisor))),
+        "the trine example")
+
+# Correlators (E_00, E_01, E_10, E_11) of the PR boxes and of the deterministic behaviors.
+quadruples = list(itertools.product((1, -1), repeat=4))
+boxes = [q for q in quadruples if q.count(-1) % 2]
+deterministic = {(a*b, a*d, c*b, c*d) for a, b, c, d in quadruples}
+algebraic, sign, negative, others = [int(n) for n in printed(
+    r"attains the algebraic value \\\((\S+?)\\\) of exactly one of the eight signed CHSH expressions "
+    r"\\\(\\sum_\{x,y\}s_\{xy\}E_\{xy\}\\\), denoted \\\(S_D\\\)\. Here \\\(E_\{xy\}\\\) is the correlator of the two outcomes, "
+    r"and the signs \\\(s_\{xy\}=\\pm1\\\) have product \\\((\S+?)\\\)\. The box gives \\\((\S+?)\\\) for \\\(-S_D\\\) and "
+    r"\\\((\S+?)\\\) for the other six\.")]
+expressions = [q for q in quadruples if q[0] * q[1] * q[2] * q[3] == sign]
+chsh_of = lambda signs, table: sum(s * e for s, e in zip(signs, table))
+require(len(boxes) == len(expressions) == 8 and all(
+    sorted(chsh_of(s, D) for s in expressions) == sorted([algebraic, negative] + 6 * [others]) for D in boxes), "values of the PR boxes")
+exceeds = int(printed(r"if none of the eight signed CHSH expressions exceeds \\\((\S+?)\\\)\."))
+upper, lower, mixture, size = printed(r"satisfies \\\(S_D\(v\)=(\S+?)\\\)\. Otherwise \\\(S_D\(v\)=(\S+?)\\\), and \\\((\S+?)\\\) gives "
+                                      r"\\\(\\pm(\S+?)\\\) for all signed CHSH expressions")
+require({chsh_of(s, v) for s in expressions for v in deterministic} == {int(upper), int(lower)} == {exceeds, -exceeds},
+        "values of the deterministic behaviors")
+require(all(chsh_of(s, D) + chsh_of(s, other) <= 2 * exceeds for D, other in itertools.combinations(boxes, 2) for s in expressions),
+        "mixtures of two PR boxes")
+for D, v in itertools.product(boxes, deterministic):
+    if chsh_of(D, v) == int(lower):
+        mixed = [evaluate(mixture, {"D": e, "v": f}) for e, f in zip(D, v)]
+        require(all(abs(chsh_of(s, mixed)) == int(size) for s in expressions), "mixture of a PR box and a deterministic behavior")
+
+letter = {name: sp.Symbol(name) for name in ("s", "D", "p_L", "L", "R")}
+s, L, largest = letter["s"], letter["L"], letter["R"]
+for text in printed(r"\\\(p=(sD\S+?)\\\)", times=2):
+    require(sp.expand(evaluate(text, letter) - s * letter["D"] - (1 - s) * letter["p_L"]) == 0, "the PR-box decomposition")
+for text in (printed(r"is local, and \\\(S_D\(p\)=(\S+?)\\\)\. \\end\{lemma\}"), printed(r"Hence \\\(S_D\(p\)=(\S+?)\\\)\. \\end\{proof\}")):
+    require(sp.expand(evaluate(text, letter) - s * algebraic - (1 - s) * int(upper)) == 0, "CHSH value of the decomposition")
+tsirelson, weight = [evaluate(text) for text in printed(r"Tsirelson's bound \\\(S_D\(p\)\\le(\S+?)\\\) \\cite\{tsirelson1980\} gives \\\(s\\le(\S+?)\\\)")]
+require(tsirelson == 2 * sp.sqrt(2) and sp.expand(algebraic * weight + int(upper) * (1 - weight) - tsirelson) == 0, "largest weight of the PR box")
+for text in printed(r"\\langle c,\\ell\(p\)\\rangle\\le (\S+?)=(\S+?)\.\\qedhere"):
+    require(sp.expand(evaluate(text, letter) - s * largest - (1 - s) * L) == 0, "value of the decomposition")
+two_settings = evaluate(printed(r"\\beta_\{\\POVM\}\(c\)\\le (\S+?)\. \\\] \\end\{theorem\}"), letter)
+require(sp.expand(two_settings - weight * largest - (1 - weight) * L) == 0, "the two-setting bound")
+
+# The inequality for binary correlations: every relabeled PR box and, with equal labels, every deterministic behavior.
+at_most = int(printed(r"\\sum_\{k,x,y=0,1\}\(-1\)\^\{k\+x\+y\}p\(k,k\|x,y\)\\le(\d+) \. \\\]"))
+sign_of = lambda k, x, y: (-1)**(k + x + y) if k < 2 else 0
+binary = {sum(sign_of(shown[x][a], x, y) for x in range(2) for y in range(2) for a in range(2)
+              if shown[x][a] == shown[2 + y][a if D[2*x + y] == 1 else 1 - a])
+          for shown in itertools.product(itertools.product(range(3), repeat=2), repeat=4) for D in boxes}
+local = {sum(sign_of(shown[x], x, y) for x in range(2) for y in range(2) if shown[x] == shown[2 + y])
+         for shown in itertools.product(range(3), repeat=4)}
+require(max(binary) == 2 * at_most and max(local) == at_most, "the inequality for binary correlations")
+print("[PASS] the trine example, the PR-box decomposition, the two-setting bound and the inequality for binary correlations")
+
 # --- CGLMP ---------------------------------------------------------------
 d_symbol = sp.Symbol("d", positive=True)
 qubit = 2 + (sp.sqrt(2) - 1) * d_symbol / (d_symbol - 1)
@@ -369,7 +442,7 @@ for text in formulas:
     require(sp.simplify(evaluate(text, {"d": d_symbol}) - qubit) == 0, f"qubit maximum printed as {text}")
 relabeled, simplified = (evaluate(text, {"d": d_symbol}) for text in printed(r"\\\[ R\\le(.*?)=(.*?)\. \\\]"))
 require(sp.simplify(relabeled - simplified) == 0, "the two forms of the PR-box value")
-require(sp.simplify(2 + (sp.sqrt(2) - 1) * (relabeled - 2) - qubit) == 0, "PR-box value")
+require(sp.simplify(two_settings.subs({L: 2, largest: relabeled}) - qubit) == 0, "PR-box value")
 for text, decimal, value in ((*printed(r"At \\\(d=3\\\) the maximum is \\\((\S+?)\\approx([\d.]+)\\\)"), qubit.subs(d_symbol, 3)),
                              (*printed(r"the qubit maximum is \\\((\S+?)\\approx([\d.]+)\\\)"), (sp.sqrt(2) - 1) / 2)):
     require(sp.simplify(evaluate(text) - value) == 0 and rounded(decimal, value), "decimals of the qubit maximum")
@@ -386,6 +459,10 @@ CGLMP = (("A_1", "B_1", lambda a, b: a - b), ("A_2", "B_1", lambda a, b: b - a -
 require(set(settings) == {"A_1", "A_2", "B_1", "B_2"}, "the four settings of the CGLMP strategy")
 terms = printed(r"I_d=4-\\frac\{2\}\{d-1\}\\bigl\\langle&(.*?)\\bigr\\rangle").replace("\\\\", "").replace("&", "").replace(" ", "")
 require(terms == "[A_1-B_1]+[B_1-A_2-1]+[A_2-B_2]+[B_2-A_1]", "the CGLMP expression")
+t_symbol = sp.Symbol("t")
+printed(r"modulo \\\(d\\\) in \\\(\\\{0,\\ldots,d-1\\\}\\\)\.")
+coefficient = evaluate(printed(r"in which the residue \\\(t\\\) has the coefficient \\\((\S+?)\\\)\."), {"t": t_symbol, "d": d_symbol})
+require(sp.simplify(4 * coefficient - 4 + 2 / (d_symbol - 1) * 4 * t_symbol) == 0, "coefficient of a residue")
 same, listed, opposite, last = printed(r"agree with probability \\\((\S+?)\\\) for the pairs (.*?) and \\\((\S+?)\\\) for \\\((\S+?)\\\)\.")
 correlated = re.findall(r"\\\((\S+?)\\\)", listed)
 epsilon = evaluate(printed(r"With \\\(\\epsilon=(\S+?)\\\)"))

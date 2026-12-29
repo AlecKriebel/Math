@@ -19,7 +19,7 @@
 | Bibliography | New entries checked against Crossref or arXiv, and the cited claims against the text of the sources | Two serious omissions, listed below |
 | PDFs | Every page of the manuscript viewed | Two layout faults, fixed |
 
-The searches are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed formulas, certificate, strategies, CGLMP values and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
+The searches are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed two-setting bound, certificate, strategies, CGLMP values and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
 
 ## Findings and changes
 
@@ -50,11 +50,25 @@ After these changes were merged, three new AI sub-reviews examined them from scr
 | The abstract said that 0.55% is a larger noise tolerance than reported for earlier functionals. Gómez et al. reach 1.55% with four settings against three. | The claim is removed. Section X cites that result and limits the comparison to three settings against two. |
 | The abstract gave the value of one strategy, 3.468, with the noise tolerance of the other. | It now gives 3.477, the value to which the tolerance belongs. |
 | Kleinmann and Cabello, and Miao et al., had numerical values for CGLMP at d = 3 and 4 that the text did not mention. A lemma was already contained in work of Bierhorst. | All are cited, with what they show. A preprint of November 2026 by Rout, Horodecki and Bhattacharya is also cited. |
-| Several sentences were imprecise, for example on whose outcomes steer which qubit, and one letter stood for two kinds of operators. | Reworded, and the discrimination operators are now called C. |
+| Several sentences were imprecise, for example on whose outcomes steer which qubit, and one letter stood for two kinds of operators. | Reworded, and the discrimination operators are now called J. |
 | The wide matrix in Appendix A left large gaps on the page before it. | It is now Table I. |
-| The manuscript checker compared only part of the printed numbers. | Rewritten to evaluate the printed formulas. In a test that altered 983 numbers and signs one at a time, the only changes it accepted were labels, index ranges, figure layout, citation years and values quoted from other papers. One further gap that the test showed is closed. |
+| The manuscript checker compared only part of the printed numbers. | Rewritten to evaluate the printed formulas, and extended after the check described below. |
 | The notes on the Zenodo tool said that asking twice for a new version returns the same draft, but Zenodo refuses the second request. The files prepared for marking the four old records would have been refused by the tool. | The notes are corrected. A new command, `add-link`, adds one link to a record and changes nothing else. |
 | Some Lean notes and the archive instructions were out of date or unclear about what is formalized. | Updated. Section III and the noise analysis are proved only in the text. |
+
+### Check of these corrections
+
+Two further AI sub-reviews then examined the corrections, one the mathematics, the text and the citations, the other the Zenodo tool and the archive. They found no error in the mathematics of the paper and derived the four-party proof again. They found the following errors, which are corrected.
+
+| Finding | Correction |
+| --- | --- |
+| This report claimed too much for the manuscript checker. Its test had covered only eight passages, and the checker accepted wrong numbers in the trine example, in the lemma and the theorem behind the two-setting bound, and in one coefficient of the CGLMP proof. | The checker now covers them. A new test altered each of the 1,108 numbers and signs in the abstract, the Main Theorem, the CGLMP formula in the introduction, the trine example, Sections III and X, Appendix A and Fig. 1, one at a time. The checker refused 992. The 116 it accepted are labels, ranges and sizes, comparisons with 0 or 1 inside proofs, figure layout, values quoted from other papers, and one equivalent form of a measurement. |
+| One sentence of Section III lacked the restriction to two settings. The wording on the work of Bierhorst and of Schwarz et al. was not exact. | Reworded. |
+| The discussion did not mention that Grandjean et al. (2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. | Cited. It is consistent with the theorem, which concerns two qubits. |
+| The archive script accepted outdated or uncommitted files, and a trial archive could have been uploaded by mistake. | It now stops in the first case, and trial archives have a different name. |
+| The Zenodo tool could report success although a record had been changed on the website in the meantime. `publish` ignored fields added on the website after the last upload. | Both cases now stop with an explanation. |
+
+Continuous integration passed on commit `d68c5ca1`, before these last corrections ([run 52455246958](https://github.com/AlecKriebel/Math/actions/runs/52455246958)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
 
 ## Remaining risks
 

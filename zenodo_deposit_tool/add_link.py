@@ -1,9 +1,9 @@
 """Add one link to a published record, through Zenodo's current records API.
 
-The older API drops fields such as author roles and repository links when it saves a
-record, so update-metadata refuses records that have them. This command sends the record
-back as Zenodo describes it plus one link, reads the saved edit, and publishes it only
-if nothing else changed.
+The older API does not keep every detail of a record, for example author roles, so
+update-metadata refuses records with such details. This command sends the record back as
+Zenodo describes it plus one link, reads the saved edit, and publishes it only if nothing
+else changed.
 """
 
 from __future__ import annotations
@@ -51,6 +51,11 @@ def same(one: dict, two: dict) -> bool:
     return plain(one) == plain(two)
 
 
+def with_link(item: dict, link: dict) -> dict:
+    metadata = item["metadata"]
+    return {**item, "metadata": {**metadata, "related_identifiers": [*metadata["related_identifiers"], link]}}
+
+
 def attempt(operation):
     """Send one write. The read that follows it decides the outcome, so no write is repeated."""
     try:
@@ -87,24 +92,39 @@ def _add_link(client, record_id: int, environment: str, link: dict, confirmed: b
         raise zenodo.DepositError("Zenodo returned a different record; nothing was sent")
     before = content(published)
     links = before["metadata"]["related_identifiers"]
-    after = {**before, "metadata": {**before["metadata"], "related_identifiers": [*links, link]}}
+    after = with_link(before, link)
+    try:  # of the public record, because the older API describes an open edit if there is one
+        public_files = updates.file_snapshot({"files": list(published["files"]["entries"].values())})
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise zenodo.DepositError("Cannot read the record's files; nothing was sent") from exc
+    place = zenodo.STATE_DIR / f"link-{record_id}-{environment}.json"
     result = {"environment": environment, "id": record_id, "title": before["metadata"].get("title"),
               "doi": updates.record_doi(deposit), "record_url": zenodo.BASES[environment] + f"/records/{record_id}",
               "link": link, "existing_links": links}
     if any((str(item.get("identifier")).lower(), item.get("relation_type"))
            == (link["identifier"].lower(), link["relation_type"]) for item in links):
+        earlier = zenodo.read_json(place) if place.exists() else {}
+        if earlier.get("phase") == "publish_requested":  # that run could not confirm what it published
+            if (not same(before, with_link(content(earlier["published_before"]), earlier["link"]))
+                    or public_files != earlier["files"]):
+                raise zenodo.DepositError("The record has this link, but an earlier run also left other changes. "
+                                          f"Compare the record with its former content in {place}")
+            if confirmed:
+                return updates.complete(place, earlier, "published", result)
         return {**result, "state": "unchanged", "message": "The record already has this link"}
     if not confirmed:
         return {**result, "state": "preview"}
 
     session = {"id": record_id, "environment": environment, "link": link, "doi": updates.record_doi(deposit),
-               "files": updates.file_snapshot(deposit), "published_before": published}
-    place = zenodo.STATE_DIR / f"link-{record_id}-{environment}.json"
+               "files": public_files, "published_before": published}
     updates.checkpoint(place, session, "prepared")
     opened_here = deposit["state"] == "done"
     try:
         error = attempt(lambda: client.native_edit(record_id))[1] if opened_here else None
-        draft = content(client.native_get(record_id, draft=True))
+        try:
+            draft = content(client.native_get(record_id, draft=True))
+        except zenodo.DepositError as exc:
+            raise zenodo.DepositError(f"Cannot open an edit of the record: {error or exc}") from exc
         if not opened_here and not same(draft, before) and not same(draft, after):
             raise zenodo.DepositError("The record has an unpublished edit with other changes. Publish or "
                                       "discard that edit on Zenodo first")
@@ -126,6 +146,6 @@ def _add_link(client, record_id: int, environment: str, link: dict, confirmed: b
         if deposit["state"] != "done" or not same(content(client.native_get(record_id)), after):
             raise zenodo.DepositError(f"Zenodo has not confirmed the new link ({error or 'content differs'})")
     except zenodo.DepositError as exc:
-        raise zenodo.DepositError(f"{exc}. The same command can be run again: it continues an edit that holds "
-                                  "only this link and never adds the link twice") from exc
+        raise zenodo.DepositError(f"{exc}. The same command can be run again: it never adds the link twice, and if "
+                                  "the edit is still open and holds only this link, it continues that edit") from exc
     return updates.complete(place, session, "published", result)

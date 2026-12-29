@@ -2,7 +2,7 @@
 
 **Statement.** Let four parties hold one qubit each and choose between two measurements. With shared randomness, the behaviors of generalized measurements then form a strictly larger set than those of projective measurements. One measurement with three outcomes is enough to leave the projective set. The two-setting equality of the paper therefore holds for two parties and fails for four. It also fails for more than four, because the other parties can be ignored.
 
-An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. I checked the proof by hand, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. A separate numerical search over projective strategies agrees with it. No example with three parties was found, and that case is open.
+An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, a further AI sub-review derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. No person has reviewed it yet. No example with three parties was found, and that case is open.
 
 ## The two functionals
 

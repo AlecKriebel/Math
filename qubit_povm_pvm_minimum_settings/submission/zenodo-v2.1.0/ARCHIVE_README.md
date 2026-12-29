@@ -10,7 +10,7 @@ Alec Kriebel, version 2.1.0. The paper is a separate file of the same Zenodo rec
 | `qubit_povm_pvm_minimum_settings/bell_lean` | Lean 4 proofs of the two-setting simulation, the three-by-two separation and the minimality, with their checking scripts and earlier reports |
 | `qubit_povm_pvm_minimum_settings/paper` | Source of the paper, including the data of its figures |
 | `qubit_povm_pvm_minimum_settings/hardening_audit_20261024` | A script that replays the main theorem in an empty Lean kernel environment |
-| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the formulas, certificate, strategies, CGLMP values and figure data printed in the paper from its source, a proof that the two-setting equality fails for four parties, and numerical searches with their output |
+| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values and the figure data printed in the paper from its source, a proof that the two-setting equality fails for four parties, and numerical searches with their output |
 
 `SOURCE.txt` names the repository commit. The proofs, certificates and exact checks are the same as in commit `68a392cbfdf9`, which the paper cites. `SHA256SUMS.txt` lists the checksum of every file.
 

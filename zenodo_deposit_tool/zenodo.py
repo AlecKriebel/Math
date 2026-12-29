@@ -388,11 +388,16 @@ def verify(deposit: dict, metadata: dict, files: list[dict]) -> list[dict]:
     return normalizations
 
 
+def unlisted(deposit: dict, metadata: dict) -> dict:
+    """Fields of the deposit that the manifest does not set."""
+    return {key: value for key, value in deposit["metadata"].items()
+            if key not in metadata and key not in {"doi", "prereserve_doi", "imprint_publisher"}}
+
+
 def check_remote(summary: dict, deposit: dict, metadata: dict, files: list[dict]) -> None:
     """Compare Zenodo's copy with the manifest, and list fields that the manifest does not set."""
     summary["metadata_normalizations"] = verify(deposit, metadata, files)
-    summary["metadata_not_in_manifest"] = sorted(
-        set(deposit["metadata"]) - set(metadata) - {"doi", "prereserve_doi", "imprint_publisher"})
+    summary["metadata_not_in_manifest"] = sorted(unlisted(deposit, metadata))
 
 
 def local_state(path: Path, environment: str) -> tuple[Path, dict | None]:
@@ -564,6 +569,10 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         deposit = client.get(deposit_id)
         validate_record(deposit, deposit_id)
         check_remote(summary, deposit, metadata, files)
+        try:
+            save_state(place, {**state, "not_in_manifest": unlisted(deposit, metadata)})
+        except OSError as exc:
+            raise DepositError(f"Draft {deposit_id} is staged but its local state could not be saved; stage again") from exc
         summary.update({"id": deposit_id, "draft_url": deposit.get("links", {}).get("html"), "state": "ready_to_publish"})
         return summary
     if not state:
@@ -589,6 +598,11 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
     if deposit.get("submitted"):
         summary["already_published"] = True
         return published_summary(summary, deposit, state, place, environment, True)
+    shown = state.get("not_in_manifest", {})  # by the last stage
+    changed = sorted(key for key, value in unlisted(deposit, metadata).items() if key not in shown or shown[key] != value)
+    if changed:
+        raise DepositError(f"The draft has fields that the last stage did not show: {changed}. Add them to the "
+                           "manifest, or run stage again to replace the draft's metadata")
     publish_error = None
     try:
         client.publish(state["id"])

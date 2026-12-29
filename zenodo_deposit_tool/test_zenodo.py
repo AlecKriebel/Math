@@ -558,11 +558,43 @@ class DepositFlowTests(unittest.TestCase):
         self.assertEqual(self.call("inspect", check_doi=True)["doi_resolution"]["status"], "not_resolved")
         self.doi_check.assert_called_once_with("10.5281/zenodo.123")
 
-    def test_fields_added_in_the_browser_are_reported(self):
+    def test_fields_that_stage_did_not_show_block_publication(self):
         self.assertEqual(self.call("stage")["metadata_not_in_manifest"], [])
-        self.client.records[123]["metadata"].update(notes="Added elsewhere", prereserve_doi={"recid": 123})
-        for result in (self.call("inspect"), self.call("publish", confirm_id=123)):
-            self.assertEqual(result["metadata_not_in_manifest"], ["notes"])
+        remote = self.client.records[123]["metadata"]
+        remote.update(notes="Added elsewhere", prereserve_doi={"recid": 123})
+        self.assertEqual(self.call("inspect")["metadata_not_in_manifest"], ["notes"])
+        with self.assertRaisesRegex(zenodo.DepositError, r"last stage did not show: \['notes'\]"):
+            self.call("publish", confirm_id=123)
+        # A field that Zenodo itself sets is shown by stage. It may stay, but not change.
+        update = self.client.update
+        with patch.object(self.client, "update", side_effect=lambda *a: (update(*a), self.client.records[123]["metadata"].update(notes="Set by Zenodo"))):
+            self.assertEqual(self.call("stage")["metadata_not_in_manifest"], ["notes"])
+        self.client.records[123]["metadata"]["notes"] = "Edited"
+        with self.assertRaisesRegex(zenodo.DepositError, "last stage did not show"):
+            self.call("publish", confirm_id=123)
+        self.assertEqual(self.client.publishes, 0)
+        self.client.records[123]["metadata"]["notes"] = "Set by Zenodo"
+        result = self.call("publish", confirm_id=123)
+        self.assertEqual((result["state"], result["metadata_not_in_manifest"]), ("published", ["notes"]))
+
+    def test_state_saved_by_an_older_version_of_the_tool(self):
+        self.call("stage")
+        place = zenodo.state_path(self.manifest.resolve(), "production")
+        state = zenodo.read_json(place)
+        del state["not_in_manifest"]
+        zenodo.save_state(place, state)
+        self.client.records[123]["metadata"]["notes"] = "Added elsewhere"
+        with self.assertRaisesRegex(zenodo.DepositError, "run stage again"):
+            self.call("publish", confirm_id=123)
+        del self.client.records[123]["metadata"]["notes"]
+        self.assertEqual(self.call("publish", confirm_id=123)["state"], "published")
+
+    def test_an_unsaved_stage_is_not_reported_as_ready(self):
+        self.call("stage")
+        with patch.object(zenodo, "save_state", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(zenodo.DepositError, "could not be saved; stage again"):
+                self.call("stage")
+        self.assertEqual(self.call("stage")["state"], "ready_to_publish")
 
     def test_ambiguous_creation_demands_account_reconciliation(self):
         with patch.object(self.client, "create", side_effect=zenodo.DepositError("connection lost")):
