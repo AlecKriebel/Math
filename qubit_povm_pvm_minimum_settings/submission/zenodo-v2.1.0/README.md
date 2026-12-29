@@ -7,7 +7,7 @@ In July 2026 the paper was deposited as five separate Zenodo records, one per fi
 | Paper | [paper/main.pdf](../../paper/main.pdf) |
 | Copy with line numbers | [paper/review.pdf](../../paper/review.pdf) |
 | LaTeX source | [arxiv_source.tar.gz](../arxiv_source.tar.gz) |
-| Verification archive | Built by [build_archive.py](build_archive.py) from committed files, with [its own README](ARCHIVE_README.md) |
+| Lean proofs and verification files | One archive, built by [build_archive.py](build_archive.py) from committed files, with [its own README](ARCHIVE_README.md) |
 
 [zenodo-deposit.json](zenodo-deposit.json) holds the metadata and the file list. The archive is not committed, because it only repeats files of this repository.
 
