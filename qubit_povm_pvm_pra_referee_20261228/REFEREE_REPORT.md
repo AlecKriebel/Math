@@ -81,6 +81,6 @@ Continuous integration passed on commit `d68c5ca1`, before these last correction
 ## Decisions for the author
 
 1. **Title: open again.** The title chosen on 28 December claims too much, because the theorem concerns two parties. Proposed: *Projective measurements suffice for qubit pairs in two-setting Bell experiments*.
-2. **Four parties: open.** The four-party example could be added to the paper as a short proposition. It answers the first question a reader will have about the scope of the theorem.
+2. **Four parties: open.** The four-party example could be added to the paper as a short proposition. It answers the first question a reader will have about the scope of the theorem. It also answers, for four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
 3. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then. Publication waits for the title.
 4. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.

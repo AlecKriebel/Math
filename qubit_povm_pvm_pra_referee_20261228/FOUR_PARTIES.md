@@ -44,6 +44,16 @@ B₀C₀ψ = Z′ψ and A₀C₁ψ = X′ψ.  (1)
 
 A mixture of projective strategies with T = 2√2 thus has S ≤ √3/2 < 1, and the behavior above is not such a mixture. The bound √3/2 is attained by the same state and observables with M₁ = (1 + Y)/2 and M₂ = (1 − Y)/2. ∎
 
+The set of projective behaviors with shared randomness is compact and convex, so some Bell functional has a larger value on the behavior above than on every projective strategy.
+
+## Relation to earlier work
+
+Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties the answer is unknown.
+
+Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each.
+
+Web searches on 28 and 29 December 2026 found no earlier example for qubits. They are not a complete review of the literature.
+
 ## Consequence for the paper
 
 The Main Theorem concerns two parties and is not affected. A title or summary that says "two-setting Bell experiments" without this restriction claims too much. The abstract, the Main Theorem and the corollary on the minimum number of settings now name the two parties.
