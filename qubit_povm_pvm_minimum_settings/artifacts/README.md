@@ -1,8 +1,9 @@
 # Exact reproducibility artifacts
 
-This directory contains only the exact computational artifacts used by the
-minimum-setting classification. Numerical searches and conjecture-generation
-scripts are deliberately excluded from the proof runner.
+This directory contains the exact computational artifacts of the paper: those of
+the minimum-setting classification, of the two-setting bounds, and of the
+statement on three parties. Numerical searches and conjecture-generation scripts
+are deliberately excluded from the proof runner.
 
 ## `unit_weight_separation`
 
@@ -16,16 +17,18 @@ strategy by \(173/50\), and the white-noise threshold.
 This suite checks the applications of the two-setting theorem to the CGLMP
 expressions: the residue form against the original definition, the local and
 relabeled-box maxima, and the qubit strategies that attain the bound. It also
-prints the values for the figure of the manuscript; the manuscript checker of the
-December referee pass compares them with the figure. The proof for every number of
+prints the values for the figure of the manuscript. The manuscript checker of the
+December referee pass computes them again and compares them with the figure. The proof for every number of
 outcomes is in the manuscript; the enumerations here are finite.
 
 ## `three_parties`
 
-This program proves the two bounds for three parties in Section XI of the
-manuscript: a strategy with a three-outcome measurement exceeds 14.79, and no
-projective strategy reaches 14.77. Unlike the other suites it is part of a proof.
-Its header and the manuscript explain why finitely many matrices are enough.
+This program proves the two bounds for three parties that Section XI of the
+manuscript quotes: a strategy with a three-outcome measurement exceeds 14.79, and
+no projective strategy reaches 14.77. Unlike the other suites it is part of a
+proof, which the manuscript does not contain.
+[THREE_PARTIES.md](../../qubit_povm_pvm_pra_referee_20261228/THREE_PARTIES.md)
+gives it in full and explains why finitely many matrices are enough.
 
 ## `three_by_two_separation`
 

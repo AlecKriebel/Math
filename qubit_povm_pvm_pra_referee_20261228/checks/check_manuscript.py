@@ -5,24 +5,21 @@ Covered: the trine example (Sec. II); the two-setting bound with its lemma, the 
 values, thresholds and figure data (Sec. III, Fig. 1); the 3x2 functional, its projective
 certificate, both generalized-measurement strategies and the noise figures (Sec. X,
 App. A, abstract, Main Theorem); the fixed-state example; the four-party example, whose
-steps are evaluated on the printed state; the functional and the strategy of the three-party
-example (Sec. XI). Formulas are read from paper/*.tex and evaluated; nothing is imported
-from the project's verifiers. The printed matrix is also compared with the JSON certificate
-and the Lean source, the three-party functional, its bounds and its numbers of points with
-the program that proves the projective bound, and four numerical results in Secs. X and XI
-and the bound of the second proof with their recorded calculations.
+steps are evaluated on the printed state (Sec. XI). Formulas are read from paper/*.tex and
+evaluated; nothing is imported from the project's verifiers. The printed matrix is also
+compared with the JSON certificate and the Lean source, the two bounds for three parties
+with the program that proves them, and two numerical results in Secs. X and XI with their
+recorded calculations.
 
 The relation signs, ranges and numbers of settings in the main statements are compared
 with fixed text.
 
-Not covered: the proofs (Secs. IV to IX, Apps. B to E) and the projective bound for three
-parties, which artifacts/three_parties/verify_exact.py proves; the two-angle formula (Sec. III),
+Not covered: the proofs (Secs. IV to IX, Apps. B to E); the two-angle formula (Sec. III),
 the counts for the formal proof (App. F), the numerical optima (3.4567 and the statement
 that no value above L_1 was found), values quoted from other papers, other relation signs
 and ranges, matrix sizes, numbers written as words, labels, and the layout of the figure.
 Needs SymPy.
 """
-import ast
 from fractions import Fraction
 import itertools
 import json
@@ -365,7 +362,7 @@ approximate = printed(r"\\\(L_0\\approx([\d.]+)\\\) and \\\(L_1\\approx([\d.]+)\
 require(rounded(approximate[0], L0) and rounded(approximate[1], L1), "decimals of L0 and L1")
 require(cut(printed(r"\\beta_\{\\POVM\}\(\\Bell\)-\\beta_\{\\PVM\}\(\\Bell\) \\ \\ge\\ L_1-\\frac\{173\}\{50\}>([\d.]+?)\. "),
             L1 - bound), "size of the gap")
-require(cut(printed(r"raises above \\\(([\d.]+)\\\)"), L1) and
+require(cut(printed(r"a generalized qubit measurement raises above \\\(([\d.]+)\\\)"), L1) and
         R(printed(r"bounds all projective qubit strategies by \\\(([\d.]+)\\\)")) == bound, "values in the abstract")
 critical = (bound - noise) / (L1 - noise)
 visibility = printed(r"for \\\(v>([\d.]+)\\\)")
@@ -796,66 +793,11 @@ require(cut(same_state, 100*(1 - local/reached)) and cut(pure_state, 100*(1 - ce
 print("[PASS] the fixed-state example:", reached, "against at most", ceiling, "for projective measurements on the same state")
 
 
-# --- The three-party example ----------------------------------------------
-THREE = printed(r"for all angles\. (For three parties .*?) \\section\{Discussion\}").replace(r"\mathcal G", "G")
+# --- The statement on three parties ----------------------------------------
 program = (PROJECT / "artifacts/three_parties/verify_exact.py").read_text()
 lower, upper = (R(int(p), int(r)) for p, r in re.findall(r"sp\.Rational\((\d+), (\d+)\)", re.search(r"^LOWER, UPPER = .*$", program, re.M)[0]))
-arcs = int(re.search(r"^ARCS = (\d+)$", program, re.M)[1])
-listed = ast.literal_eval(re.search(r"^TERMS = (\[.*?\])$", program, re.M | re.S)[1])
-three_functional = re.sub(r"\((\d+)([+-])", r"(\1\\id\2", printed(r"G=\\bigl\\langle(.*?)\\bigr\\rangle", THREE))
-printed(r"With \\\(E_-=E_1-E_2\\\) and \\\(C_\\pm=C_0\\pm C_1\\\) put", THREE)
-
-
-def three_operator(A0, E, B, C):
-    """The Bell operator of the printed functional; it must equal that of the terms in the program."""
-    parties = ({"A0": A0, "E0": E[0], "E1": E[1], "E2": E[2], "E-": E[1] - E[2]}, {"B0": B[0], "B1": B[1]}, {"C+": C[0] + C[1], "C-": C[0] - C[1]})
-    names = {f"{name[0]}_{name[1]}": sp.kronecker_product(*(m if i == j else I2 for j in range(3)))
-             for i, local in enumerate(parties) for name, m in local.items()}
-    operator = evaluate(three_functional, {**names, r"\id": sp.eye(8)})
-    require(operator == sum((c * sp.kronecker_product(*(local.get(n, I2) for n, local in zip(term, parties))) for c, *term in listed),
-                            sp.zeros(8)), "the terms in the program")
-    return operator
-
-
-free = [sp.Matrix(2, 2, [R(n + 3*k, 2*k + n + 5) for k in range(4)]) for n in range(8)]
-three_operator(free[0], free[1:4], free[4:6], free[6:])
-both, b1, c01, e0, e12 = printed(r"take \\\(A_0=B_0=([XYZ])\\\), \\\(B_1=([XYZ])\\\), \\\(C_\{0,1\}=(\S+?)\\\), \\\(E_0=(\S+?)\\\), and "
-                                 r"\\\(E_\{1,2\}=(\S+?)\\\)\.", THREE)
-effects, charlie = [evaluate(e0, pauli_basis), *branches(e12, pauli_basis)], branches(c01, pauli_basis)
-require(rank_one(effects) and all(c * c == I2 for c in charlie), "the strategy for three parties")
-operator = three_operator(paulis[both], effects, (paulis[both], paulis[b1]), charlie)
-require(operator == operator.H, "a Hermitian Bell operator")
-top = max(mp.eighe(mp.matrix(8, 8) + mp.matrix([[mp.mpmathify(sp.N(x, 60)) for x in operator.row(i)] for i in range(8)]), eigvals_only=True))
-decimal = printed(r"The largest eigenvalue of the Bell operator is \\\((\d+\.\d{4})\\\) to four decimals", THREE)
-amplitudes, quotient, exceeded = printed(r"In the basis \\\(\|000\\rangle,\|001\\rangle,\\dots,\|111\\rangle\\\) the state proportional to "
-                                         r"\\\[ \((\S+?)\) \\\] gives \\\(G=(\d+/\d+)>([\d.]+)\\\)\.", THREE)
-ket = sp.Matrix([evaluate(t, {"i": sp.I}) for t in amplitudes.split(",")])
-require(ket.shape == (8, 1) and sp.expand((ket.H * operator * ket)[0]) == evaluate(quotient) * sp.expand((ket.H * ket)[0])
-        and top >= mp.mpf(evaluate(quotient).p) / evaluate(quotient).q and evaluate(quotient) > R(exceeded) == lower, "the value of the printed state")
-less, more = printed(r"Every projective strategy on three qubits has \\\(G<([\d.]+)\\\), whereas a strategy with a three-outcome measurement has "
-                     r"\\\(G>([\d.]+)\\\)\.", THREE)
-require(abs(top - mp.mpf(decimal)) <= mp.mpf("5e-5") and R(less) == upper < lower == R(more) < R(decimal), "the two bounds for three parties")
-for statement in (r"let the observables be \(A_0,B_y,C_y\), and let the second measurement of \(A\) have effects \(E_0,E_1,E_2\)",
-                  r"are \(\cos\theta\,Z\pm\sin\theta\,X\) with \(0\le\theta\le\pi/2\)", r"occurs for \(\theta=0\) or \(\theta=\pi/2\)",
-                  r"is affine in each of the three vectors \((\cos\theta,\sin\theta)\)",
-                  r"the effects \((\id\pm A_1)/2\) for two of its outcomes and zero for the third, which gives three cases"):
-    require(THREE.count(statement) == 1, f"{statement!r} is not printed exactly once")
-number, angle_1, angle_2, last, corners, cases, power, again = printed(
-    r"two endpoints and the \\\((\d+)\\\) points in which the tangents at the angles \\\(2\\arctan\(j/(\d+)\)\\\) and "
-    r"\\\(2\\arctan\(\(j\+1\)/(\d+)\)\\\) meet, \\\(j=0,\\dots,(\d+)\\\)\. It is thus enough to consider these \\\((\d+)\\\) points for each party\. "
-    r"They are rational, and at all \\\((\d+)\\cdot(\d+\^3)\\\) combinations .*? that \\\(([\d.]+)\\,\\id\\\) minus the Bell operator is positive definite", THREE)
-require([int(number), int(angle_1), int(angle_2), int(last) + 1, int(corners) - 2] == [arcs] * 5
-        and (cases, power, again) == ("3", f"{corners}^3", less), "the numbers of points and matrices")
-recorded = (Path(__file__).parents[1] / "evidence/three_parties_search.txt").read_text()
-searched = [R(x) for line in re.findall(r"^projective.*$", recorded, re.M) for x in re.findall(r"\d+\.\d+", line)]
-general, tolerated = map(R, re.search(r"^generalized: ([\d.]+), tolerated white noise ([\d.]+)%$", recorded, re.M).groups())
-squares = [R(x) for x in re.findall(r"^outcomes \d and \d: G <= ([\d.]+), proved by a sum of \d+ squares$",
-                                    (Path(__file__).parents[1] / "evidence/three_parties_sos.txt").read_text(), re.M)]
-second, projective, generalized, noise = printed(
-    r"A second proof, by a sum-of-squares certificate in rational arithmetic, gives \\\(G\\le([\d.]+)\\\) for projective strategies \\cite\{kriebel2026verification\}\. "
-    r"Numerical searches find \\\(([\d.]+)\\\) for projective and \\\(([\d.]+)\\\) for generalized measurements, and the advantage survives up to "
-    r"\\\(([\d.]+)\\%\\\) of white noise", THREE)
-require(len(squares) == 3 and R(second) == max(squares) and max(searched) <= max(squares) < upper, "the bound of the second proof")
-require(rounded(projective, max(searched)) and rounded(generalized, general) and rounded(noise, tolerated) and max(searched) < upper < top < general,
-        "the recorded search for three parties")
-print("[PASS] the three-party example: largest eigenvalue", decimal, "against less than", less, "for projective strategies")
+more, less = printed(r"The verification files \\cite\{kriebel2026verification\} contain a Bell functional with two settings per party that a three-outcome "
+                     r"measurement on one of three qubits raises above \\\(([\d.]+)\\\), and a computer-assisted proof in exact arithmetic that projective "
+                     r"measurements on three qubits stay below \\\(([\d.]+)\\\)\.")
+require(R(less) == upper < lower == R(more), "the two bounds for three parties")
+print("[PASS] the statement on three parties: above", more, "against below", less, "as in the program that proves both bounds")

@@ -231,10 +231,11 @@ transportation matrix.
 \section{Formal verification}
 \label{app:verification}
 
-The proofs in the main text and appendices do not rely on the formal
-verification. They are complete except for the projective bound of
-\cref{prop:three-parties}, which a separate program verifies in exact arithmetic. The principal results have also been formalized in Lean~4
-with its library Mathlib \cite{kriebel2026verification}. The use of AI tools in
+The proofs in the main text and appendices are complete and do not rely on the
+formal verification. Only the statement on three parties in \cref{sec:limits}
+rests on a proof that is not printed here but contained in the verification files
+\cite{kriebel2026verification}. The principal results have also been formalized in
+Lean~4 with its library Mathlib. The use of AI tools in
 the derivations, the programs, and the formalization is described in the AI Use
 Disclosure. The formal model starts from a positive semidefinite trace-one
 matrix, normalized families of positive semidefinite \(2\times2\) effects, and
@@ -260,8 +261,9 @@ checked all 71 project modules, and an audit of the 866 public theorems found
 only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and
 \texttt{Quot.sound}. The compiled proofs of the main equality were also
 replayed in a fresh environment of the Lean kernel. The compiler and the
-prebuilt Mathlib files remain trusted. The repository contains the build
-instructions, the program for \cref{prop:three-parties} in the folder
-\texttt{artifacts/three\_parties}, and separate exact-arithmetic checks of the Bell
+prebuilt Mathlib files remain trusted. The verification files also contain the
+build instructions, the proof for three parties (the file
+\texttt{THREE\_PARTIES.md} and the program in the folder
+\texttt{three\_parties}), and separate exact-arithmetic checks of the Bell
 coefficients, both qubit strategies, the matrix \(G\) and its operator identity,
 and the ingredients of \cref{cor:cglmp,prop:fixed-state,prop:four-parties}.

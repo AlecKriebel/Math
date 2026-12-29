@@ -13,8 +13,6 @@ In July 2026 the paper was deposited as five separate Zenodo records, one per fi
 
 ## Publish
 
-**Not yet.** The author first decides whether the examples with a fixed state and with three parties stay in the paper ([decision 3](../../../qubit_povm_pvm_pra_referee_20261228/REFEREE_REPORT.md#decisions-for-the-author)).
-
 The archive is built only from committed files, and it names the commit. So prepare that commit first:
 
 1. Set `publication_date` in the manifest to the current day. In 2027, also change the year in [CITATION.cff](../../CITATION.cff) and in the paper's [data citation](../../paper/references.bib), and rebuild the paper.

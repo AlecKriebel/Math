@@ -67,7 +67,7 @@ The development does not claim to formalize every mathematical statement in the 
 
 - Section III: the reduction to two outcomes, the general two-setting bound, the CGLMP values and the Schmidt-number statement.
 - The white-noise tolerance in Section X, and the optimality of the scores in the discrimination task there.
-- The examples in Section XI. The projective bound for three parties is proved by an exact program, `artifacts/three_parties/verify_exact.py`.
+- Section XI: the examples with a fixed state and with four or more parties. The statement on three parties there is proved neither in Lean nor in the paper, but in `THREE_PARTIES.md` of the folder `qubit_povm_pvm_pra_referee_20261228`, with the exact program `artifacts/three_parties/verify_exact.py`.
 
 For the functional of that manuscript, the formal projective bound uses the integer matrix printed in Appendix A. The list below comes from the September 11 referee review. It uses the numbering of the September manuscript, and its remarks on the projective bound concern the earlier functional.
 

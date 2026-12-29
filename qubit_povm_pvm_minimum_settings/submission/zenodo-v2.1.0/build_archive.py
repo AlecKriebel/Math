@@ -22,6 +22,7 @@ MATHEMATICS = [  # must be unchanged since that commit
     f"{PROJECT}/bell_lean/lakefile.toml", f"{PROJECT}/bell_lean/lake-manifest.json",
     f"{PROJECT}/bell_lean/lean-toolchain", f"{REFEREE}/checks",
     f"{REFEREE}/numerics", f"{REFEREE}/evidence",
+    f"{REFEREE}/FIXED_STATE.md", f"{REFEREE}/THREE_PARTIES.md", f"{REFEREE}/FOUR_PARTIES.md",
 ]
 INCLUDED = [
     f"{PROJECT}/artifacts", f"{PROJECT}/bell_lean", f"{PROJECT}/paper",

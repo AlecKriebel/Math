@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact proof of the two bounds for three parties in Sec. XI of the paper.
+"""Exact proof of the two bounds for three parties that Sec. XI of the paper quotes.
 
 Three parties hold one qubit each and have two settings each. For the Bell functional G,
 whose terms are listed below,
@@ -13,7 +13,8 @@ vectors (cos(t), sin(t)), so its largest eigenvalue is a convex function of each
 It is therefore at most the largest value at the corners of polygons that contain the
 quarter circle. The corners are rational. At every combination of corners the script checks
 that 14.77 minus the Bell operator is positive definite. It uses only integers, so nothing
-depends on rounding.
+depends on rounding. THREE_PARTIES.md in the folder qubit_povm_pvm_pra_referee_20261228
+gives the argument in full.
 """
 import itertools
 

@@ -17,7 +17,7 @@
 | General two-setting bound | 60 random three-outcome functionals | Never exceeded, attained in some cases |
 | Four-party example | Proof derived again by hand and by separate sub-reviews; exact check; two searches over projective strategies, and a numerical bound that covers all of them | For the functional 2T + S of [FOUR_PARTIES.md](FOUR_PARTIES.md), projective strategies reach 6.6102 and at most 6.611, and the strategy of the paper reaches 6.6569 |
 | Fixed-state example | Proof derived again; exact check; numerical search | On Φ⁺, projective measurements reach at most 7/√6 ≈ 2.8577 and the strategy of the paper 51√2/25 ≈ 2.8850, see [FIXED_STATE.md](FIXED_STATE.md) |
-| Three-party example | Two proofs of the projective bound with programs in exact arithmetic, by different methods; numerical searches with separately written programs | Projective strategies reach at most 14.7318 (14.7316 found), and the strategy of the paper reaches 14.7994, see [THREE_PARTIES.md](THREE_PARTIES.md) |
+| Three-party example | Two proofs of the projective bound with programs in exact arithmetic, by different methods; numerical searches with separately written programs | Projective strategies reach at most 14.7318 (14.7316 found), and one with a three-outcome measurement reaches 14.7994, see [THREE_PARTIES.md](THREE_PARTIES.md). The paper states weaker bounds, 14.77 and 14.79 |
 | Lean | All 71 modules built from source, seven contract files checked, axioms of 866 public theorems audited | All pass; only `propext`, `Classical.choice` and `Quot.sound` occur |
 | Bibliography | New entries checked against Crossref or arXiv, and the cited claims against the text of the sources | Two serious omissions, listed below |
 | PDFs | Every page of the manuscript viewed | Two layout faults, fixed |
@@ -72,7 +72,7 @@ Two further AI sub-reviews then examined the corrections, one the mathematics, t
 | My new letter J for the discrimination operators was already the metric in Section VII. | They are now called ω. |
 | The archive script accepted outdated or uncommitted files, and a trial archive could have been uploaded by mistake. | It now stops in the first case, and trial archives have a different name. |
 | The Zenodo tool could report success although a record had been changed on the website in the meantime. `publish` ignored fields added on the website after the last upload, and at first also a changed DOI or publisher. | These cases now stop with an explanation. |
-| The instructions for publishing on Zenodo did not say that the title is still open. | They now begin with that. |
+| The instructions for publishing on Zenodo did not say that the title was still open. | They then began with that. |
 
 Continuous integration passed on commit `8c12d735`, which has all these corrections except the new title and Section XI ([run 52468106327](https://github.com/AlecKriebel/Math/actions/runs/52468106327)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
 
@@ -88,24 +88,28 @@ The author then approved the title and the four-party example, and I added both.
 | The four-party proposition did not say exactly which sets it compares, and its proof was too brief in three places. [FOUR_PARTIES.md](FOUR_PARTIES.md) overstated one earlier result. | Reworded. |
 | Several files of the release still had an old title or did not mention the four-party example. | Updated. |
 | The equality fails for a fixed, maximally entangled state. The discussion had left this question open, and “never enough” in the abstract did not say that the state must be free. | The abstract and the introduction now say it, and Section XI contains the [example](FIXED_STATE.md). |
-| The text called the case of three parties open. The reviewer of Section XI found numerical evidence that the equality fails there too. | I found a compact functional and proved it with a program in exact arithmetic. The result is in Section XI, with a [note](THREE_PARTIES.md). The equality thus holds for two parties and fails for every larger number. |
+| The text called the case of three parties open. The reviewer of Section XI found numerical evidence that the equality fails there too. | I found a compact functional and proved it with a program in exact arithmetic. Section XI states the result, and the [proof](THREE_PARTIES.md) is in the verification files. The equality thus holds for two parties and fails for every larger number. |
 
-The last two rows go beyond what the author has approved. They are in a commit of their own, so that they can be removed easily (decision 3).
+The last two rows went beyond what the author had approved, so I first added both in full in a commit of their own and asked. The author kept the example with a fixed state and had the one with three parties cut to two sentences that refer to the verification files (decision 3).
 
 ### Check of the two new examples
 
-A further AI sub-review then tried to falsify both examples. It found no mathematical error. It derived the proof for the fixed state again, and it proved the projective bound for three parties with a method of its own, sums of squares. Computed more precisely, its certificate lowers that bound from 14.77 to 14.7318. The best projective strategy found has 14.7316. I rewrote its program for the repository: [three_parties_sos.py](numerics/three_parties_sos.py). The sub-review also found the following errors in the text.
+Before that decision, a further AI sub-review tried to falsify both examples. It found no mathematical error. It derived the proof for the fixed state again, and it proved the projective bound for three parties with a method of its own, sums of squares. Computed more precisely, its certificate lowers that bound from 14.77 to 14.7318. The best projective strategy found has 14.7316. I rewrote its program for the repository: [three_parties_sos.py](numerics/three_parties_sos.py). The sub-review also found the following errors in the text.
 
 | Finding | Correction |
 | --- | --- |
 | The paper cited a commit that does not contain the program for three parties. | It now cites a commit that does, and Appendix F names the folder. |
-| Appendix F called the written proofs complete, although the projective bound for three parties needs a program. | Reworded. |
+| Appendix F called the written proofs complete, although the projective bound for three parties needs a program. | Reworded. The paper no longer contains that example, so all its proofs can be read without a program. |
 | Read literally, the example with a fixed state contradicted the last sentence of the Main Theorem, the corollary on the minimum number of settings and two sentences of the discussion. They did not say that the state is free. | The first two now name the quantities that they compare, and the discussion names the condition. |
 | The first sentence of the proof for the fixed state could be misread, and the bound 14/5 for local behaviors was not derived. | Reworded, and derived. |
 | The noise figure of that example, 0.94%, compares with projective measurements on the state without noise. | The text now also gives the comparison on the same noisy state, 2.9%. |
 | The AI statement did not mention the programs for three parties. | It now does. |
 
-The manuscript checker covers the new text. A test altered each number, sign and operator name in Section XI, one at a time. The checker refused 730 of these 743 alterations. The 13 it accepted concern labels, hyphens, years of citations and names of operators, and none a computed value.
+The manuscript checker covers Section XI. In its final version, a test altered each number, sign and operator name, one at a time. The checker refused 572 of these 582 alterations. The 10 it accepted concern labels, hyphens, years of citations and names of operators, and none a computed value. The script of this test is not in the repository.
+
+### Final reading
+
+After the example with three parties was shortened, one more AI sub-review read the whole paper and the release files. It found no error in the mathematics or the numbers. Two sentences said “a fixed state” where only a maximally entangled one is meant. The equality does hold for some fixed states, such as product states. The paper did not say that the proof for three parties is computer-assisted, and some notes in the archive were inexact. All are corrected.
 
 ## Remaining risks
 
@@ -118,7 +122,7 @@ The manuscript checker covers the new text. A test altered each number, sign and
 ## Decisions for the author
 
 1. **Title: decided.** The author approved the title above on 29 December. The title of 28 December said “for qubits” without the restriction to two parties.
-2. **Four parties: decided.** The author approved adding the four-party example to the paper. It has a short section of its own, Section XI. It answers the first question a reader will have about the scope of the theorem, and, for Bell functionals on qubits and four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
-3. **Fixed state and three parties: open.** Should the two new examples stay in the paper? I recommend it. A careful referee will ask about both cases, and the paper would otherwise leave open two questions whose answers are known. They take about one page.
+2. **Four parties: decided.** The author approved adding the four-party example to the paper. It is in Section XI. It answers the first question a reader will have about the scope of the theorem, and, for Bell functionals on qubits and four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
+3. **Fixed state and three parties: decided.** On 29 December the author kept the example with a fixed state and asked to cut the one with three parties to a sentence or two. The main theorem carries the paper, and the four-party example shows its limit with a proof by hand. The example with three parties was the only one whose proof needs a program.
 4. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
 5. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.

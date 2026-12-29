@@ -20,7 +20,7 @@ G = ⟨(A₀B₀ + E₋B₁)(2 − C₊) + (5A₀B₁ − 2E₋B₀)C₋ + 7(E�
 | Generalized measurements | above 14.79 | proved |
 | | 14.8127 | found by a search |
 
-The [search](numerics/three_parties_search.py) and its [output](evidence/three_parties_search.txt) are not part of the proof. With its values, the advantage survives up to 0.58% of white noise.
+The [search](numerics/three_parties_search.py) and its [output](evidence/three_parties_search.txt) are not part of the proof. With its values, the advantage survives up to 0.57% of white noise.
 
 ## A generalized measurement reaches G > 14.79
 
@@ -56,8 +56,8 @@ and then verifies the identity and the positivity with fractions. It obtains β 
 
 ## Relation to earlier work
 
-Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) ask, for any number of parties with two settings each, whether generalized measurements can exceed projective ones at the same local dimension. For Bell functionals on qubits the paper now answers this for every number of parties: no for two, by the Main Theorem, and yes for more. [FOUR_PARTIES.md](FOUR_PARTIES.md#relation-to-earlier-work) lists the closest earlier results and the searches that found no earlier example.
+Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) ask, for any number of parties with two settings each, whether generalized measurements can exceed projective ones at the same local dimension. For Bell functionals on qubits the answer is now known for every number of parties: no for two, by the Main Theorem of the paper, and yes for more. [FOUR_PARTIES.md](FOUR_PARTIES.md#relation-to-earlier-work) lists the closest earlier results and the searches that found no earlier example.
 
 ## Consequence for the paper
 
-The Main Theorem concerns two parties and is not affected. The paper gives this example in Section XI as Proposition 29, where G is written 𝓖.
+The Main Theorem concerns two parties and is not affected. Section XI of the paper states the two bounds, 14.79 and 14.77, and refers to this proof.

@@ -105,8 +105,9 @@ number of parties and for a fixed maximally entangled state, as explicit
 examples show. The qualitative \(3\times2\) phenomenon is prior
 art; the paper's contribution is the arbitrary-output \(2\times2\) closure,
 the resulting minimum-setting classification and these examples,
-together with a self-contained proof, a Lean formalization of the two-party
-results, exact certificates, proof/priority audits, and a one-command verifier.
+together with a self-contained proof, a Lean formalization of the equality, the
+separation and the minimum, exact certificates, proof/priority audits, and a
+one-command verifier.
 The release remains unreviewed and is labeled **READY, NEEDS EXPERT
 SCRUTINY**. Version 1.1.0 of July 2026 had the title *Minimum Bell-Setting
 Complexity for Qubit POVM–PVM Separation*. See the
