@@ -15,7 +15,7 @@ ROOT = HERE.parents[2]
 NAME = "kriebel-2026-projective-measurements-suffice-verification-v2.1.0"
 PROJECT = "qubit_povm_pvm_minimum_settings"
 REFEREE = "qubit_povm_pvm_pra_referee_20261228"
-CITED_COMMIT = "94219a37fe09"  # named in the manuscript's data citation
+CITED_COMMIT = "68a392cbfdf9"  # named in the manuscript's data citation
 MATHEMATICS = [  # must be unchanged since that commit
     f"{PROJECT}/artifacts", f"{PROJECT}/run_all.sh", f"{PROJECT}/bell_lean/Bell",
     f"{PROJECT}/bell_lean/Bell.lean", f"{PROJECT}/bell_lean/validation",
@@ -31,7 +31,7 @@ INCLUDED = [
     f"{PROJECT}/hardening_audit_20261024/test_run_replay.py",
     f"{PROJECT}/hardening_audit_20261024/MainEndpointProbe.lean",
     f"{PROJECT}/hardening_audit_20261024/verifier_probes/ReplayClosure.lean",
-    f"{REFEREE}/checks", f"{REFEREE}/numerics", f"{REFEREE}/evidence",
+    f"{REFEREE}/FOUR_PARTIES.md", f"{REFEREE}/checks", f"{REFEREE}/numerics", f"{REFEREE}/evidence",
     # The two PDFs are separate files of the Zenodo record.
     f":(exclude){PROJECT}/paper/main.pdf", f":(exclude){PROJECT}/paper/review.pdf",
 ]
