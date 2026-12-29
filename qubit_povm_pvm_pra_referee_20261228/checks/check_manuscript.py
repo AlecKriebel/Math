@@ -4,9 +4,12 @@
 Covered: the trine example (Sec. II); the two-setting bound with its lemma, the CGLMP
 values, thresholds and figure data (Sec. III, Fig. 1); the 3x2 functional, its projective
 certificate, both generalized-measurement strategies and the noise figures (Sec. X,
-App. A, abstract, Main Theorem). Formulas are read from paper/*.tex and evaluated;
-nothing is imported from the project's verifiers. The printed matrix is also compared
-with the JSON certificate and the Lean source.
+App. A, abstract, Main Theorem); the four-party example, whose steps are evaluated on
+the printed state (Sec. XI). Formulas are read from paper/*.tex and evaluated; nothing is
+imported from the project's verifiers. The printed matrix is also compared with the JSON
+certificate and the Lean source, the bound for the weight w in Sec. XI with the recorded
+numerical bound and search, and the figure of 0.17% in Sec. X with its recorded
+calculation.
 
 The relation signs, ranges and numbers of settings in the main statements are compared
 with fixed text.
@@ -370,6 +373,9 @@ for tolerance in printed(r"\\\(([\d.]+)\\%\\\) of white noise", times=2):
 optimum = R(printed(r"and none above \\\(([\d.]+)\\\) for PVMs"))
 require(cut(printed(r"tolerance would be \\\(([\d.]+)\\%\\\)"), 100 * (1 - (optimum - noise) / (L1 - noise))),
         "tolerance against the numerical optimum")
+recorded = re.findall(r"all states, .*?, noise ([\d.]+)%", (Path(__file__).parents[1] / "evidence/vertesi_bene_noise.txt").read_text())
+require(recorded and rounded(printed(r"\(numerically, about \\\(([\d.]+)\\%\\\) compared with those on all two-qubit states\)"),
+                             max(map(R, recorded))), "recorded noise tolerance of the inequality of Vertesi and Bene")
 print(f"[PASS] both strategies: L0 = {sp.N(L0, 10)}, L1 = {sp.N(L1, 10)}, critical visibility {sp.N(critical, 7)}")
 
 # --- The trine example and the bound for two settings --------------------
@@ -566,3 +572,129 @@ for statement in (r"\beta_{\POVM}(\Bell)\ \ge\ 2\sqrt2+\frac{16}{25} \ >\ \frac{
     require((MAIN + APP).count(statement) == 1, f"{statement!r} is not printed exactly once")
 require((MAIN + APP).count(r"3\times2") == 9, "number of places that name three settings against two")
 print("[PASS] relation signs, ranges and numbers of settings in the main statements")
+
+
+# --- The four-party example ----------------------------------------------
+PROOF = printed(r"\\label\{prop:four-parties\} (.*?) \\end\{proof\}").replace(r"\mathcal T", "T").replace(r"\mathcal S", "S")
+paulis = {"X": X, "Y": sp.Matrix([[0, -sp.I], [sp.I, 0]]), "Z": Z}
+
+
+def at(party, matrix):
+    """The operator of one party as a 16 x 16 matrix."""
+    return sp.kronecker_product(*(matrix if q == party else I2 for q in "ABCD"))
+
+
+def operators(**local):
+    """The printed names for given 2 x 2 observables such as A0=..., with Z_D, X_D, K_1 and K_2 as defined in the text."""
+    named = {f"{name[0]}_{name[1]}": at(name[0], matrix) for name, matrix in local.items()}
+    for name, end in (("Z_D", r"\\\)"), ("X_D", r"\\\)"), ("K_1", r"\\\)"), ("K_2", r"\\\)")):
+        named[name] = evaluate(printed(rf"\\\({name}=(\S+?){end}", PROOF), named)
+    return {**named, r"\id": sp.eye(16)}
+
+
+angle = [evaluate(printed(r"\\\(\\phi_a=(.*?)\\\)", PROOF), {r"\pi": sp.pi, "a": sp.Integer(a)}) for a in range(3)]
+direction = [{r"\cos\phi_a": sp.cos(t), r"\sin\phi_a": sp.sin(t)} for t in angle]
+first, other, plus, minus = printed(
+    r"Take \\\(A_0=B_0=C_0=([XYZ])\\\), \\\(B_1=C_1=([XYZ])\\\), \\\(D_\{0,1\}=\(([XYZ])\\pm ([XYZ])\)/\\sqrt2\\\)", PROOF)
+strategy = operators(A0=paulis[first], B0=paulis[first], C0=paulis[first], B1=paulis[other], C1=paulis[other],
+                       D0=(paulis[plus] + paulis[minus]) / sp.sqrt(2), D1=(paulis[plus] - paulis[minus]) / sp.sqrt(2))
+effect = printed(r"\\\(M_a=(\(\\id.*?)\\\)", PROOF)
+trine = [evaluate(effect, {r"\id": I2, **paulis, **d}) for d in direction]
+require(sp.simplify(sum(trine, sp.zeros(2))) == I2 and all(sp.simplify(m.det()) == 0 < m.trace() for m in trine),
+        "the three-outcome measurement of the four-party example")
+state = sp.eye(16)
+for text in printed(r"the common \\\(\+1\\\) eigenvector of " + ", ".join([r"\\\((\S+?)\\\)"] * 3) + r", and \\\((\S+?)\\\)\.", PROOF):
+    generator = evaluate(text, {f"{name}_{q}": at(q, matrix) for name, matrix in paulis.items() for q in "ABCD"})
+    require(generator * state == state * generator, "the four operators commute")
+    state = state * (sp.eye(16) + generator) / 2
+require(state.trace() == 1, "the four operators fix one state")
+weight, inside = printed(r"T&=(\S+?)\\,\\langle (.*?)\\rangle", PROOF)
+terms = printed(r"S&=\\textstyle\\sum_a\\langle (.*?)\\rangle", PROOF)
+T_value = sp.simplify(evaluate(weight) * (state * evaluate(inside, strategy)).trace())
+S_value = sp.simplify(sum((state * evaluate(terms, {**strategy, **d, "M_a": at("A", m)})).trace() for d, m in zip(direction, trine)))
+for name in ("K_1", "K_2"):
+    text = printed(rf"\\\(\\langle M_a{name}\\rangle=(\S+?)\\\)", PROOF)
+    require(all(equal((state * at("A", m) * strategy[name]).trace(), evaluate(text, d)) for d, m in zip(direction, trine)),
+            f"correlation of the three outcomes with {name}")
+claimed = printed(r"This strategy gives \\\(T=(\S+?)\\\) and \\\(S=(\S+?)\\\)\.", PROOF)
+require([T_value, S_value] == [evaluate(t) for t in claimed], f"four-party values {T_value}, {S_value}")
+
+# The identities, at observables without special relations except those that the proof derives.
+turn = lambda c, s: sp.Matrix([[c, s], [s, -c]])
+generic = dict(A0=turn(R(3, 5), R(4, 5)), B0=turn(R(5, 13), R(12, 13)), B1=turn(R(-8, 17), R(15, 17)),
+               C0=turn(R(7, 25), R(24, 25)), C1=turn(R(20, 29), R(-21, 29)), D0=turn(R(9, 41), R(40, 41)), D1=turn(R(-3, 5), R(4, 5)))
+one_side, other_side = printed(r"the identity \\\[ \\begin\{aligned\} (.*?)=(.*?) \\end\{aligned\}", PROOF)
+names = operators(**generic)
+require(equal(evaluate(one_side, names), evaluate(other_side, names)), "sum of squares for T")
+require(equal(evaluate(one_side, names), evaluate(printed(r"gives \\\(T\\le(\S+?)\\\)", PROOF)) * sp.eye(16)
+              - evaluate(weight) * evaluate(inside, names)), "the bound for T")
+names = operators(**{**generic, "C1": turn(R(-24, 25), R(7, 25)), "D1": turn(R(-40, 41), R(9, 41))})
+N = evaluate(printed(r"The operator \\\(N=(\S+?)\\\)", PROOF), names)
+require(equal(N * N, sp.eye(16)) and all(equal(N * names[k], -names[k] * N) for k in ("K_1", "K_2")), "the operator N")
+P = at("A", (I2 + (2*X + 3*paulis["Y"] + 6*Z) / 7) / 2)
+odd_effect = evaluate(printed(r"\\widetilde M_a=(\(M_a.*?)\\\)", PROOF), {**names, "M_a": P})
+odd_B = evaluate(printed(r"\\widetilde B_1=(\(B_1.*?)\\\)", PROOF), names)
+second_part = evaluate(printed(r"\\widetilde K_2=(\S+? B_1\S+?)\\\)", PROOF), {**names, r"\widetildeB_1": odd_B})
+require(equal(names["A_0"] * odd_effect * names["A_0"], -odd_effect)
+        and equal(names["K_1"] * second_part, -second_part * names["K_1"]), "the parts that contribute to S")
+size = evaluate(printed(r"\\\(\\\|\\widetilde M_a\\\|\\le(\S+?)\\\)", PROOF))
+require(size == R(1, 2) and all(abs(e) <= size for e in odd_effect.eigenvals()), "norm of the odd part")
+differences = printed(r"\\\(\\kappa=(\S+?)\\\) and \\\(\\tau=(\S+?)\\\)", PROOF)
+final = printed(r"\\\] ?S?.*?\\le(\\tfrac12\\sqrt\{\\kappa\^2\+\\tau\^2\})=(\\tfrac\{\\sqrt3\}2) ", PROOF)
+for a, b in itertools.combinations(range(3), 2):
+    pair = {**direction[a], r"\cos\phi_b": direction[b][r"\cos\phi_a"], r"\sin\phi_b": direction[b][r"\sin\phi_a"]}
+    kappa_tau = [evaluate(t, pair) for t in differences]
+    require(equal(evaluate(final[0], {r"\kappa": kappa_tau[0], r"\tau": kappa_tau[1]}), evaluate(final[1])), "projective bound for S")
+require(equal(evaluate(printed(r"thus have \\\(S\\le(\S+?)<1\\\)", PROOF)), evaluate(final[1])) and evaluate(final[1]) < S_value, "four-party gap")
+
+# The intermediate steps, evaluated on the printed state, for a projector P of party A.
+def side(text, names):
+    """One side of a relation between vectors; an anticommutator is printed as \\{a,b\\}."""
+    text = re.sub(r"\\\{(\w+),(\w+)\\\}", r"(\1\2+\2\1)", text)
+    vector = text.endswith(r"\psi")
+    text = text.removesuffix(r"\psi")
+    if text == "0":
+        return sp.zeros(16)
+    value = evaluate(text, names) if text else 1
+    value = value if isinstance(value, sp.MatrixBase) else value * sp.eye(16)
+    return value * state if vector else value
+
+
+mean = lambda operator: (state * operator).trace()
+strategy["N"] = evaluate(printed(r"The operator \\\(N=(\S+?)\\\)", PROOF), strategy)
+relations = re.findall(r"\\\((\S*?\\psi=\S*?|(?:Z_D|N)\^2=\S*?)\\\)", PROOF)
+require(len(relations) == 9, f"{len(relations)} relations, not 9")
+for text in relations:
+    sides = [side(t, strategy) for t in text.split("=")]
+    require(all(equal(sides[0], other_side) for other_side in sides[1:]), f"the relation {text}")
+odd = lambda effect: evaluate(printed(r"\\widetilde M_a=(\(M_a.*?)\\\)", PROOF), {**strategy, "M_a": effect})
+strategy[r"\widetildeB_1"] = evaluate(printed(r"\\widetilde B_1=(\(B_1.*?)\\\)", PROOF), strategy)
+strategy[r"\widetildeK_2"] = evaluate(printed(r"\\widetilde K_2=(\S+? B_1\S+?)\\\)", PROOF), strategy)
+rest = evaluate(printed(r"\\\(M_b=(\S+?)\\\)", PROOF), {**strategy, "M_a": P})
+require(rest == sp.eye(16) - P and equal(odd(rest), evaluate(printed(r"\\\(\\widetilde M_b=(\S+? M_a)\\\)", PROOF),
+                                                             {r"\widetildeM_a": odd(P)})), "the second effect")
+chain = [re.sub(r"\\langle|\\rangle", "", t) for t in printed(r"Therefore \\\[ (.*?), \\\]", PROOF).split("=")]
+for effect, i in itertools.product((P, *(at("A", m) for m in trine)), "12"):
+    means = [mean(evaluate(t, {**strategy, "M_a": effect, "K_i": strategy["K_" + i]})) for t in chain]
+    require(len(means) == 3 and all(equal(means[0], m) for m in means[1:]), "the three expectation values")
+short = printed(r"\\\[ S=\\bigl\\langle(.*?)\\bigr\\rangle", PROOF)
+score_of = lambda effects: sum(mean(evaluate(terms, {**strategy, **d, "M_a": m})) for d, m in zip(direction, effects))
+for a, b in itertools.combinations(range(3), 2):
+    effects = [sp.zeros(16)] * 3
+    effects[a], effects[b] = P, rest
+    values = {r"\kappa": sp.cos(angle[a]) - sp.cos(angle[b]), r"\tau": sp.sin(angle[a]) - sp.sin(angle[b])}
+    require(equal(score_of(effects), mean(evaluate(short, {**strategy, **values, r"\widetildeM_a": odd(P)}))), "S for two outcomes")
+    effects[a], effects[b] = sp.eye(16), sp.zeros(16)
+    require(equal(score_of(effects), evaluate(printed(r"is \\\(\\id\\\), then \\\(S=(\S+?)\\\)", PROOF))), "S for one outcome")
+require(all(equal(evaluate(t), T_value) for t in printed(r"with \\\(T=(\S+?)\\\)", PROOF, times=2)), "value of T in the text")
+weight, exact, decimal, limit = printed(
+    r"\\end\{proof\} At \\\(w=(\S+?)\\\) the strategy gives \\\((\S+?)\\approx([\d.]+)\\\), while projective strategies give at most "
+    r"\\\(([\d.]+)\\\)\.")
+value = evaluate(printed(r"the Bell functional \\\((\S+?)\\\) separates", PROOF), {"w": R(weight), "T": T_value, "S": S_value})
+require(equal(evaluate(exact), value) and rounded(decimal, value), "value of the strategy at the weight w")
+record = lambda name, pattern: re.search(rf"^w = {weight}: {pattern}", (Path(__file__).parents[1] / "evidence" / name).read_text(), re.M)
+bounded = record("four_parties_bound.txt", r"projective at most (\S+) \(\d+ cells, largest bound (\S+)\)")
+found = record("four_parties_search.txt", r"projective (\S+) and (\S+),")
+require(bounded and found and limit == bounded[1] and max(map(float, found.groups())) <= float(bounded[2]) < float(limit) < value,
+        "the recorded projective bound for the weight w")
+print("[PASS] the four-party example: T =", T_value, "with S =", S_value, "against", evaluate(final[1]), "for projective measurements")

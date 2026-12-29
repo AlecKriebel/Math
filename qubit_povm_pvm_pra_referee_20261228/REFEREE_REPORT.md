@@ -1,4 +1,4 @@
-# Referee report on *Projective measurements suffice for qubits in two-setting Bell experiments*
+# Referee report on *Projective measurements suffice for qubit pairs in two-setting Bell experiments*
 
 **Date.** 28 December 2026. **Version reviewed.** Commit `c5f71117`, a 33-page single-column manuscript titled *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*. **Reviewer.** Claude Opus 5.6 (Anthropic), working in Claude Code, with three separate AI sub-reviews: prior art, a cold reading by a referee who had not seen earlier reviews, and an attempt to falsify the revised draft. No person outside the project was contacted.
 
@@ -15,11 +15,12 @@
 | Three-by-two values | Exact Born-rule computation; see-saw over general qubit POVMs and direct search over PVMs | POVM search reaches 3.477464, equal to the stated value. PVM search reaches 3.456696, below the bound 3.46 |
 | CGLMP maximum | Exact enumeration of the local and relabeled-box maxima up to d = 8 and 6; exact strategy values up to d = 10; POVM see-saw for d = 2 to 5 | Agrees with the closed form to rounding error |
 | General two-setting bound | 60 random three-outcome functionals | Never exceeded, attained in some cases |
+| Four-party example | Proof derived again by hand and by separate sub-reviews; exact check; two searches over projective strategies, and a numerical bound that covers all of them | For the functional 2T + S of [FOUR_PARTIES.md](FOUR_PARTIES.md), projective strategies reach 6.6102 and at most 6.611, and the strategy of the paper reaches 6.6569 |
 | Lean | All 71 modules built from source, seven contract files checked, axioms of 866 public theorems audited | All pass; only `propext`, `Classical.choice` and `Quot.sound` occur |
 | Bibliography | New entries checked against Crossref or arXiv, and the cited claims against the text of the sources | Two serious omissions, listed below |
 | PDFs | Every page of the manuscript viewed | Two layout faults, fixed |
 
-The searches are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed two-setting bound, certificate, strategies, CGLMP values and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
+The searches and the numerical bound are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed two-setting bound, certificate, strategies, CGLMP values, four-party example and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
 
 ## Findings and changes
 
@@ -38,15 +39,15 @@ The searches are evidence and not proof. They are kept in [numerics](numerics/),
 
 6. The manuscript is now 18 two-column pages in the journal's REVTeX format. The abstract and introduction begin with the question and the main result. Three figures that repeated the text were removed, and one figure of the CGLMP values was added.
 7. Tightened proofs: why the circuit operator Ω is invertible, why an extremal commuting measurement is itself projective, and the dimension count for compatible variations.
-8. The verification appendix states which parts of the written proof the Lean development replaces, and that Section III and the noise analysis are not formalized.
+8. The verification appendix states which parts of the written proof the Lean development replaces, and that Section III, the noise analysis and Proposition 27 are not formalized.
 
 ## Second review, 29 December 2026
 
-After these changes were merged, three new AI sub-reviews examined them from scratch. One attacked the files, checks and Zenodo tool, one read the paper as a hostile referee, and one tried to falsify the mathematics. None found a wrong theorem, proof step or computed number. They found the following errors in my text and tools. All are corrected except the title, which waits for the author.
+After these changes were merged, three new AI sub-reviews examined them from scratch. One attacked the files, checks and Zenodo tool, one read the paper as a hostile referee, and one tried to falsify the mathematics. None found a wrong theorem, proof step or computed number. They found the following errors in my text and tools. All are corrected, and the author has approved a new title.
 
 | Finding | Correction |
 | --- | --- |
-| The title and the abstract did not say that the theorem concerns two parties. For four parties the same statement is false: see the [proof](FOUR_PARTIES.md) and its [exact check](checks/four_parties.py). | The abstract, the Main Theorem, the corollary on the minimum, the cover letter and the deposit text now name two parties. |
+| The title and the abstract did not say that the theorem concerns two parties. For four parties the same statement is false: see the [proof](FOUR_PARTIES.md) and its [exact check](checks/four_parties.py). | The title now says “qubit pairs”, and the abstract, the Main Theorem, the corollary on the minimum, the cover letter and the deposit text name two parties. |
 | The abstract said that 0.55% is a larger noise tolerance than reported for earlier functionals. Gómez et al. reach 1.55% with four settings against three. | The claim is removed. Section X cites that result and limits the comparison to three settings against two. |
 | The abstract gave the value of one strategy, 3.468, with the noise tolerance of the other. | It now gives 3.477, the value to which the tolerance belongs. |
 | Kleinmann and Cabello, and Miao et al., had numerical values for CGLMP at d = 3 and 4 that the text did not mention. A lemma was already contained in work of Bierhorst. | All are cited, with what they show. A preprint of November 2026 by Rout, Horodecki and Bhattacharya is also cited. |
@@ -54,7 +55,7 @@ After these changes were merged, three new AI sub-reviews examined them from scr
 | The wide matrix in Appendix A left large gaps on the page before it. | It is now Table I. |
 | The manuscript checker compared only part of the printed numbers. | Rewritten to evaluate the printed formulas, and extended after the check described below. |
 | The notes on the Zenodo tool said that asking twice for a new version returns the same draft, but Zenodo refuses the second request. The files prepared for marking the four old records would have been refused by the tool. | The notes are corrected. A new command, `add-link`, adds one link to a record and changes nothing else. |
-| Some Lean notes and the archive instructions were out of date or unclear about what is formalized. | Updated. Section III and the noise analysis are proved only in the text. |
+| Some Lean notes and the archive instructions were out of date or unclear about what is formalized. | Updated. Section III, the noise analysis and the four-party proposition are proved only in the text. |
 
 ### Check of these corrections
 
@@ -65,13 +66,27 @@ Two further AI sub-reviews then examined the corrections, one the mathematics, t
 | This report claimed too much for the manuscript checker. Its test had covered only eight passages, and the checker accepted wrong numbers in the trine example, in the lemma and the theorem behind the two-setting bound, and in one coefficient of the CGLMP proof. | The checker now covers them, and also the relation signs, the numbers of settings and the ranges of d in the main statements. A test altered each number, sign and relation sign in the abstract, the Main Theorem, the CGLMP formula in the introduction, the trine example, Sections III and X, Appendix A and Fig. 1, one at a time. The checker refused 1,039 of these 1,141 alterations. None of the 102 it accepted is a value computed in the paper. They are labels and their assignment to outcomes, figure layout, values and outcome numbers quoted from other papers, two comparisons inside one proof, and the range, matrix size and sign in the two-angle formula. The test did not alter numbers written as words, which the checker does not read. |
 | One sentence of Section III lacked the restriction to two settings. The wording on the work of Bierhorst and of Schwarz et al. was not exact. | Reworded. |
 | The discussion did not mention that Grandjean et al. (2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. My first correction left out that this holds only for a fixed state. | Cited, with the remark that another state of these dimensions violates the same inequality more strongly. It is consistent with the theorem, which concerns two qubits. |
-| The discussion called the case of more than two parties unsettled, although the verification files contain a proof that the equality fails for four. | It now states the result and refers to that proof. |
+| The discussion called the case of more than two parties unsettled, although the verification files contain a proof that the equality fails for four. | The paper now states and proves the result, in Section XI. |
 | My new letter J for the discrimination operators was already the metric in Section VII. | They are now called ω. |
 | The archive script accepted outdated or uncommitted files, and a trial archive could have been uploaded by mistake. | It now stops in the first case, and trial archives have a different name. |
 | The Zenodo tool could report success although a record had been changed on the website in the meantime. `publish` ignored fields added on the website after the last upload, and at first also a changed DOI or publisher. | These cases now stop with an explanation. |
 | The instructions for publishing on Zenodo did not say that the title is still open. | They now begin with that. |
 
-Continuous integration passed on commit `8c12d735`, which has all these corrections ([run 52468106327](https://github.com/AlecKriebel/Math/actions/runs/52468106327)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
+Continuous integration passed on commit `8c12d735`, which has all these corrections except the new title and Section XI ([run 52468106327](https://github.com/AlecKriebel/Math/actions/runs/52468106327)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
+
+## Third review, 29 December 2026
+
+The author then approved the title and the four-party example, and I added both. Three new AI sub-reviews examined the result: a referee who knew nothing of the project, a reviewer who tried to falsify Section XI, and an editor who compared all files of the Zenodo release. None found a wrong theorem, proof step or computed number. The referee recommended a minor revision and wrote that the four-party section “earns its place”.
+
+| Finding | Correction |
+| --- | --- |
+| Section X compared the noise tolerance of the paper, which refers to projective measurements on all two-qubit states, with the 0.25% of Vértesi and Bene, which refers to the same state. | It now also gives their figure in the sense of the paper, about 0.17%, from a [numerical calculation](numerics/vertesi_bene_noise.py) ([output](evidence/vertesi_bene_noise.txt)). |
+| Section III did not say that the set of its first corollary is also the one that two-outcome measurements reach in any dimension. | It now does. For CGLMP at d = 3 and 4 this proves the numerical bounds of Kleinmann and Cabello. |
+| A paper by Navascués and Vértesi (Phys. Rev. Lett. 115, 020501) was not cited. Some terms of the proof were used without a definition, and the related work was one long paragraph. | Cited, replaced by formulas, and split by topic. |
+| The four-party proposition did not say exactly which sets it compares, and its proof was too brief in three places. [FOUR_PARTIES.md](FOUR_PARTIES.md) overstated one earlier result. | Reworded. |
+| Several files of the release still had an old title or did not mention the four-party example. | Updated. |
+
+The referee also pointed out that the equality fails for a fixed, maximally entangled state, and the reviewer of Section XI found numerical evidence that it fails for three parties. The text above does not yet contain examples for these two cases.
 
 ## Remaining risks
 
@@ -83,7 +98,7 @@ Continuous integration passed on commit `8c12d735`, which has all these correcti
 
 ## Decisions for the author
 
-1. **Title: open again.** The title chosen on 28 December claims too much, because the theorem concerns two parties. Proposed: *Projective measurements suffice for qubit pairs in two-setting Bell experiments*.
-2. **Four parties: open.** The discussion now gives the result for four parties and refers to the proof in the verification files. The example could also be added to the paper as a short proposition with its proof. It answers the first question a reader will have about the scope of the theorem. It also answers, for Bell functionals and four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
-3. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then. Publication waits for the title.
+1. **Title: decided.** The author approved the title above on 29 December. The title of 28 December said “for qubits” without the restriction to two parties.
+2. **Four parties: decided.** The author approved adding the four-party example to the paper. It has a short section of its own, Section XI. It answers the first question a reader will have about the scope of the theorem, and, for Bell functionals on qubits and four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
+3. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
 4. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.

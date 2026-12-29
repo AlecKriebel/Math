@@ -2,8 +2,8 @@
 
 Dear Editors,
 
-Please consider the manuscript **“Projective measurements suffice for qubits in
-two-setting Bell experiments”** for publication as a Regular Article in
+Please consider the manuscript **“Projective measurements suffice for qubit pairs
+in two-setting Bell experiments”** for publication as a Regular Article in
 *Physical Review A* (quantum information science).
 
 **The question.** At fixed local dimension, generalized measurements (POVMs) are
@@ -22,7 +22,9 @@ know of no earlier proof when both parties have more than two outcomes.
    two-qubit POVM behavior is a shared-randomness mixture of projective
    two-qubit behaviors. Three settings against two is therefore the minimum at
    which POVMs can outperform projective measurements on qubits in a two-party Bell
-   test.
+   test. With four parties the equality fails, which the paper also proves. For
+   Bell functionals on qubits and every number of parties except three, this
+   answers a question left open by Cerf and Ollivier [arXiv:2603.26875].
 2. This gives an explicit qubit bound for every two-setting Bell functional.
    For the d-outcome CGLMP expression the qubit maximum is exactly
    2 + (√2 − 1)d/(d − 1), which proves the numerical value at d = 3 and extends
@@ -42,7 +44,8 @@ bounds that apply directly to two-setting experiments.
 **Verification.** The proofs in the manuscript are complete and can be read
 without software. The two-setting theorem, the separation, and the minimality
 are in addition formalized in Lean 4. The CGLMP value, the general bound, the
-Schmidt-number statement, and the noise analysis are proved only in the text.
+Schmidt-number statement, the noise analysis, and the four-party example are proved
+only in the text.
 
 **Use of AI tools.** Generative AI tools were used substantively for
 derivations, programming, formalization, writing, and pre-submission review.

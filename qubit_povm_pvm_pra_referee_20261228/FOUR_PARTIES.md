@@ -2,7 +2,7 @@
 
 **Statement.** Let four parties hold one qubit each and choose between two measurements. With shared randomness, the behaviors of generalized measurements then form a strictly larger set than those of projective measurements. One measurement with three outcomes is enough to leave the projective set. The two-setting equality of the paper therefore holds for two parties and fails for four. It also fails for more than four, because the other parties can be ignored.
 
-An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, two further AI sub-reviews derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. No person has reviewed it yet. No example with three parties was found, and that case is open.
+An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, further AI sub-reviews derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. The example has not been peer reviewed. For three parties there is numerical evidence that the equality fails as well, but no proof.
 
 ## The two functionals
 
@@ -44,21 +44,23 @@ B₀C₀ψ = Z′ψ and A₀C₁ψ = X′ψ.  (1)
 
 A mixture of projective strategies with T = 2√2 thus has S ≤ √3/2 < 1, and the behavior above is not such a mixture. The bound √3/2 is attained by the same state and observables with M₁ = (1 + Y)/2 and M₂ = (1 − Y)/2. ∎
 
-The set of projective behaviors with shared randomness is compact and convex, so some Bell functional has a larger value on the behavior above than on every projective strategy. For example, λT + S has this property for every sufficiently large λ. Otherwise a limit of projective behaviors would have T = 2√2 and S ≥ 1.
+The set of projective behaviors with shared randomness is compact and convex, so some Bell functional has a larger value on the behavior above than on every projective strategy. For example, wT + S has this property for every sufficiently large w. Otherwise a limit of projective behaviors would have T = 2√2 and S ≥ 1. The weight w = 2 is enough: projective strategies reach at most 6.611, and the strategy above reaches 4√2 + 1 ≈ 6.6569. The same then holds for every larger w, because T ≤ 2√2.
+
+The number 6.611 is a [numerical upper bound](numerics/four_parties_bound.py) ([output](evidence/four_parties_bound.txt)). Up to local unitaries, only the angle between the two observables of each party matters. Observables ±1 are covered by the angles 0 and π. The script divides the four angles into cells and bounds the largest eigenvalue of the Bell operator on each cell. It uses floating-point arithmetic, so this is not a formal proof, but its margins are far larger than rounding errors. The bound is nearly tight: a separate [search](numerics/four_parties_search.py) found a projective strategy with [6.6102](evidence/four_parties_search.txt).
 
 ## Relation to earlier work
 
-Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties the answer is unknown. The restriction to Bell functionals amounts to allowing shared randomness. Without shared randomness, the trine example in Section II of the paper already shows a difference for two parties.
+Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties there is only numerical evidence that the answer is yes. The restriction to Bell functionals amounts to allowing shared randomness. Without shared randomness, the trine example in Section II of the paper already shows a difference for two parties.
 
 Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. It holds for a fixed Greenberger–Horne–Zeilinger state. Another state of these dimensions violates the same inequality more strongly, so their result does not show an advantage at fixed local dimension.
 
 Searches on 28 and 29 December 2026 found no earlier example for qubits with two settings per party. They covered the web, arXiv, and the titles and, where available, abstracts of more than 350 papers that cite closely related works. They are not a complete review of the literature. The closest results found, besides that of Grandjean et al., are the following.
 
-- Müller-Rigat et al. ([arXiv:2406.12823](https://arxiv.org/abs/2406.12823), 2024) study an inequality for many parties with two settings and three outcomes. The best qubit measurements that they found for it are projective.
+- Müller-Rigat et al. ([arXiv:2406.12823](https://arxiv.org/abs/2406.12823), 2024) study an inequality for many parties with two settings and three outcomes. The best qubit measurements that they found, in a one-party relaxation, are projective.
 - Sarkar, Orthey and Augusiak ([arXiv:2312.04405](https://arxiv.org/abs/2312.04405), 2023) certify arbitrary measurements in a star network with independent sources. The outer parties have three settings.
 
 The ingredients of the example are standard: relations that fix the relevant observables on the state, and three states that a three-outcome measurement distinguishes better than any projective one. What appears to be new is that this is possible with two settings per party.
 
 ## Consequence for the paper
 
-The Main Theorem concerns two parties and is not affected. A title or summary that says "two-setting Bell experiments" without this restriction claims too much. The abstract, the Main Theorem and the corollary on the minimum number of settings now name the two parties. The discussion gives the result for four parties and refers to this proof.
+The Main Theorem concerns two parties and is not affected. For this reason the title says “qubit pairs”, and the abstract, the Main Theorem and the corollary on the minimum number of settings name the two parties. The paper gives this example in Section XI, where T, S, Z′, X′, α and β are written 𝒯, 𝒮, Z_D, X_D, κ and τ.

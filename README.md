@@ -93,20 +93,24 @@ accompany the unreviewed note. See the
 [research-note page](https://aleckriebel.github.io/Math/papers/lalonde-quantum-coloring/)
 and [canonical proof package](https://github.com/AlecKriebel/Math/tree/91290c5764d89d6d6da7b6935c232d3d83733c75/lalonde20_quantum_coloring).
 
-**Minimum Input Complexity for Separating Qubit POVMs from Projective
-Measurements** proves that, with two Bell inputs per party and arbitrary
-finite declared outputs, every fixed-qubit POVM behavior belongs to the
-shared-randomness convex hull of fixed-qubit PVM behaviors. It pairs that
-universal equality with an explicit rational \(3\times2\) Bell functional
+**Projective measurements suffice for qubit pairs in two-setting Bell
+experiments** proves that, with two Bell inputs per party and arbitrary
+finite declared outputs, every POVM behavior of a pair of qubits belongs to
+the shared-randomness convex hull of PVM behaviors of qubit pairs. It pairs
+that universal equality with an explicit rational \(3\times2\) Bell functional
 whose exact algebraic POVM value exceeds a global analytic PVM upper bound.
 Thus \(3\times2\), up to exchanging the parties, is the minimum input
-architecture. The qualitative \(3\times2\) phenomenon is prior art; the
-paper's contribution is the arbitrary-output \(2\times2\) closure and
-resulting minimum-setting classification, together with a self-contained
-proof, exact certificates, proof/priority audits, and a one-command verifier.
+architecture for two parties. With four parties the two-input equality fails,
+as an explicit example shows. The qualitative \(3\times2\) phenomenon is prior
+art; the paper's contribution is the arbitrary-output \(2\times2\) closure,
+the resulting minimum-setting classification and the four-party example,
+together with a self-contained proof, a Lean formalization of the two-party
+results, exact certificates, proof/priority audits, and a one-command verifier.
 The release remains unreviewed and is labeled **READY, NEEDS EXPERT
-SCRUTINY**. See the
-[paper PDF](qubit_povm_pvm_minimum_settings/paper/main.pdf) and
+SCRUTINY**. Version 1.1.0 of July 2026 had the title *Minimum Bell-Setting
+Complexity for Qubit POVM–PVM Separation*. See the
+[paper PDF](qubit_povm_pvm_minimum_settings/paper/main.pdf), the
+[Zenodo record](https://doi.org/10.5281/zenodo.21699160), and the
 [complete source and verification package](qubit_povm_pvm_minimum_settings/).
 
 **Low-Schmidt rigidity and tensor-local constraints in the exceptional

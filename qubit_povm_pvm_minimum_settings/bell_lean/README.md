@@ -2,7 +2,7 @@
 
 Start with [CERTIFICATION.md](CERTIFICATION.md) for the current verification receipt, exact scope, and toolchain pins, and [the claim-to-theorem map](docs/CERTIFIED_COVERAGE.md) for the mathematical endpoints.
 
-This development formalizes the arbitrary-finite-output two-input equality, finite shared-randomness projective simulation, minimum-setting classification, explicit 3×2 separation, and the strengthened attained values for Alec Kriebel's *Projective measurements suffice for qubits in two-setting Bell experiments*, earlier titled *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.
+This development formalizes the arbitrary-finite-output two-input equality, finite shared-randomness projective simulation, minimum-setting classification, explicit 3×2 separation, and the strengthened attained values for Alec Kriebel's *Projective measurements suffice for qubit pairs in two-setting Bell experiments*, earlier titled *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.
 
 ## Reproduce the complete check
 

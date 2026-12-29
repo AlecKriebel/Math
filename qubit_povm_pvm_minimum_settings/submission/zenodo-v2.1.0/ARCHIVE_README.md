@@ -1,4 +1,4 @@
-# Verification files for *Projective measurements suffice for qubits in two-setting Bell experiments*
+# Verification files for *Projective measurements suffice for qubit pairs in two-setting Bell experiments*
 
 Alec Kriebel, version 2.1.0. The paper is a separate file of the same Zenodo record, [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160).
 
@@ -10,7 +10,7 @@ Alec Kriebel, version 2.1.0. The paper is a separate file of the same Zenodo rec
 | `qubit_povm_pvm_minimum_settings/bell_lean` | Lean 4 proofs of the two-setting simulation, the three-by-two separation and the minimality, with their checking scripts and earlier reports |
 | `qubit_povm_pvm_minimum_settings/paper` | Source of the paper, including the data of its figures |
 | `qubit_povm_pvm_minimum_settings/hardening_audit_20261024` | A script that replays the main theorem in an empty Lean kernel environment |
-| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values and the figure data printed in the paper from its source, a proof that the two-setting equality fails for four parties, and numerical searches with their output |
+| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values, the four-party example and the figure data printed in the paper from its source, a longer version of the four-party proof with its own exact check, and numerical searches and bounds with their output |
 
 `SOURCE.txt` names the repository commit. The proofs, certificates and exact checks are the same as in commit `a8c26db27f83`, which the paper cites. `SHA256SUMS.txt` lists the checksum of every file.
 
@@ -45,7 +45,7 @@ cd qubit_povm_pvm_minimum_settings/bell_lean
 ../../.venv/bin/python ../hardening_audit_20261024/run_replay.py --root .
 ```
 
-[CERTIFIED_COVERAGE.md](qubit_povm_pvm_minimum_settings/bell_lean/docs/CERTIFIED_COVERAGE.md) matches each claim of the paper to its theorem and names the parts that are proved only in the text. Lean does not cover Section III of the paper (the general two-setting bound, the CGLMP values and the Schmidt-number statement) or the noise tolerance. The numerical searches in `qubit_povm_pvm_pra_referee_20261228/numerics` also need NumPy and SciPy. They are supporting evidence and not part of any proof.
+[CERTIFIED_COVERAGE.md](qubit_povm_pvm_minimum_settings/bell_lean/docs/CERTIFIED_COVERAGE.md) matches each claim of the paper to its theorem and names the parts that are proved only in the text. Lean does not cover Section III of the paper (the general two-setting bound, the CGLMP values and the Schmidt-number statement), the noise tolerance or the four-party proposition. The scripts in `qubit_povm_pvm_pra_referee_20261228/numerics` also need NumPy, and some need SciPy. They are supporting evidence and not part of any proof.
 
 Some documents and reports in `bell_lean` describe earlier versions of the paper, whose title was *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*, and may link to repository files that are not in this archive.
 
