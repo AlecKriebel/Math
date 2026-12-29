@@ -27,5 +27,6 @@ Times in UTC. Percentages estimate progress toward a manuscript ready to submit 
 | 19:32 (29 December) | 98% | At the author's request, the page of the paper on aleckriebel.com and both lists of papers now show version 2.1.0. Each statement on the page was compared with the paper, and the deploy changed only the five files of this update. |
 | 19:50 (29 December) | 99% | Two sentences on earlier work added to the manuscript for submission, in Section X and the Discussion. All exact checks and the manuscript checker pass on the rebuilt paper. The remaining step is the author's submission to *Physical Review A*. |
 | 20:13 (29 December) | 99% | AI use disclosure and the caption of Fig. 1 made more specific after a comparison with the APS policy. All exact checks and the manuscript checker pass on the rebuilt paper. The submission form is filled in up to the article information. |
+| 20:20 (29 December) | 100% | The author submitted the manuscript of commit `b006194c` to *Physical Review A*. Peer review is the next step. |
 
 No outside individual was contacted. No GitHub release was made. Version 2.1.0 was published on Zenodo at the author's request.
