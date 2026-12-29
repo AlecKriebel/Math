@@ -34,7 +34,8 @@ know of no earlier proof when both parties have more than two outcomes.
    it to every d.
 3. A larger value certifies Schmidt number at least three without assumptions
    about the devices, with an explicit noise threshold for each d.
-4. A rational three-by-two Bell functional has a qubit POVM value above 3.477,
+4. A rational three-by-two Bell functional, which follows the construction of
+   Vértesi and Bene, has a qubit POVM value above 3.477,
    while a printed sum-of-squares certificate bounds all projective qubit
    strategies by 3.46. The certified advantage survives 0.55% of white noise. The
    figures for the two earlier three-by-two functionals are 0.25%, compared with
@@ -58,9 +59,10 @@ The manuscript contains a statement that names the tools and their roles. I
 directed the work and take full responsibility for its content.
 
 **Prior posting.** The manuscript is public as a preprint on Zenodo, together
-with the proofs and data (https://doi.org/10.5281/zenodo.21699160). The same files
-are in a public repository (https://github.com/AlecKriebel/Math). Its first
-version, of July 2026, had the title “Minimum Bell-Setting Complexity for Qubit
+with the proofs and data (https://doi.org/10.5281/zenodo.21699160). The submitted
+version differs from preprint version 2.1.0 only by two added sentences on
+earlier work. The same files are in a public repository
+(https://github.com/AlecKriebel/Math). The first version, of July 2026, had the title “Minimum Bell-Setting Complexity for Qubit
 POVM–PVM Separation”. The manuscript has not been published in a journal and is
 not under consideration elsewhere.
 
