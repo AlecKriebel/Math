@@ -8,10 +8,14 @@ App. A, abstract, Main Theorem). Formulas are read from paper/*.tex and evaluate
 nothing is imported from the project's verifiers. The printed matrix is also compared
 with the JSON certificate and the Lean source.
 
-Not covered: the proofs (Secs. IV to IX, Apps. B to E), the counts for the formal proof
-(App. F), the numerical optima (3.4567 and the statement that no value above L_1 was
-found), values quoted from other papers, labels and index ranges in the prose, and the
-layout of the figure. Needs SymPy.
+The relation signs, ranges and numbers of settings in the main statements are compared
+with fixed text.
+
+Not covered: the proofs (Secs. IV to IX, Apps. B to E), the two-angle formula (Sec. III),
+the counts for the formal proof (App. F), the numerical optima (3.4567 and the statement
+that no value above L_1 was found), values quoted from other papers, other relation signs
+and ranges, matrix sizes, numbers written as words, labels, and the layout of the figure.
+Needs SymPy.
 """
 from fractions import Fraction
 import itertools
@@ -280,20 +284,20 @@ require(common == probability(rho, M[0], B0[0], 0) == probability(rho, M[1], B0[
 square = printed(r"equivalent to \\\(8>([\d.]+)\^2\\\)")
 require(L0 - 2*sp.sqrt(2) + R(square) == bound and 8 > R(square)**2, "the comparison of squares")
 
-J = [evaluate(printed(rf" J_{a}=(\S+?)(?:,\\quad|\.) "), pauli) for a in range(3)]
+omega = [evaluate(printed(rf" \\omega_{a}=(\S+?)(?:,\\quad|\.) "), pauli) for a in range(3)]
 for a, (b, y) in enumerate(((0, 0), (1, 0), (0, 1))):
-    require(J[a] == functional.coeff(p(a, b, 2, y)) / 2 * (I2 + (-1)**b * B0[y]) / 2, f"score operator J_{a}")
+    require(omega[a] == functional.coeff(p(a, b, 2, y)) / 2 * (I2 + (-1)**b * B0[y]) / 2, f"score operator omega_{a}")
 dual = evaluate(printed(r"\\Gamma=(\\frac.*?) \\\]"), pauli)
 for a in range(3):
-    factor, column, row = printed(rf"\\Gamma-J_{a}={RANK_ONE}")
-    require(evaluate(factor) * outer(column, row) == dual - J[a] and evaluate(factor) > 0
-            and (dual - J[a]) * M[a] == sp.zeros(2), f"dual slack {a}")
-printed(r"satisfies \\\(\\Gamma\\ge J_i\\\) and \\\(\(\\Gamma-J_i\)M_i=0\\\), because")
+    factor, column, row = printed(rf"\\Gamma-\\omega_{a}={RANK_ONE}")
+    require(evaluate(factor) * outer(column, row) == dual - omega[a] and evaluate(factor) > 0
+            and (dual - omega[a]) * M[a] == sp.zeros(2), f"dual slack {a}")
+printed(r"satisfies \\\(\\Gamma\\ge\\omega_i\\\) and \\\(\(\\Gamma-\\omega_i\)M_i=0\\\), because")
 require(evaluate(printed(r"\\\(\\Tr\\Gamma=(\S+?)\\\)")) == dual.trace(), "largest score")
 pairs = evaluate(printed(r"the largest score is \\\((\S+?)\\\) for each of the three pairs"))
 for a, b in itertools.combinations(range(3), 2):
-    positive = sum(m * e for e, m in (J[a] - J[b]).eigenvals().items() if e > 0)
-    require(sp.simplify(J[b].trace() + positive - pairs) == 0, f"projective score of the labels {a}, {b}")
+    positive = sum(m * e for e, m in (omega[a] - omega[b]).eigenvals().items() if e > 0)
+    require(sp.simplify(omega[b].trace() + positive - pairs) == 0, f"projective score of the labels {a}, {b}")
 
 eta_symbol = sp.Symbol("eta", positive=True)
 printed(r"For \\\(0\\le\\eta<1\\\) let")
@@ -550,3 +554,15 @@ limit = 32 * sp.Catalan / sp.pi**2
 require(printed(r"tends to \\\(32G/\\pi\^2\\approx([\d.]+)\\\)") and rounded(printed(r"32G/\\pi\^2\\approx([\d.]+)"), limit)
         and rounded(printed(r"tends to \\\(([\d.]+)\\\) for large"), (1 + sp.sqrt(2)) / limit), "limits for large d")
 print("[PASS] CGLMP formulas, the qubit strategy for d = 2 to 10, all figure points and the thresholds", *thresholds)
+
+# --- Relation signs, ranges and numbers of settings (fixed text) ----------
+require((len(alice), len(bob)) == (3, 2) and bound < L0 < L1, "order of the values")
+for statement in (r"\beta_{\POVM}(\Bell)\ \ge\ 2\sqrt2+\frac{16}{25} \ >\ \frac{173}{50}\ \ge\ \beta_{\PVM}(\Bell).",
+                  r"Every qubit PVM strategy has \(\Bell\le173/50\).", r"because \(L_0>173/50\) is equivalent to",
+                  r"relabeled PR boxes \(\ell(D)\). Then \(R\ge L\) and", r"include all deterministic ones and \(R\ge L\).",
+                  r"\frac{d}{d-1}\qquad(d\ge2).", r"For every \(d\ge2\), the maximum of", r"For \(d>2\) this value was known",
+                  r"G_{ij}W_i^\dagger W_j\succeq0 .", r"All the ratios are positive, so \(G>0\) by",
+                  r"{\(3\times2\)}{3-by-2} separation}"):
+    require((MAIN + APP).count(statement) == 1, f"{statement!r} is not printed exactly once")
+require((MAIN + APP).count(r"3\times2") == 9, "number of places that name three settings against two")
+print("[PASS] relation signs, ranges and numbers of settings in the main statements")

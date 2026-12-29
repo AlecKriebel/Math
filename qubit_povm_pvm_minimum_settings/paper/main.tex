@@ -1598,23 +1598,23 @@ p(0,0|2,0)=p(1,1|2,0)=p(2,0|2,1)=\frac8{25}.
 The value of \(\Bell\) is therefore \(L_0=2\sqrt2+16/25\).
 
 For these measurements of Bob, the last three terms of \cref{eq:bell-functional}
-are a state-discrimination score \(\sum_i\Tr(J_iM_i)\) with
+are a state-discrimination score \(\sum_i\Tr(\omega_iM_i)\) with
 \[
-J_0=\tfrac3{20}(\id+Z),\quad
-J_1=\tfrac3{20}(\id-Z),\quad
-J_2=\tfrac15(\id+X).
+\omega_0=\tfrac3{20}(\id+Z),\quad
+\omega_1=\tfrac3{20}(\id-Z),\quad
+\omega_2=\tfrac15(\id+X).
 \]
 The dual operator
 \[
 \Gamma=\frac8{25}\id+\frac2{25}X
 \]
-satisfies \(\Gamma\ge J_i\) and
-\((\Gamma-J_i)M_i=0\), because
+satisfies \(\Gamma\ge\omega_i\) and
+\((\Gamma-\omega_i)M_i=0\), because
 \[
 \begin{gathered}
-\Gamma-J_0=\tfrac1{50}\tbinom14(1,4),\quad
-\Gamma-J_1=\tfrac1{50}\tbinom41(4,1),\\
-\Gamma-J_2=\tfrac3{25}\tbinom1{-1}(1,-1).
+\Gamma-\omega_0=\tfrac1{50}\tbinom14(1,4),\quad
+\Gamma-\omega_1=\tfrac1{50}\tbinom41(4,1),\\
+\Gamma-\omega_2=\tfrac3{25}\tbinom1{-1}(1,-1).
 \end{gathered}
 \]
 Hence \(\Tr\Gamma=16/25\) is the largest score of any POVM. A
@@ -1755,11 +1755,15 @@ number three at a lower visibility of the ideal correlations.
 Several questions remain. For qutrits, numerical evidence suggests that general
 measurements do not raise the value of a two-setting, four-outcome inequality
 \cite{cai2016}, which is consistent with a two-setting equality beyond qubits.
-Neither that extension nor the case of more than two parties, both of which
-belong to the program of Ref.~\cite{cerf2026}, is settled here. For three
-seven-level systems in a Greenberger--Horne--Zeilinger state, a numerical search
-found a small advantage of nonprojective measurements with two settings per
-party \cite{grandjean2012}. Our proof
+That extension is not settled here. Cerf and Ollivier ask, for any number of
+parties with two settings each, whether POVMs can exceed PVMs at fixed local
+dimension \cite{cerf2026}. For Bell functionals on qubits the answer is no for two
+parties, yes for four or more, and unknown for three. The verification files
+contain the four-party example and its proof \cite{kriebel2026verification}. For
+three seven-level systems in a Greenberger--Horne--Zeilinger state, a numerical
+search found a small advantage of POVMs with two settings per party, but another
+state of these dimensions violates the same inequality more strongly
+\cite{grandjean2012}. Our proof
 guarantees a finite ensemble. By Carath\'eodory's theorem it needs at most one
 strategy more than the dimension of the no-signaling polytope, but we give no
 efficient construction. Finally, the exact qubit optima of
@@ -1785,8 +1789,9 @@ formalization, and writing; Codex (GPT-6 family) also assisted with a
 pre-submission revision. Anthropic Claude Fable 5.2 and Claude Opus 5.6, both used
 through Claude Code, checked the proofs, the bibliography, and the formal
 statements and revised the text. Claude Opus 5.6 also derived the bounds in
-\cref{thm:pr-bound,cor:cglmp} and the functional \eqref{eq:bell-functional} with its
-certificate and formal proof, and wrote the code that draws \cref{fig:cglmp}.
+\cref{thm:pr-bound,cor:cglmp}, the functional \eqref{eq:bell-functional} with its
+certificate and formal proof, and the four-party example, and wrote the code that
+draws \cref{fig:cglmp}.
 Model versions were not recorded for every earlier session. The results were
 checked by repeated derivations, exact arithmetic, numerical searches for
 counterexamples, and the Lean verification described in \cref{app:verification}.

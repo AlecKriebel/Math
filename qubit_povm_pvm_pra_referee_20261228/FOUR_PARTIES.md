@@ -2,7 +2,7 @@
 
 **Statement.** Let four parties hold one qubit each and choose between two measurements. With shared randomness, the behaviors of generalized measurements then form a strictly larger set than those of projective measurements. One measurement with three outcomes is enough to leave the projective set. The two-setting equality of the paper therefore holds for two parties and fails for four. It also fails for more than four, because the other parties can be ignored.
 
-An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, a further AI sub-review derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. No person has reviewed it yet. No example with three parties was found, and that case is open.
+An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, two further AI sub-reviews derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. No person has reviewed it yet. No example with three parties was found, and that case is open.
 
 ## The two functionals
 
@@ -48,12 +48,12 @@ The set of projective behaviors with shared randomness is compact and convex, so
 
 ## Relation to earlier work
 
-Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties the answer is unknown.
+Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties the answer is unknown. The restriction to Bell functionals amounts to allowing shared randomness. Without shared randomness, the trine example in Section II of the paper already shows a difference for two parties.
 
-Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each.
+Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. It holds for a fixed Greenberger–Horne–Zeilinger state. Another state of these dimensions violates the same inequality more strongly, so their result does not show an advantage at fixed local dimension.
 
 Web searches on 28 and 29 December 2026 found no earlier example for qubits. They are not a complete review of the literature.
 
 ## Consequence for the paper
 
-The Main Theorem concerns two parties and is not affected. A title or summary that says "two-setting Bell experiments" without this restriction claims too much. The abstract, the Main Theorem and the corollary on the minimum number of settings now name the two parties.
+The Main Theorem concerns two parties and is not affected. A title or summary that says "two-setting Bell experiments" without this restriction claims too much. The abstract, the Main Theorem and the corollary on the minimum number of settings now name the two parties. The discussion gives the result for four parties and refers to this proof.

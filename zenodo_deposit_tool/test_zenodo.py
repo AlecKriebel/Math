@@ -577,6 +577,38 @@ class DepositFlowTests(unittest.TestCase):
         result = self.call("publish", confirm_id=123)
         self.assertEqual((result["state"], result["metadata_not_in_manifest"]), ("published", ["notes"]))
 
+    def test_a_foreign_doi_or_publisher_blocks_publication(self):
+        self.call("stage")
+        remote = self.client.records[123]["metadata"]
+        remote.update(doi="10.5281/zenodo.123", imprint_publisher="Zenodo")
+        self.assertEqual(self.call("inspect")["metadata_not_in_manifest"], [])
+        remote["imprint_publisher"] = "Another publisher"
+        self.assertEqual(self.call("inspect")["metadata_not_in_manifest"], ["imprint_publisher"])
+        with self.assertRaisesRegex(zenodo.DepositError, r"last stage did not show: \['imprint_publisher'\]"):
+            self.call("publish", confirm_id=123)
+        # Zenodo keeps the DOI of a draft when the metadata is replaced.
+        update = self.client.update
+        for doi in ("10.1234/other.work", "10.1234/zenodo.123", "10.5281/zenodo.1234"):
+            keep = lambda *a: (update(*a), self.client.records[123]["metadata"].update(doi=doi))
+            with self.subTest(doi), patch.object(self.client, "update", side_effect=keep):
+                for command, options in (("stage", {}), ("inspect", {}), ("publish", {"confirm_id": 123})):
+                    with self.assertRaisesRegex(zenodo.DepositError, "remove it from the draft on Zenodo"):
+                        self.call(command, **options)
+        self.assertEqual(self.client.publishes, 0)
+        self.assertEqual(self.call("stage")["metadata_not_in_manifest"], [])
+        self.client.records[123]["metadata"].update(doi="10.5281/zenodo.123", imprint_publisher="Zenodo")
+        self.assertEqual(self.call("publish", confirm_id=123)["state"], "published")
+
+    def test_a_doi_in_the_manifest_is_compared_and_may_be_foreign(self):
+        manifest = json.loads(self.manifest.read_text())
+        manifest["metadata"]["doi"] = "10.1234/journal"
+        self.manifest.write_text(json.dumps(manifest))
+        self.assertEqual(self.call("stage")["metadata_not_in_manifest"], [])
+        self.client.records[123]["metadata"]["doi"] = "10.1234/other.work"
+        with self.assertRaisesRegex(zenodo.DepositError, "differs at 'doi'"):
+            self.call("publish", confirm_id=123)
+        self.assertEqual(self.client.publishes, 0)
+
     def test_state_saved_by_an_older_version_of_the_tool(self):
         self.call("stage")
         place = zenodo.state_path(self.manifest.resolve(), "production")

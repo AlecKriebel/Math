@@ -101,10 +101,11 @@ def _add_link(client, record_id: int, environment: str, link: dict, confirmed: b
     result = {"environment": environment, "id": record_id, "title": before["metadata"].get("title"),
               "doi": updates.record_doi(deposit), "record_url": zenodo.BASES[environment] + f"/records/{record_id}",
               "link": link, "existing_links": links}
+    earlier = zenodo.read_json(place) if place.exists() else {}
+    unconfirmed = earlier.get("phase") == "publish_requested"  # that run could not confirm what it published
     if any((str(item.get("identifier")).lower(), item.get("relation_type"))
            == (link["identifier"].lower(), link["relation_type"]) for item in links):
-        earlier = zenodo.read_json(place) if place.exists() else {}
-        if earlier.get("phase") == "publish_requested":  # that run could not confirm what it published
+        if unconfirmed and earlier["link"] == link:
             if (not same(before, with_link(content(earlier["published_before"]), earlier["link"]))
                     or public_files != earlier["files"]):
                 raise zenodo.DepositError("The record has this link, but an earlier run also left other changes. "
@@ -114,6 +115,9 @@ def _add_link(client, record_id: int, environment: str, link: dict, confirmed: b
         return {**result, "state": "unchanged", "message": "The record already has this link"}
     if not confirmed:
         return {**result, "state": "preview"}
+    if unconfirmed and earlier["link"] != link:
+        raise zenodo.DepositError(f"The outcome of an earlier run that added {earlier['link']['identifier']} is not "
+                                  f"confirmed. Run that command again first; its copy of the record is in {place}")
 
     session = {"id": record_id, "environment": environment, "link": link, "doi": updates.record_doi(deposit),
                "files": public_files, "published_before": published}

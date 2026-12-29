@@ -13,11 +13,15 @@ In July 2026 the paper was deposited as five separate Zenodo records, one per fi
 
 ## Publish
 
+**Not yet.** The author first decides the title and the four-party example ([decisions 1 and 2](../../../qubit_povm_pvm_pra_referee_20261228/REFEREE_REPORT.md#decisions-for-the-author)).
+
 The archive is built only from committed files, and it names the commit. So prepare that commit first:
 
-1. Set `publication_date` in the manifest to the current day.
+1. Set `publication_date` in the manifest to the current day. In 2027, also change the year in [CITATION.cff](../../CITATION.cff) and in the paper's [data citation](../../paper/references.bib), and rebuild the paper.
 2. Refresh the checksum lists: `python3 qubit_povm_pvm_minimum_settings/version2_completion_20260921/refresh_repository_manifests.py`.
 3. Commit and push.
+
+If the proofs, certificates or checks differ from the commit that the paper cites, `build_archive.py` stops. In that case commit them, enter the new commit in [references.bib](../../paper/references.bib), [build_archive.py](build_archive.py) and [ARCHIVE_README.md](ARCHIVE_README.md), rebuild the paper with `bash paper/build.sh --submission` in the project folder, and repeat steps 2 and 3.
 
 Then run these from the repository root on `main`, one at a time:
 

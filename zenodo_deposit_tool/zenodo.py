@@ -389,15 +389,22 @@ def verify(deposit: dict, metadata: dict, files: list[dict]) -> list[dict]:
 
 
 def unlisted(deposit: dict, metadata: dict) -> dict:
-    """Fields of the deposit that the manifest does not set."""
+    """Fields of the deposit that the manifest does not set, except values that Zenodo fills in itself."""
+    own_doi = re.compile(rf"10\.(?:5281|5072)/zenodo\.{deposit['id']}")
+    automatic = {"prereserve_doi": lambda value: True, "imprint_publisher": lambda value: value == "Zenodo",
+                 "doi": lambda value: not value or own_doi.fullmatch(str(value))}
     return {key: value for key, value in deposit["metadata"].items()
-            if key not in metadata and key not in {"doi", "prereserve_doi", "imprint_publisher"}}
+            if key not in metadata and not (key in automatic and automatic[key](value))}
 
 
 def check_remote(summary: dict, deposit: dict, metadata: dict, files: list[dict]) -> None:
     """Compare Zenodo's copy with the manifest, and list fields that the manifest does not set."""
     summary["metadata_normalizations"] = verify(deposit, metadata, files)
-    summary["metadata_not_in_manifest"] = sorted(unlisted(deposit, metadata))
+    extra = unlisted(deposit, metadata)
+    if "doi" in extra and not deposit["submitted"]:  # Zenodo keeps it when the metadata is replaced
+        raise DepositError(f"The draft has the DOI {extra['doi']}, which the manifest does not set. "
+                           "Staging again does not remove it: remove it from the draft on Zenodo")
+    summary["metadata_not_in_manifest"] = sorted(extra)
 
 
 def local_state(path: Path, environment: str) -> tuple[Path, dict | None]:

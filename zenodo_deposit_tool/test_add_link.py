@@ -246,6 +246,42 @@ class AddLinkTests(unittest.TestCase):
         self.assertEqual(self.client.writes, ["edit", "save", "publish"])
         self.assert_only_link_added()
 
+    def test_an_unconfirmed_run_is_settled_before_another_link_is_added(self):
+        other = "10.5281/zenodo.77"
+        for mode in ("before", "after"):
+            with self.subTest(mode):
+                self.client = NativeZenodo()
+                self.client.lost = {"publish": mode}
+                read = self.client.native_get
+                def unreadable_after_publishing(record_id, draft=False):
+                    if "publish" in self.client.writes:
+                        raise zenodo.DepositError("Zenodo connection failed")
+                    return read(record_id, draft)
+                with patch.object(self.client, "native_get", side_effect=unreadable_after_publishing):
+                    with self.assertRaisesRegex(zenodo.DepositError, "can be run again"):
+                        self.call()
+                place = zenodo.STATE_DIR / "link-123-production.json"
+                kept, writes = place.read_text(), list(self.client.writes)
+                self.assertEqual(self.call(confirm_id=None, doi=other)["state"], "preview")
+                with self.assertRaisesRegex(zenodo.DepositError, "added " + DOI + " is not confirmed"):
+                    self.call(doi=other)
+                self.assertEqual((place.read_text(), self.client.writes), (kept, writes))
+                self.assertEqual(self.call()["state"], "published")
+                self.assert_only_link_added()
+                self.assertEqual(self.call(doi=other)["state"], "published")
+                self.assertEqual([item["identifier"] for item in self.client.stored["metadata"]["related_identifiers"]],
+                                 ["https://example.org", DOI, other])
+                place.unlink()
+
+    def test_a_link_that_exists_is_not_compared_with_another_unconfirmed_run(self):
+        self.call()
+        place = zenodo.STATE_DIR / "link-123-production.json"
+        session = zenodo.read_json(place)
+        session.update(phase="publish_requested", link={**session["link"], "identifier": "10.5281/zenodo.77"})
+        zenodo.save_state(place, session)
+        self.assertEqual(self.call()["state"], "unchanged")
+        self.assertEqual(zenodo.read_json(place)["phase"], "publish_requested")
+
     def test_a_refused_edit_is_reported_with_its_own_reason(self):
         with patch.object(self.client, "native_edit", side_effect=zenodo.DepositError("Zenodo HTTP 403: Permission denied")):
             with self.assertRaisesRegex(zenodo.DepositError, "Cannot open an edit of the record: Zenodo HTTP 403"):
