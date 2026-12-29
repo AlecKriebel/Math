@@ -71,7 +71,7 @@ Two further AI sub-reviews then examined the corrections, one the mathematics, t
 | The Zenodo tool could report success although a record had been changed on the website in the meantime. `publish` ignored fields added on the website after the last upload, and at first also a changed DOI or publisher. | These cases now stop with an explanation. |
 | The instructions for publishing on Zenodo did not say that the title is still open. | They now begin with that. |
 
-Continuous integration passed on commit `24798618`, before the corrections from the third of these reviews ([run 52461965017](https://github.com/AlecKriebel/Math/actions/runs/52461965017)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
+Continuous integration passed on commit `8c12d735`, which has all these corrections ([run 52468106327](https://github.com/AlecKriebel/Math/actions/runs/52468106327)): exact suite, both PDFs, the upload archive, all Lean modules and contracts from source, the axiom audit and the kernel replay.
 
 ## Remaining risks
 

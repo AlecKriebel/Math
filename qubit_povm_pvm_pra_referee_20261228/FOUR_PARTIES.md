@@ -44,7 +44,7 @@ B₀C₀ψ = Z′ψ and A₀C₁ψ = X′ψ.  (1)
 
 A mixture of projective strategies with T = 2√2 thus has S ≤ √3/2 < 1, and the behavior above is not such a mixture. The bound √3/2 is attained by the same state and observables with M₁ = (1 + Y)/2 and M₂ = (1 − Y)/2. ∎
 
-The set of projective behaviors with shared randomness is compact and convex, so some Bell functional has a larger value on the behavior above than on every projective strategy.
+The set of projective behaviors with shared randomness is compact and convex, so some Bell functional has a larger value on the behavior above than on every projective strategy. For example, λT + S has this property for every sufficiently large λ. Otherwise a limit of projective behaviors would have T = 2√2 and S ≥ 1.
 
 ## Relation to earlier work
 
@@ -52,7 +52,12 @@ Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2
 
 Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. It holds for a fixed Greenberger–Horne–Zeilinger state. Another state of these dimensions violates the same inequality more strongly, so their result does not show an advantage at fixed local dimension.
 
-Web searches on 28 and 29 December 2026 found no earlier example for qubits. They are not a complete review of the literature.
+Searches on 28 and 29 December 2026 found no earlier example for qubits with two settings per party. They covered the web, arXiv, and the titles and, where available, abstracts of more than 350 papers that cite closely related works. They are not a complete review of the literature. The closest results found, besides that of Grandjean et al., are the following.
+
+- Müller-Rigat et al. ([arXiv:2406.12823](https://arxiv.org/abs/2406.12823), 2024) study an inequality for many parties with two settings and three outcomes. The best qubit measurements that they found for it are projective.
+- Sarkar, Orthey and Augusiak ([arXiv:2312.04405](https://arxiv.org/abs/2312.04405), 2023) certify arbitrary measurements in a star network with independent sources. The outer parties have three settings.
+
+The ingredients of the example are standard: relations that fix the relevant observables on the state, and three states that a three-outcome measurement distinguishes better than any projective one. What appears to be new is that this is possible with two settings per party.
 
 ## Consequence for the paper
 
