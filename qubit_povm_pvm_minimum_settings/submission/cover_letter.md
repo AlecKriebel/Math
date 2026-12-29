@@ -61,7 +61,7 @@ directed the work and take full responsibility for its content.
 **Prior posting.** The manuscript is public as a preprint on Zenodo, together
 with the proofs and data (https://doi.org/10.5281/zenodo.21699160). The submitted
 version differs from preprint version 2.1.0 only by two added sentences on
-earlier work. The same files are in a public repository
+earlier work and a more detailed AI use disclosure. The same files are in a public repository
 (https://github.com/AlecKriebel/Math). The first version, of July 2026, had the title “Minimum Bell-Setting Complexity for Qubit
 POVM–PVM Separation”. The manuscript has not been published in a journal and is
 not under consideration elsewhere.
