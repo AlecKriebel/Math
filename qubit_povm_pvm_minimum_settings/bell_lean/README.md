@@ -2,7 +2,7 @@
 
 Start with [CERTIFICATION.md](CERTIFICATION.md) for the current verification receipt, exact scope, and toolchain pins, and [the claim-to-theorem map](docs/CERTIFIED_COVERAGE.md) for the mathematical endpoints.
 
-This development formalizes the arbitrary-finite-output two-input equality, finite shared-randomness projective simulation, minimum-setting classification, explicit 3×2 separation, and strengthened Appendix B attainment for Alec Kriebel's *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.
+This development formalizes the arbitrary-finite-output two-input equality, finite shared-randomness projective simulation, minimum-setting classification, explicit 3×2 separation, and the strengthened attained values for Alec Kriebel's *Projective measurements suffice for qubits in two-setting Bell experiments*, earlier titled *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*.
 
 ## Reproduce the complete check
 
@@ -33,8 +33,9 @@ python3 scripts/preflight_all.py
 |---|---|
 | [Assembly](Bell/Assembly.lean) | Unconditional main conjunction, arbitrary-output equality, minimum inputs |
 | [SimulationCorollaries](Bell/SimulationCorollaries.lean) | Finite mixtures of complete PVM strategies and Bell-bound transfer |
-| [ProjectiveBound](Bell/ProjectiveBound.lean) | Physical global projective bound and strict 3×2 separation |
+| [ProjectiveBound](Bell/ProjectiveBound.lean) | Physical global projective bound and strict 3×2 separation for the functional of earlier versions, with CHSH weight ten |
 | [StrengthenedWitness](Bell/StrengthenedWitness.lean) | Actual state and measurements attaining `(16+8√7813)/25` |
+| [UnitWeightSeparation](Bell/UnitWeightSeparation.lean), [UnitWeightWitness](Bell/UnitWeightWitness.lean) | Projective bound `173/50` and attained values `2√2+16/25` and `(16+2√1258)/25` for the functional in the current manuscript |
 | [Quantum](Bell/Quantum.lean) | Complex qubits, density matrices, POVMs/PVMs, Born probabilities, convex hulls |
 | [Original contracts](validation/Statements.lean) and [physical contracts](validation/PhysicalContracts.lean) | Expanded independent checks of definitions, quantifiers, exact values, and boundary cases |
 
@@ -48,4 +49,4 @@ The current run is identified by [reports/latest_run.json](reports/latest_run.js
 
 [local_verification/](local_verification/README.md) contains the research log, independent reviews, and development evidence. Historical cloud-stage status documents and nested archives are preserved and labelled as historical. Some development logs contain failures that were repaired; they are not the final verification result.
 
-`SHA256SUMS.txt` certifies package byte integrity; it does not establish a theorem. Compiler binaries, dependency caches, build products, and Python virtual environments are excluded. No new immutable GitHub/Zenodo release is created by this verification work.
+`SHA256SUMS.txt` certifies package byte integrity; it does not establish a theorem. Compiler binaries, dependency caches, build products, and Python virtual environments are excluded. Archived versions share the Zenodo DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160).
