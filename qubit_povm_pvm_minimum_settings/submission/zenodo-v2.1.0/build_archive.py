@@ -15,7 +15,7 @@ ROOT = HERE.parents[2]
 NAME = "kriebel-2026-projective-measurements-suffice-verification-v2.1.0"
 PROJECT = "qubit_povm_pvm_minimum_settings"
 REFEREE = "qubit_povm_pvm_pra_referee_20261228"
-CITED_COMMIT = "a7d4e0ce17c7"  # named in the manuscript's data citation
+CITED_COMMIT = "a8c26db27f83"  # named in the manuscript's data citation
 MATHEMATICS = [  # must be unchanged since that commit
     f"{PROJECT}/artifacts", f"{PROJECT}/run_all.sh", f"{PROJECT}/bell_lean/Bell",
     f"{PROJECT}/bell_lean/Bell.lean", f"{PROJECT}/bell_lean/validation",
