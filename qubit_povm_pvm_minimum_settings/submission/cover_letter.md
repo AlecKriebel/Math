@@ -21,10 +21,12 @@ know of no earlier proof when both parties have more than two outcomes.
 1. With two settings per party and any finite number of outcomes, every
    two-qubit POVM behavior is a shared-randomness mixture of projective
    two-qubit behaviors. Three settings against two is therefore the minimum at
-   which POVMs can outperform projective measurements on qubits in a two-party Bell
-   test. With four parties the equality fails, which the paper also proves. For
-   Bell functionals on qubits and every number of parties except three, this
-   answers a question left open by Cerf and Ollivier [arXiv:2603.26875].
+   which POVMs can raise the two-qubit maximum of a Bell functional. The paper
+   also shows where the equality ends. It fails for every larger
+   number of parties, which for Bell functionals on qubits settles a question
+   left open by Cerf and Ollivier [arXiv:2603.26875]. It also fails if the
+   state is fixed to be maximally entangled, and two settings per party are then
+   enough. Gisin posed the problem for a given state.
 2. This gives an explicit qubit bound for every two-setting Bell functional.
    For the d-outcome CGLMP expression the qubit maximum is exactly
    2 + (√2 − 1)d/(d − 1), which proves the numerical value at d = 3 and extends
@@ -42,10 +44,11 @@ a question raised by work published in the journal and turns the answer into
 bounds that apply directly to two-setting experiments.
 
 **Verification.** The proofs in the manuscript are complete and can be read
-without software. The two-setting theorem, the separation, and the minimality
-are in addition formalized in Lean 4. The CGLMP value, the general bound, the
-Schmidt-number statement, the noise analysis, and the four-party example are proved
-only in the text.
+without software, except for one bound in an example with three parties, which a
+short program proves in exact arithmetic. The two-setting theorem, the three-by-two separation, and
+its minimality are in addition formalized in Lean 4. The CGLMP value, the general bound, the
+Schmidt-number statement, the noise analysis, and the examples with a fixed state
+or more parties are not formalized.
 
 **Use of AI tools.** Generative AI tools were used substantively for
 derivations, programming, formalization, writing, and pre-submission review.

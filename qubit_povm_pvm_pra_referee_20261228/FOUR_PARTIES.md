@@ -1,8 +1,8 @@
 # The two-setting equality fails for four parties
 
-**Statement.** Let four parties hold one qubit each and choose between two measurements. With shared randomness, the behaviors of generalized measurements then form a strictly larger set than those of projective measurements. One measurement with three outcomes is enough to leave the projective set. The two-setting equality of the paper therefore holds for two parties and fails for four. It also fails for more than four, because the other parties can be ignored.
+**Statement.** Let four parties hold one qubit each and choose between two measurements. With shared randomness, the behaviors of generalized measurements then form a strictly larger set than those of projective measurements. One measurement with three outcomes is enough to leave the projective set. The two-setting equality of the paper therefore holds for two parties and fails for four. It also fails for more than four, because the other parties can be ignored. It already fails for [three parties](THREE_PARTIES.md), but one step of that proof needs a computer.
 
-An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, further AI sub-reviews derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. The example has not been peer reviewed. For three parties there is numerical evidence that the equality fails as well, but no proof.
+An AI sub-review found this example on 28 December 2026 while testing the scope of the paper's title. Claude Opus 5.6 checked every step of the proof, further AI sub-reviews derived it again, and [four_parties.py](checks/four_parties.py) checks the values and the operator identities exactly. The example has not been peer reviewed.
 
 ## The two functionals
 
@@ -50,7 +50,7 @@ The number 6.611 is a [numerical upper bound](numerics/four_parties_bound.py) ([
 
 ## Relation to earlier work
 
-Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. For three parties there is only numerical evidence that the answer is yes. The restriction to Bell functionals amounts to allowing shared randomness. Without shared randomness, the trine example in Section II of the paper already shows a difference for two parties.
+Cerf and Ollivier ([arXiv:2603.26875](https://arxiv.org/abs/2603.26875), March 2026) consider any number of parties with two settings each. They ask whether generalized measurements can exceed projective ones at the same local dimension, propose a way to search for a Bell functional that shows it, and leave the question open. For Bell functionals on qubits, the Main Theorem of the paper answers no for two parties, and this example answers yes for four or more. A [further example](THREE_PARTIES.md) answers yes for three. The restriction to Bell functionals amounts to allowing shared randomness. Without shared randomness, the trine example in Section II of the paper already shows a difference for two parties.
 
 Grandjean et al. ([arXiv:1204.3829](https://arxiv.org/abs/1204.3829), 2012) found numerically a small advantage of generalized measurements for three seven-level systems with two settings each. It holds for a fixed Greenberger–Horne–Zeilinger state. Another state of these dimensions violates the same inequality more strongly, so their result does not show an advantage at fixed local dimension.
 
@@ -63,4 +63,4 @@ The ingredients of the example are standard: relations that fix the relevant obs
 
 ## Consequence for the paper
 
-The Main Theorem concerns two parties and is not affected. For this reason the title says “qubit pairs”, and the abstract, the Main Theorem and the corollary on the minimum number of settings name the two parties. The paper gives this example in Section XI, where T, S, Z′, X′, α and β are written 𝒯, 𝒮, Z_D, X_D, κ and τ.
+The Main Theorem concerns two parties and is not affected. For this reason the title says “qubit pairs”, and the abstract, the Main Theorem and the corollary on the minimum number of settings name the two parties. The paper gives this example in Section XI as Proposition 28, where T, S, Z′, X′, α and β are written 𝒯, 𝒮, Z_D, X_D, κ and τ.

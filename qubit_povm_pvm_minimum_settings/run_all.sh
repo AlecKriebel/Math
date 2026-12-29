@@ -85,4 +85,8 @@ printf '%s\n' '== Two-setting CGLMP maxima and relabeling bounds =='
 "$python_bin" \
     "$project_dir/artifacts/two_setting_bounds/verify_cglmp.py"
 
+printf '%s\n' '== Three parties with two settings each =='
+"$python_bin" \
+    "$project_dir/artifacts/three_parties/verify_exact.py"
+
 printf '%s\n' '== All exact reproducibility checks passed =='

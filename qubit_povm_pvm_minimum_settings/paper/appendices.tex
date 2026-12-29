@@ -231,8 +231,9 @@ transportation matrix.
 \section{Formal verification}
 \label{app:verification}
 
-The proofs in the main text and appendices are complete and do not rely on the
-formal verification. The principal results have also been formalized in Lean~4
+The proofs in the main text and appendices do not rely on the formal
+verification. They are complete except for the projective bound of
+\cref{prop:three-parties}, which a separate program verifies in exact arithmetic. The principal results have also been formalized in Lean~4
 with its library Mathlib \cite{kriebel2026verification}. The use of AI tools in
 the derivations, the programs, and the formalization is described in the AI Use
 Disclosure. The formal model starts from a positive semidefinite trace-one
@@ -250,8 +251,8 @@ constructs a differentiable feasible curve and an exact score-gap identity
 instead of using the manifold structure and the inertia of the second variation,
 and it proves \cref{prop:fiber} through coordinate identities instead of the
 rank argument of \cref{app:fibers}. These steps of the written proof, the noise
-analysis of \cref{sec:noise}, \cref{prop:four-parties}, and the corollaries and
-bounds of \cref{sec:operational} are not formalized. The last are short deductions
+analysis of \cref{sec:noise}, the examples of \cref{sec:limits}, and the
+corollaries and bounds of \cref{sec:operational} are not formalized. The last are short deductions
 from the formalized equality and the cited results.
 
 The development uses Lean 4.19.0 with pinned dependencies. A complete rebuild
@@ -260,6 +261,7 @@ only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and
 \texttt{Quot.sound}. The compiled proofs of the main equality were also
 replayed in a fresh environment of the Lean kernel. The compiler and the
 prebuilt Mathlib files remain trusted. The repository contains the build
-instructions and separate exact-arithmetic checks of the Bell coefficients, both
-qubit strategies, the matrix \(G\) and its operator identity, and the
-ingredients of \cref{cor:cglmp,prop:four-parties}.
+instructions, the program for \cref{prop:three-parties} in the folder
+\texttt{artifacts/three\_parties}, and separate exact-arithmetic checks of the Bell
+coefficients, both qubit strategies, the matrix \(G\) and its operator identity,
+and the ingredients of \cref{cor:cglmp,prop:fixed-state,prop:four-parties}.

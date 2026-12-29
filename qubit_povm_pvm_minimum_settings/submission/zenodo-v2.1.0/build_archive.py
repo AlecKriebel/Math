@@ -31,7 +31,8 @@ INCLUDED = [
     f"{PROJECT}/hardening_audit_20261024/test_run_replay.py",
     f"{PROJECT}/hardening_audit_20261024/MainEndpointProbe.lean",
     f"{PROJECT}/hardening_audit_20261024/verifier_probes/ReplayClosure.lean",
-    f"{REFEREE}/FOUR_PARTIES.md", f"{REFEREE}/checks", f"{REFEREE}/numerics", f"{REFEREE}/evidence",
+    f"{REFEREE}/FIXED_STATE.md", f"{REFEREE}/THREE_PARTIES.md", f"{REFEREE}/FOUR_PARTIES.md",
+    f"{REFEREE}/checks", f"{REFEREE}/numerics", f"{REFEREE}/evidence",
     # The two PDFs are separate files of the Zenodo record.
     f":(exclude){PROJECT}/paper/main.pdf", f":(exclude){PROJECT}/paper/review.pdf",
 ]

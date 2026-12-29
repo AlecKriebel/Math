@@ -100,10 +100,11 @@ the shared-randomness convex hull of PVM behaviors of qubit pairs. It pairs
 that universal equality with an explicit rational \(3\times2\) Bell functional
 whose exact algebraic POVM value exceeds a global analytic PVM upper bound.
 Thus \(3\times2\), up to exchanging the parties, is the minimum input
-architecture for two parties. With four parties the two-input equality fails,
-as an explicit example shows. The qualitative \(3\times2\) phenomenon is prior
+architecture for two parties. The two-input equality fails for every larger
+number of parties and for a fixed maximally entangled state, as explicit
+examples show. The qualitative \(3\times2\) phenomenon is prior
 art; the paper's contribution is the arbitrary-output \(2\times2\) closure,
-the resulting minimum-setting classification and the four-party example,
+the resulting minimum-setting classification and these examples,
 together with a self-contained proof, a Lean formalization of the two-party
 results, exact certificates, proof/priority audits, and a one-command verifier.
 The release remains unreviewed and is labeled **READY, NEEDS EXPERT

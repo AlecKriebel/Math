@@ -78,8 +78,8 @@
 \begin{abstract}
 How many measurement settings does a bipartite Bell experiment need before
 generalized measurements (POVMs) on qubits can outperform projective ones? We
-prove that, with shared randomness, two settings per party are never enough. For
-any finite number of outcomes, every two-setting behavior of a pair of qubits is
+prove that two settings per party are never enough if the parties share
+randomness and the state can be chosen freely. For any finite number of outcomes, every two-setting behavior of a pair of qubits is
 a shared-randomness mixture of behaviors of projective measurements on possibly
 different two-qubit states, and hence of relabeled two-outcome quantum
 behaviors. This gives explicit qubit bounds for arbitrary two-setting Bell
@@ -92,9 +92,10 @@ qubit advantage for generalized measurements, so this input architecture is
 minimal. We also give a rational Bell functional for it that a generalized qubit
 measurement raises above \(3.477\), whereas a sum-of-squares certificate bounds
 all projective qubit strategies by \(3.46\). This certified advantage survives
-up to \(0.55\%\) of white noise. With four parties, two settings per party can be
-enough for such an advantage, as we show by an example. The two-setting
-simulation, the separation, and the minimality are formally verified in Lean.
+up to \(0.55\%\) of white noise. With two settings per party, generalized
+measurements do have an advantage on a fixed maximally entangled state and for
+more than two parties, as we show by examples. The two-setting simulation, the
+three-by-two separation, and its minimality are formally verified in Lean.
 \end{abstract}
 
 \maketitle
@@ -129,7 +130,9 @@ quantum maximum in this case, stated the optimality of the projective value as a
 conjecture \cite{navascues2015}.
 
 We show that no such advantage exists for two parties and qubits, whatever the
-number of outcomes. With four parties it does exist (\cref{prop:four-parties}).
+number of outcomes, if the parties share randomness and the state can be chosen
+freely. On a fixed maximally entangled state, and for more than two parties, it
+does exist (\cref{prop:fixed-state,prop:three-parties}).
 
 \begin{maintheorem}
 Write \(\Qset^{\POVM}_2\) and \(\Qset^{\PVM}_2\) for the behaviors of
@@ -150,7 +153,7 @@ maxima \(\beta_{\POVM}\) and \(\beta_{\PVM}\) over the two hulls satisfy
 \]
 Consequently \(3\times2\), up to exchanging the parties, is the minimum
 input architecture in which a bipartite linear Bell functional can separate
-qubit POVMs from qubit PVMs.
+\(\Qset^{\POVM}_2\) from \(\Qset^{\PVM}_2\).
 \end{maintheorem}
 
 The first statement concerns the usual Bell model, in which shared
@@ -159,7 +162,8 @@ inputs arrive. A single finite ensemble of projective strategies reproduces
 the probabilities for all input pairs. The states in its branches may differ
 from the state of the original POVM strategy, so the theorem applies even
 when a local POVM itself has no decomposition into projective measurements
-\cite{oszmaniec2017,guerini2017,kotowski2026,brinster2026}.
+\cite{oszmaniec2017,guerini2017,kotowski2026,brinster2026}. The freedom to change
+the state is needed (\cref{prop:fixed-state}).
 
 A qubit PVM has at most two nonzero outcomes. The theorem therefore says that a
 pair of qubits produces nothing in a two-setting Bell test beyond mixtures of
@@ -217,8 +221,8 @@ Later work on the V\'ertesi--Bene example refined its violation and detection ef
 \emph{et al.}\ give a different rational \(3\times2\) functional with an
 analytic bound for shared projective two-qubit strategies, its unrestricted
 quantum optimum, and a Lean certificate of the separation \cite{zhu2026}. Our
-contribution is the two-setting equality, the resulting minimum, and the failure
-of the equality for four parties. Our three-setting witness is an independent
+contribution is the two-setting equality, the resulting minimum, and examples
+that show where the equality ends. Our three-setting witness is an independent
 certificate at that minimum with a larger tolerance to noise. Its projective
 bound includes zero projectors and deterministic settings, whose incorrect
 treatment once produced an apparent advantage of nonprojective measurements
@@ -242,8 +246,8 @@ these equations are strictly positive (\cref{sec:multipliers}). The second
 variation of the Bell value then has enough positive directions to contradict
 maximality, except in two degenerate cases that are closed separately
 (\cref{sec:second-variation,sec:closure}). \Cref{sec:separation} proves the
-\(3\times2\) separation, and \cref{sec:four-parties} shows that the equality
-fails for four parties.
+\(3\times2\) separation, and \cref{sec:limits} shows that the equality fails for
+a fixed state and for more than two parties.
 
 \section{Model and convexified behavior sets}
 \label{sec:model}
@@ -1729,8 +1733,9 @@ projective optimum in place of \(173/50\), our tolerance would be \(0.66\%\).
 
 \begin{corollary}[Minimum input architecture]
 \label{cor:minimality}
-For two parties, \(3\times2\) is the minimum input architecture, up to
-exchanging the parties, for a strict qubit POVM-over-PVM Bell separation.
+For two parties, \(3\times2\) is, up to exchanging the parties, the minimum
+input architecture that admits a Bell functional \(c\) with
+\(\beta_{\POVM}(c)>\beta_{\PVM}(c)\).
 \end{corollary}
 
 \begin{proof}
@@ -1740,14 +1745,89 @@ parties are excluded by \cref{thm:two-input-equality}.
 \Cref{thm:separation} supplies a \(3\times2\) separation.
 \end{proof}
 
-\section{More than two parties}
-\label{sec:four-parties}
+\section{Limits of the equality}
+\label{sec:limits}
 
-The equality does not extend to four parties. In \cref{sec:separation}, two of
-Alice's settings constrain the state and Bob's axes, and her third performs a
-discrimination task in which a three-outcome measurement is useful. With four
-parties, one setting of the first party is enough for the constraint, and its
-second setting can perform such a task.
+The Main Theorem allows shared randomness, lets the projective strategies use
+other states, and concerns two parties. \Cref{rem:trine} shows that shared
+randomness is needed. The equality also fails for a fixed state and for more than
+two parties. In \cref{sec:separation}, two of Alice's settings constrain the
+state and Bob's axes, and her third performs a discrimination task in which a
+three-outcome measurement is useful. In the examples of this section, one setting
+of the first party is enough for the constraint, and its second setting can
+perform such a task.
+
+\subsection{A fixed state}
+
+\begin{proposition}[Fixed state]
+\label{prop:fixed-state}
+Let two parties share randomness and the state \(|\Phi^+\rangle\) and have two
+settings each, with three outcomes for one setting and two for the other three.
+The convex hull of the behaviors of POVMs on this state is strictly larger than
+that of the behaviors of PVMs on the same state.
+\end{proposition}
+
+\begin{proof}
+Let Alice's first measurement be an observable \(A_0\) with outcomes \(\pm1\), let
+her second one have effects \(M_0,M_1,M_2\), let Bob measure observables
+\(B_0,B_1\) with outcomes \(\pm1\), and put
+\[
+\begin{aligned}
+\mathcal F=\bigl\langle A_0(B_0+B_1)&+(M_0-M_1-M_2)(B_0-B_1)\\
+&+\tfrac25(M_1-M_2)(B_0+B_1)\bigr\rangle .
+\end{aligned}
+\]
+Take \(A_0=Z\), \(B_{0,1}=(Z\pm X)/\sqrt2\), \(M_0=12(\id+X)/25\), and
+\(M_{1,2}=(13\,\id-12X\pm5Z)/50\). The three effects are positive, have rank one,
+and sum to \(\id\). Since \(M_0-M_1-M_2=(24X-\id)/25\) and \(M_1-M_2=Z/5\),
+\[
+\mathcal F=\sqrt2\left(1+\frac{24}{25}+\frac25\cdot\frac15\right)
+=\frac{51\sqrt2}{25}\approx2.885 .
+\]
+
+For projective measurements it is enough to consider one strategy, because
+\(\mathcal F\) is linear. If one of its measurements is deterministic, the
+behavior is local. Fixed outcomes give at most \(2+4/5\) if \(B_0=B_1\) and at
+most \(2\) if \(B_0=-B_1\), so that \(\mathcal F\le14/5\). Otherwise \(A_0=\bm a\cdot\bm\sigma\),
+and the two nonzero effects of Alice's second measurement are
+\((\id\pm\bm m\cdot\bm\sigma)/2\), with unit vectors \(\bm a\) and \(\bm m\). On
+\(|\Phi^+\rangle\) the means of such observables vanish, and
+\(\langle(\bm a\cdot\bm\sigma)B_y\rangle=\bm a\cdot\bm b_y\), where the unit
+vector \(\bm b_y\) is the Bloch vector of \(B_y\) with the sign of its \(Y\)
+component reversed. The vectors \(\bm b_\pm=\bm b_0\pm\bm b_1\) are orthogonal and
+have lengths \(2\cos\chi\) and \(2\sin\chi\) with \(0\le\chi\le\pi/2\). If
+\(M_0=0\), then \(\mathcal F=(\bm a\pm\tfrac25\bm m)\cdot\bm b_+\le14/5\). If
+\(M_1=0\) or \(M_2=0\), let \(M_0=(\id+\bm m\cdot\bm\sigma)/2\). Then
+\[
+\begin{aligned}
+\mathcal F&=\bm a\cdot\bm b_++\bm m\cdot\bigl(\bm b_-\pm\tfrac15\bm b_+\bigr)\\
+&\le2\cos\chi+2\sqrt{1-\tfrac{24}{25}\cos^2\chi}
+\le\frac7{\sqrt6}\approx2.858 ,
+\end{aligned}
+\]
+where the last step is the Cauchy--Schwarz inequality.
+\end{proof}
+
+Thus \(\mathcal F\le14/5\) is a Bell inequality with two settings per party whose
+largest violation by \(|\Phi^+\rangle\) requires a POVM. Gisin posed the problem for a
+given state \cite{gisin2007}, and V\'ertesi and Bene solved it with three settings
+for one party \cite{vertesi2010}. By the Main Theorem, projective measurements
+reach the value \(51\sqrt2/25\) as well, but only on other states. By continuity
+the proposition also holds for all states close to \(|\Phi^+\rangle\). Fewer
+settings or outcomes would not be enough. With one setting for one party all
+behaviors are local, and a two-outcome POVM is a mixture of PVMs. White noise
+contributes nothing to \(\mathcal F\) if \(B_0\) and \(B_1\) are traceless. On the state
+\(v|\Phi^+\rangle\langle\Phi^+|+(1-v)\id/4\) the strategy above thus gives
+\(51\sqrt2v/25\), and projective measurements give at most
+\(\max(14/5,7v/\sqrt6)\). The advantage on this noisy state survives up to
+\(2.9\%\) of white noise. Compared with projective measurements on
+\(|\Phi^+\rangle\) it survives up to \(0.94\%\).
+
+\subsection{More than two parties}
+
+The equality fails for every number of parties larger than two. We first give an
+example with four parties that can be verified by hand, and then one with three
+parties, for which one bound is verified by a computer.
 
 \begin{proposition}[Four parties]
 \label{prop:four-parties}
@@ -1820,8 +1900,7 @@ Mixtures of projective strategies with \(\mathcal T=2\sqrt2\) thus have
 \(\mathcal S\le\sqrt3/2<1\). The convex hull of the PVM behaviors is compact, so
 the Bell functional \(w\mathcal T+\mathcal S\) separates the behavior above from
 it for every sufficiently large \(w\); otherwise a limit of points of the hull
-would have \(\mathcal T=2\sqrt2\) and \(\mathcal S\ge1\). Further parties can be
-ignored, so the same holds for more than four.
+would have \(\mathcal T=2\sqrt2\) and \(\mathcal S\ge1\).
 \end{proof}
 
 At \(w=2\) the strategy gives \(4\sqrt2+1\approx6.657\), while projective
@@ -1829,16 +1908,70 @@ strategies give at most \(6.611\). Up to local unitaries, only the angle between
 the two observables of each party matters, and we bounded the value numerically
 for all angles.
 
+For three parties \(A,B,C\) let the observables be \(A_0,B_y,C_y\), and let the
+second measurement of \(A\) have effects \(E_0,E_1,E_2\). With \(E_-=E_1-E_2\) and
+\(C_\pm=C_0\pm C_1\) put
+\[
+\begin{aligned}
+\mathcal G=\bigl\langle&(A_0B_0+E_-B_1)(2-C_+)\\
+&+(5A_0B_1-2E_-B_0)C_-\\
+&+7(E_1+E_2)C_++2E_0\bigr\rangle .
+\end{aligned}
+\]
+
+\begin{proposition}[Three parties]
+\label{prop:three-parties}
+Every projective strategy on three qubits has \(\mathcal G<14.77\), whereas a
+strategy with a three-outcome measurement has \(\mathcal G>14.79\). With two
+settings per party, the equality of the convex hulls therefore fails for every
+number of parties larger than two.
+\end{proposition}
+
+\begin{proof}
+For the second claim take \(A_0=B_0=Z\), \(B_1=X\), \(C_{0,1}=(3Z\pm4X)/5\),
+\(E_0=3(\id+X)/8\), and \(E_{1,2}=(5\,\id-3X\pm4Y)/16\). In the basis
+\(|000\rangle,|001\rangle,\dots,|111\rangle\) the state proportional to
+\[
+(-34,28i,35i,-18,35,18i,-34i,-28)
+\]
+gives \(\mathcal G=86058/5815>14.79\). The largest eigenvalue of the Bell operator is
+\(14.7994\) to four decimals.
+
+The first claim is proved by a computation in exact arithmetic. Up to a unitary,
+two nontrivial observables of a qubit are \(\cos\theta\,Z\pm\sin\theta\,X\) with
+\(0\le\theta\le\pi/2\). If one observable of a party is \(\pm\id\), the Bell
+operator is block diagonal in an eigenbasis of the other, and each block also
+occurs for \(\theta=0\) or \(\theta=\pi/2\). The second measurement of \(A\) has
+the effects \((\id\pm A_1)/2\) for two of its outcomes and zero for the third,
+which gives three cases. In each of them the Bell operator is affine in each of
+the three vectors \((\cos\theta,\sin\theta)\), and its largest eigenvalue is
+therefore a convex function of each of them. The quarter circle on which these
+vectors lie is contained in the convex hull of its two endpoints and the \(20\)
+points in which the tangents at the angles \(2\arctan(j/20)\) and
+\(2\arctan((j+1)/20)\) meet, \(j=0,\dots,19\). It is thus enough to consider these
+\(22\) points for each party. They are rational, and at all \(3\cdot22^3\)
+combinations a program \cite{kriebel2026verification} verifies with integer
+arithmetic that \(14.77\,\id\) minus the Bell operator is positive definite.
+Further parties can be ignored.
+\end{proof}
+
+A second proof, by a sum-of-squares certificate in rational arithmetic, gives
+\(\mathcal G\le14.7318\) for projective strategies \cite{kriebel2026verification}.
+Numerical searches find \(14.7316\) for projective and \(14.8127\) for generalized
+measurements, and the advantage survives up to \(0.58\%\) of white noise.
+
 \section{Discussion}
 
-With two settings per party, generalized measurements give no advantage in any
-Bell test on a pair of qubits. The result is a statement about optimized
-behaviors with shared randomness. It does not say that a given POVM can be
-simulated by projective measurements, and it does not say that a given state
+With two settings per party, generalized measurements do not raise the maximum of
+any Bell functional over all states of a pair of qubits. The result is a statement about
+optimized behaviors with shared randomness. It does not say that a given POVM can
+be simulated by projective measurements. Nor does it say that a given state
 reaches the same violations with projective measurements, because the branches
-of the simulating mixture may use other states. Whether the equality holds for
-each fixed two-qubit state, the form in which Gisin posed the problem
-\cite{gisin2007}, is a separate question that our proof does not address.
+of the simulating mixture may use other states. On a maximally entangled state
+projective measurements can reach less (\cref{prop:fixed-state}). The minimum
+number of settings thus depends on the question. It is three against two if the
+state can be chosen freely, and two per party if a maximally entangled state is
+given. Gisin posed the problem for a given state \cite{gisin2007}.
 
 The equality has a practical side. For more than two outcomes, qubit bounds for
 two-setting inequalities were previously available for projective measurements
@@ -1853,12 +1986,13 @@ measurements do not raise the value of a two-setting, four-outcome inequality
 That extension is not settled here. Cerf and Ollivier ask, for any number of
 parties with two settings each, whether POVMs can exceed PVMs at fixed local
 dimension \cite{cerf2026}. For Bell functionals on qubits the answer is no for
-two parties and yes for four or more (\cref{prop:four-parties}). For three we
-have numerical evidence that it is yes as well, but no proof. For three
-seven-level systems in a Greenberger--Horne--Zeilinger state, a
+two parties and yes for every larger number (\cref{prop:three-parties}). For
+three seven-level systems in a Greenberger--Horne--Zeilinger state, a
 numerical search found a small advantage of POVMs with two settings per party,
 but another state of these dimensions violates the same inequality more strongly
-\cite{grandjean2012}. Our proof guarantees a finite ensemble. By
+\cite{grandjean2012}. It is also open on which two-qubit states POVMs have an
+advantage with two settings per party. Our proof guarantees a
+finite ensemble. By
 Carath\'eodory's theorem it needs at most one strategy more than the dimension
 of the no-signaling polytope, but we give no efficient construction. Finally,
 the exact qubit optima of \cref{eq:bell-functional} and the most noise-tolerant
@@ -1884,8 +2018,9 @@ pre-submission revision. Anthropic Claude Fable 5.2 and Claude Opus 5.6, both
 used through Claude Code, checked the proofs, the bibliography, and the formal
 statements and revised the text. Claude Opus 5.6 also derived the bounds in
 \cref{thm:pr-bound,cor:cglmp}, the functional \eqref{eq:bell-functional} with
-its certificate and formal proof, and \cref{prop:four-parties}, and wrote the
-code that draws \cref{fig:cglmp}. Model versions were not recorded for every
+its certificate and formal proof, and the examples of \cref{sec:limits}, and wrote
+the programs for \cref{prop:three-parties} and the code that draws
+\cref{fig:cglmp}. Model versions were not recorded for every
 earlier session. The results were checked by repeated derivations, exact
 arithmetic, numerical searches for counterexamples, and the Lean verification
 described in \cref{app:verification}. The author takes responsibility for the

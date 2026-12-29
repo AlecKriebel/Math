@@ -4,22 +4,25 @@
 Covered: the trine example (Sec. II); the two-setting bound with its lemma, the CGLMP
 values, thresholds and figure data (Sec. III, Fig. 1); the 3x2 functional, its projective
 certificate, both generalized-measurement strategies and the noise figures (Sec. X,
-App. A, abstract, Main Theorem); the four-party example, whose steps are evaluated on
-the printed state (Sec. XI). Formulas are read from paper/*.tex and evaluated; nothing is
-imported from the project's verifiers. The printed matrix is also compared with the JSON
-certificate and the Lean source, the bound for the weight w in Sec. XI with the recorded
-numerical bound and search, and the figure of 0.17% in Sec. X with its recorded
-calculation.
+App. A, abstract, Main Theorem); the fixed-state example; the four-party example, whose
+steps are evaluated on the printed state; the functional and the strategy of the three-party
+example (Sec. XI). Formulas are read from paper/*.tex and evaluated; nothing is imported
+from the project's verifiers. The printed matrix is also compared with the JSON certificate
+and the Lean source, the three-party functional, its bounds and its numbers of points with
+the program that proves the projective bound, and four numerical results in Secs. X and XI
+and the bound of the second proof with their recorded calculations.
 
 The relation signs, ranges and numbers of settings in the main statements are compared
 with fixed text.
 
-Not covered: the proofs (Secs. IV to IX, Apps. B to E), the two-angle formula (Sec. III),
+Not covered: the proofs (Secs. IV to IX, Apps. B to E) and the projective bound for three
+parties, which artifacts/three_parties/verify_exact.py proves; the two-angle formula (Sec. III),
 the counts for the formal proof (App. F), the numerical optima (3.4567 and the statement
 that no value above L_1 was found), values quoted from other papers, other relation signs
 and ranges, matrix sizes, numbers written as words, labels, and the layout of the figure.
 Needs SymPy.
 """
+import ast
 from fractions import Fraction
 import itertools
 import json
@@ -368,7 +371,7 @@ critical = (bound - noise) / (L1 - noise)
 visibility = printed(r"for \\\(v>([\d.]+)\\\)")
 require(sp.N(critical, 30) < R(visibility) and rounded(visibility, critical + R(1, 2 * 10**(len(visibility) - 2))),
         "critical visibility")
-for tolerance in printed(r"\\\(([\d.]+)\\%\\\) of white noise", times=2):
+for tolerance in printed(r"certified advantage (?:survives up to|therefore tolerates) \\\(([\d.]+)\\%\\\) of white noise", times=2):
     require(cut(tolerance, 100 * (1 - critical)), "noise tolerance")
 optimum = R(printed(r"and none above \\\(([\d.]+)\\\) for PVMs"))
 require(cut(printed(r"tolerance would be \\\(([\d.]+)\\%\\\)"), 100 * (1 - (optimum - noise) / (L1 - noise))),
@@ -568,9 +571,11 @@ for statement in (r"\beta_{\POVM}(\Bell)\ \ge\ 2\sqrt2+\frac{16}{25} \ >\ \frac{
                   r"relabeled PR boxes \(\ell(D)\). Then \(R\ge L\) and", r"include all deterministic ones and \(R\ge L\).",
                   r"\frac{d}{d-1}\qquad(d\ge2).", r"For every \(d\ge2\), the maximum of", r"For \(d>2\) this value was known",
                   r"G_{ij}W_i^\dagger W_j\succeq0 .", r"All the ratios are positive, so \(G>0\) by",
-                  r"{\(3\times2\)}{3-by-2} separation}"):
+                  r"{\(3\times2\)}{3-by-2} separation}", r"can separate \(\Qset^{\POVM}_2\) from \(\Qset^{\PVM}_2\).",
+                  r"admits a Bell functional \(c\) with \(\beta_{\POVM}(c)>\beta_{\PVM}(c)\)."):
     require((MAIN + APP).count(statement) == 1, f"{statement!r} is not printed exactly once")
 require((MAIN + APP).count(r"3\times2") == 9, "number of places that name three settings against two")
+require(r"\Phi^-" not in MAIN + APP, "one name for the maximally entangled state")
 print("[PASS] relation signs, ranges and numbers of settings in the main statements")
 
 
@@ -687,6 +692,16 @@ for a, b in itertools.combinations(range(3), 2):
     effects[a], effects[b] = sp.eye(16), sp.zeros(16)
     require(equal(score_of(effects), evaluate(printed(r"is \\\(\\id\\\), then \\\(S=(\S+?)\\\)", PROOF))), "S for one outcome")
 require(all(equal(evaluate(t), T_value) for t in printed(r"with \\\(T=(\S+?)\\\)", PROOF, times=2)), "value of T in the text")
+limit_point = printed(r"a limit of points of the hull would have \\\(T=(\S+?)\\\) and \\\(S\\ge(\S+?)\\\)\.", PROOF)
+require([evaluate(t) for t in limit_point] == [T_value, S_value], "values of a limit of projective behaviors")
+for statement in (r"Let the parties \(A,B,C,D\) measure observables \(A_0,B_y,C_y,D_y\) with outcomes \(\pm1\), and let the second measurement of "
+                  r"\(A\) have effects \(M_0,M_1,M_2\).", r"Let \(X,Y,Z\) be the Pauli matrices",
+                  r"The last two correlate \(X_A\) with \(K_1\) and \(Y_A\) with \(K_2\), so that",
+                  r"The anticommutator of two qubit observables with eigenvalues \(\pm1\) is a multiple of \(\id\), or invertible when one of them is \(\pm\id\). "
+                  r"Hence \(D_0,D_1\) anticommute and", r"so \(C_0,C_1\) anticommute.", r"and it anticommutes with \(K_1\) and \(K_2\).",
+                  r"and \(M_a\) can be replaced in \(S\) by", r"the same argument replaces \(B_1\) in \(K_2\) by \(\widetilde B_1",
+                  r"The operators \(K_1\) and \(\widetilde K_2="):
+    require(PROOF.count(statement) == 1, f"{statement!r} is not printed exactly once")
 weight, exact, decimal, limit = printed(
     r"\\end\{proof\} At \\\(w=(\S+?)\\\) the strategy gives \\\((\S+?)\\approx([\d.]+)\\\), while projective strategies give at most "
     r"\\\(([\d.]+)\\\)\.")
@@ -698,3 +713,149 @@ found = record("four_parties_search.txt", r"projective (\S+) and (\S+),")
 require(bounded and found and limit == bounded[1] and max(map(float, found.groups())) <= float(bounded[2]) < float(limit) < value,
         "the recorded projective bound for the weight w")
 print("[PASS] the four-party example: T =", T_value, "with S =", S_value, "against", evaluate(final[1]), "for projective measurements")
+
+
+# --- The fixed-state example ----------------------------------------------
+FIXED = printed(r"\\label\{prop:fixed-state\} (.*?) \\subsection\{More").replace(r"\mathcal F", "F")
+pauli_basis = {r"\id": I2, **paulis}
+branches = lambda text, names: [evaluate(text.replace(r"\pm", sign), names) for sign in "+-"]  # upper and lower signs
+rank_one = lambda effects: sum(effects, sp.zeros(2)) == I2 and all(m.det() == 0 < m.trace() for m in effects)
+fixed_functional = printed(r"F=\\bigl\\langle (.*?)\\bigr\\rangle", FIXED)
+
+
+def fixed_score(A0, M, B0, B1, on=rho):
+    """The printed functional on a state, by default the maximally entangled one."""
+    alice = {"A_0": A0, **{f"M_{a}": m for a, m in enumerate(M)}}
+    names = {**{n: sp.kronecker_product(m, I2) for n, m in alice.items()}, "B_0": sp.kronecker_product(I2, B0), "B_1": sp.kronecker_product(I2, B1)}
+    return sp.simplify((on * evaluate(fixed_functional, names)).trace())
+
+
+a0, b01, m0, m12 = printed(r"Take \\\(A_0=([XYZ])\\\), \\\(B_\{0,1\}=(\S+? \S+?)\\\), \\\(M_0=(\S+?)\\\), and \\\(M_\{1,2\}=(\S+?)\\\)\.", FIXED)
+effects, bob = [evaluate(m0, pauli_basis), *branches(m12, pauli_basis)], branches(b01, pauli_basis)
+require(rank_one(effects) and all((b * b).applyfunc(sp.simplify) == I2 for b in bob), "the strategy on the fixed state")
+one_side, other_side = printed(r"Since \\\(M_0-M_1-M_2=(\S+?)\\\) and \\\(M_1-M_2=(\S+?)\\\),", FIXED)
+require(evaluate(one_side, pauli_basis) == effects[0] - effects[1] - effects[2] and evaluate(other_side, pauli_basis) == effects[1] - effects[2],
+        "the two differences of effects")
+expanded, short, decimal = printed(r"\\\[ F=(\S+) =(\S+?)\\approx([\d.]+) \. \\\]", FIXED)
+reached = fixed_score(paulis[a0], effects, *bob)
+repeated = printed(r"reach the value \\\((\S+?)\\\) as well", FIXED)
+require(all(equal(evaluate(t), reached) for t in (expanded, short, repeated)) and rounded(decimal, reached), f"value {reached} on the fixed state")
+sure = lambda k: [I2 if a == k else sp.zeros(2) for a in range(3)]
+fixed_outcomes = lambda sign: max(fixed_score(s*I2, sure(k), t*I2, sign*t*I2) for k in range(3) for s, t in itertools.product((1, -1), repeat=2))
+halves = printed(r"Fixed outcomes give at most \\\((\S+?)\\\) if \\\(B_0=B_1\\\) and at most \\\((\S+?)\\\) if \\\(B_0=-B_1\\\), so that", FIXED)
+local = max(fixed_outcomes(1), fixed_outcomes(-1))
+require([evaluate(t) for t in halves] == [fixed_outcomes(1), fixed_outcomes(-1)], "values of fixed outcomes")
+require(all(evaluate(t) == local for t in printed(r"\\le(\d+/\d+)\\\)", FIXED, times=3)), f"local bound {local}")
+
+# Projective measurements: the printed scalar products against the functional, at rational Bloch vectors.
+for statement in (r"Let Alice's first measurement be an observable \(A_0\) with outcomes \(\pm1\), let her second one have effects "
+                  r"\(M_0,M_1,M_2\), let Bob measure observables \(B_0,B_1\) with outcomes \(\pm1\), and put",
+                  r"On the state \(v|\Phi^+\rangle\langle\Phi^+|+(1-v)\id/4\) the strategy above",
+                  r"Otherwise \(A_0=\bm a\cdot\bm\sigma\), and the two nonzero effects of Alice's second measurement are "
+                  r"\((\id\pm\bm m\cdot\bm\sigma)/2\), with unit vectors \(\bm a\) and \(\bm m\). On \(|\Phi^+\rangle\) the means of such observables "
+                  r"vanish, and \(\langle(\bm a\cdot\bm\sigma)B_y\rangle=\bm a\cdot\bm b_y\), where the unit vector \(\bm b_y\) is the Bloch vector "
+                  r"of \(B_y\) with the sign of its \(Y\) component reversed.",
+                  r"\(\bm b_\pm=\bm b_0\pm\bm b_1\) are orthogonal and have lengths \(2\cos\chi\) and \(2\sin\chi\) with \(0\le\chi\le\pi/2\)",
+                  r"If \(M_1=0\) or \(M_2=0\), let \(M_0=(\id+\bm m\cdot\bm\sigma)/2\)."):
+    require(FIXED.count(statement) == 1, f"{statement!r} is not printed exactly once")
+observable = lambda v: v[0]*X + v[1]*paulis["Y"] + v[2]*Z
+reversed_y = lambda v: sp.Matrix([v[0], -v[1], v[2]])
+vector = {rf"\bm{name}": sp.Symbol(name) for name in ("a", "m", "b_+", "b_-")}
+products = {(p, r): sp.Symbol(p) * sp.Symbol(r) for p in "am" for r in ("b_+", "b_-")}
+case_0 = [sp.expand(t) for t in branches(printed(r"If \\\(M_0=0\\\), then \\\(F=(.*?)\\le\S+?\\\)\.", FIXED), vector)]
+case_12 = [sp.expand(t) for t in branches(printed(r"Then \\\[ \\begin\{aligned\} F&=(.*?)\\\\ &\\le", FIXED), vector)]
+for a, m, b0, b1 in itertools.permutations([sp.Matrix(v) / 7 for v in ((2, 3, 6), (-6, 2, 3), (3, 6, -2), (6, -2, 3))]):
+    values = {"a": a, "m": m, "b_+": reversed_y(b0) + reversed_y(b1), "b_-": reversed_y(b0) - reversed_y(b1)}
+    scalar = lambda t: sum(t.coeff(symbol) * values[p].dot(values[r]) for (p, r), symbol in products.items())
+    up, down, none = (I2 + observable(m)) / 2, (I2 - observable(m)) / 2, sp.zeros(2)
+    value_of = lambda *effects: fixed_score(observable(a), effects, observable(b0), observable(b1))
+    require([scalar(t) for t in case_0] == [value_of(none, up, down), value_of(none, down, up)], "the case M_0=0")
+    require([scalar(t) for t in case_12] == [value_of(up, none, down), value_of(up, down, none)], "the cases M_1=0 and M_2=0")
+chi = sp.Symbol("chi", real=True)
+length = {"b_+": 2*sp.cos(chi), "b_-": 2*sp.sin(chi)}
+require(all(sum(abs(t.coeff(symbol)) for symbol in products.values()) * 2 == local for t in case_0), "bound in the case M_0=0")
+curve, ceiling, decimal = printed(r"&\\le(2\\cos.*?) \\le(\\frac\S+?)\\approx([\d.]+) ,", FIXED)
+curve = evaluate(curve.replace(r"\cos^2\chi", r"(\cos\chi)^2"), {r"\cos\chi": sp.cos(chi)})
+for t in case_12:  # the two parts of each vector are orthogonal, so squares of lengths add
+    squares = {p: sum((t.coeff(products[p, r]) * length[r])**2 for r in ("b_+", "b_-")) for p in "am"}
+    require(squares["a"] == 4*sp.cos(chi)**2 and sp.simplify((curve - 2*sp.cos(chi))**2 - squares["m"]) == 0
+            and curve.subs(chi, sp.pi/2) == 2, "the lengths of the two vectors")
+ceiling = evaluate(ceiling)
+q = sp.simplify((1 - (curve - 2*sp.cos(chi))**2 / 4) / sp.cos(chi)**2)  # curve = 2 (cos + sqrt(1 - q cos^2)) <= 2 sqrt(1/q + 1)
+require(q.is_number and equal(ceiling, 2*sp.sqrt(1/q + 1)) and rounded(decimal, ceiling) and local < ceiling < reached, "projective bound on the fixed state")
+require(fixed_score(paulis[a0], effects, *bob, on=sp.eye(4) / 4) == 0, "value of white noise")
+noisy, *largest, same_state, pure_state = printed(
+    r"contributes nothing to \\\(F\\\) if \\\(B_0\\\) and \\\(B_1\\\) are traceless\. .*? the strategy above thus gives \\\((\S+?)\\\), and projective "
+    r"measurements give at most \\\(\\max\((\S+?),(\S+?)\)\\\)\. The advantage on this noisy state survives up to \\\(([\d.]+)\\%\\\) of white noise\. "
+    r"Compared with projective measurements on \\\(\|\\Phi\^\+\\rangle\\\) it survives up to \\\(([\d.]+)\\%\\\)\.", FIXED)
+weight = sp.Symbol("v", positive=True)
+require(equal(evaluate(noisy, {"v": 1}), reached) and sp.diff(evaluate(noisy, {"v": weight}), weight, 2) == 0 == evaluate(noisy, {"v": 0})
+        and evaluate(largest[0]) == local and equal(evaluate(largest[1], {"v": 1}), ceiling) and evaluate(largest[1], {"v": 0}) == 0
+        and sp.diff(evaluate(largest[1], {"v": weight}), weight, 2) == 0, "values on the noisy state")
+require(cut(same_state, 100*(1 - local/reached)) and cut(pure_state, 100*(1 - ceiling/reached)), "tolerated noise on the fixed state")
+print("[PASS] the fixed-state example:", reached, "against at most", ceiling, "for projective measurements on the same state")
+
+
+# --- The three-party example ----------------------------------------------
+THREE = printed(r"for all angles\. (For three parties .*?) \\section\{Discussion\}").replace(r"\mathcal G", "G")
+program = (PROJECT / "artifacts/three_parties/verify_exact.py").read_text()
+lower, upper = (R(int(p), int(r)) for p, r in re.findall(r"sp\.Rational\((\d+), (\d+)\)", re.search(r"^LOWER, UPPER = .*$", program, re.M)[0]))
+arcs = int(re.search(r"^ARCS = (\d+)$", program, re.M)[1])
+listed = ast.literal_eval(re.search(r"^TERMS = (\[.*?\])$", program, re.M | re.S)[1])
+three_functional = re.sub(r"\((\d+)([+-])", r"(\1\\id\2", printed(r"G=\\bigl\\langle(.*?)\\bigr\\rangle", THREE))
+printed(r"With \\\(E_-=E_1-E_2\\\) and \\\(C_\\pm=C_0\\pm C_1\\\) put", THREE)
+
+
+def three_operator(A0, E, B, C):
+    """The Bell operator of the printed functional; it must equal that of the terms in the program."""
+    parties = ({"A0": A0, "E0": E[0], "E1": E[1], "E2": E[2], "E-": E[1] - E[2]}, {"B0": B[0], "B1": B[1]}, {"C+": C[0] + C[1], "C-": C[0] - C[1]})
+    names = {f"{name[0]}_{name[1]}": sp.kronecker_product(*(m if i == j else I2 for j in range(3)))
+             for i, local in enumerate(parties) for name, m in local.items()}
+    operator = evaluate(three_functional, {**names, r"\id": sp.eye(8)})
+    require(operator == sum((c * sp.kronecker_product(*(local.get(n, I2) for n, local in zip(term, parties))) for c, *term in listed),
+                            sp.zeros(8)), "the terms in the program")
+    return operator
+
+
+free = [sp.Matrix(2, 2, [R(n + 3*k, 2*k + n + 5) for k in range(4)]) for n in range(8)]
+three_operator(free[0], free[1:4], free[4:6], free[6:])
+both, b1, c01, e0, e12 = printed(r"take \\\(A_0=B_0=([XYZ])\\\), \\\(B_1=([XYZ])\\\), \\\(C_\{0,1\}=(\S+?)\\\), \\\(E_0=(\S+?)\\\), and "
+                                 r"\\\(E_\{1,2\}=(\S+?)\\\)\.", THREE)
+effects, charlie = [evaluate(e0, pauli_basis), *branches(e12, pauli_basis)], branches(c01, pauli_basis)
+require(rank_one(effects) and all(c * c == I2 for c in charlie), "the strategy for three parties")
+operator = three_operator(paulis[both], effects, (paulis[both], paulis[b1]), charlie)
+require(operator == operator.H, "a Hermitian Bell operator")
+top = max(mp.eighe(mp.matrix(8, 8) + mp.matrix([[mp.mpmathify(sp.N(x, 60)) for x in operator.row(i)] for i in range(8)]), eigvals_only=True))
+decimal = printed(r"The largest eigenvalue of the Bell operator is \\\((\d+\.\d{4})\\\) to four decimals", THREE)
+amplitudes, quotient, exceeded = printed(r"In the basis \\\(\|000\\rangle,\|001\\rangle,\\dots,\|111\\rangle\\\) the state proportional to "
+                                         r"\\\[ \((\S+?)\) \\\] gives \\\(G=(\d+/\d+)>([\d.]+)\\\)\.", THREE)
+ket = sp.Matrix([evaluate(t, {"i": sp.I}) for t in amplitudes.split(",")])
+require(ket.shape == (8, 1) and sp.expand((ket.H * operator * ket)[0]) == evaluate(quotient) * sp.expand((ket.H * ket)[0])
+        and top >= mp.mpf(evaluate(quotient).p) / evaluate(quotient).q and evaluate(quotient) > R(exceeded) == lower, "the value of the printed state")
+less, more = printed(r"Every projective strategy on three qubits has \\\(G<([\d.]+)\\\), whereas a strategy with a three-outcome measurement has "
+                     r"\\\(G>([\d.]+)\\\)\.", THREE)
+require(abs(top - mp.mpf(decimal)) <= mp.mpf("5e-5") and R(less) == upper < lower == R(more) < R(decimal), "the two bounds for three parties")
+for statement in (r"let the observables be \(A_0,B_y,C_y\), and let the second measurement of \(A\) have effects \(E_0,E_1,E_2\)",
+                  r"are \(\cos\theta\,Z\pm\sin\theta\,X\) with \(0\le\theta\le\pi/2\)", r"occurs for \(\theta=0\) or \(\theta=\pi/2\)",
+                  r"is affine in each of the three vectors \((\cos\theta,\sin\theta)\)",
+                  r"the effects \((\id\pm A_1)/2\) for two of its outcomes and zero for the third, which gives three cases"):
+    require(THREE.count(statement) == 1, f"{statement!r} is not printed exactly once")
+number, angle_1, angle_2, last, corners, cases, power, again = printed(
+    r"two endpoints and the \\\((\d+)\\\) points in which the tangents at the angles \\\(2\\arctan\(j/(\d+)\)\\\) and "
+    r"\\\(2\\arctan\(\(j\+1\)/(\d+)\)\\\) meet, \\\(j=0,\\dots,(\d+)\\\)\. It is thus enough to consider these \\\((\d+)\\\) points for each party\. "
+    r"They are rational, and at all \\\((\d+)\\cdot(\d+\^3)\\\) combinations .*? that \\\(([\d.]+)\\,\\id\\\) minus the Bell operator is positive definite", THREE)
+require([int(number), int(angle_1), int(angle_2), int(last) + 1, int(corners) - 2] == [arcs] * 5
+        and (cases, power, again) == ("3", f"{corners}^3", less), "the numbers of points and matrices")
+recorded = (Path(__file__).parents[1] / "evidence/three_parties_search.txt").read_text()
+searched = [R(x) for line in re.findall(r"^projective.*$", recorded, re.M) for x in re.findall(r"\d+\.\d+", line)]
+general, tolerated = map(R, re.search(r"^generalized: ([\d.]+), tolerated white noise ([\d.]+)%$", recorded, re.M).groups())
+squares = [R(x) for x in re.findall(r"^outcomes \d and \d: G <= ([\d.]+), proved by a sum of \d+ squares$",
+                                    (Path(__file__).parents[1] / "evidence/three_parties_sos.txt").read_text(), re.M)]
+second, projective, generalized, noise = printed(
+    r"A second proof, by a sum-of-squares certificate in rational arithmetic, gives \\\(G\\le([\d.]+)\\\) for projective strategies \\cite\{kriebel2026verification\}\. "
+    r"Numerical searches find \\\(([\d.]+)\\\) for projective and \\\(([\d.]+)\\\) for generalized measurements, and the advantage survives up to "
+    r"\\\(([\d.]+)\\%\\\) of white noise", THREE)
+require(len(squares) == 3 and R(second) == max(squares) and max(searched) <= max(squares) < upper, "the bound of the second proof")
+require(rounded(projective, max(searched)) and rounded(generalized, general) and rounded(noise, tolerated) and max(searched) < upper < top < general,
+        "the recorded search for three parties")
+print("[PASS] the three-party example: largest eigenvalue", decimal, "against less than", less, "for projective strategies")

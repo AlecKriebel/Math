@@ -20,6 +20,13 @@ prints the values for the figure of the manuscript; the manuscript checker of th
 December referee pass compares them with the figure. The proof for every number of
 outcomes is in the manuscript; the enumerations here are finite.
 
+## `three_parties`
+
+This program proves the two bounds for three parties in Section XI of the
+manuscript: a strategy with a three-outcome measurement exceeds 14.79, and no
+projective strategy reaches 14.77. Unlike the other suites it is part of a proof.
+Its header and the manuscript explain why finitely many matrices are enough.
+
 ## `three_by_two_separation`
 
 Earlier manuscript versions used the same functional with CHSH weight ten. This
@@ -59,6 +66,7 @@ The runner:
 3. runs the exact \(3\times2\) separation verifiers for both weights;
 4. runs the exact \(2\times2\) closure verifier;
 5. runs the rank-zero rational simulator;
-6. runs the CGLMP and relabeling checks.
+6. runs the CGLMP and relabeling checks;
+7. proves the two bounds for three parties.
 
 It performs no dependency installation and makes no network requests.

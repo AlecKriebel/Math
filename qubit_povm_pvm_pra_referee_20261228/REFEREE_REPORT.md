@@ -16,11 +16,13 @@
 | CGLMP maximum | Exact enumeration of the local and relabeled-box maxima up to d = 8 and 6; exact strategy values up to d = 10; POVM see-saw for d = 2 to 5 | Agrees with the closed form to rounding error |
 | General two-setting bound | 60 random three-outcome functionals | Never exceeded, attained in some cases |
 | Four-party example | Proof derived again by hand and by separate sub-reviews; exact check; two searches over projective strategies, and a numerical bound that covers all of them | For the functional 2T + S of [FOUR_PARTIES.md](FOUR_PARTIES.md), projective strategies reach 6.6102 and at most 6.611, and the strategy of the paper reaches 6.6569 |
+| Fixed-state example | Proof derived again; exact check; numerical search | On Φ⁺, projective measurements reach at most 7/√6 ≈ 2.8577 and the strategy of the paper 51√2/25 ≈ 2.8850, see [FIXED_STATE.md](FIXED_STATE.md) |
+| Three-party example | Two proofs of the projective bound with programs in exact arithmetic, by different methods; numerical searches with separately written programs | Projective strategies reach at most 14.7318 (14.7316 found), and the strategy of the paper reaches 14.7994, see [THREE_PARTIES.md](THREE_PARTIES.md) |
 | Lean | All 71 modules built from source, seven contract files checked, axioms of 866 public theorems audited | All pass; only `propext`, `Classical.choice` and `Quot.sound` occur |
 | Bibliography | New entries checked against Crossref or arXiv, and the cited claims against the text of the sources | Two serious omissions, listed below |
 | PDFs | Every page of the manuscript viewed | Two layout faults, fixed |
 
-The searches and the numerical bound are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed two-setting bound, certificate, strategies, CGLMP values, four-party example and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
+The searches and the numerical bound for four parties are evidence and not proof. They are kept in [numerics](numerics/), together with the second proof for three parties, and their output is in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed two-setting bound, certificate, strategies, CGLMP values, examples of Section XI and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
 
 ## Findings and changes
 
@@ -37,9 +39,9 @@ The searches and the numerical bound are evidence and not proof. They are kept i
 
 ### Presentation
 
-6. The manuscript is now 18 two-column pages in the journal's REVTeX format. The abstract and introduction begin with the question and the main result. Three figures that repeated the text were removed, and one figure of the CGLMP values was added.
+6. The manuscript is now 20 two-column pages in the journal's REVTeX format. The abstract and introduction begin with the question and the main result. Three figures that repeated the text were removed, and one figure of the CGLMP values was added.
 7. Tightened proofs: why the circuit operator Ω is invertible, why an extremal commuting measurement is itself projective, and the dimension count for compatible variations.
-8. The verification appendix states which parts of the written proof the Lean development replaces, and that Section III, the noise analysis and Proposition 27 are not formalized.
+8. The verification appendix states which parts of the written proof the Lean development replaces, and that Section III, the noise analysis and the examples of Section XI are not formalized.
 
 ## Second review, 29 December 2026
 
@@ -85,8 +87,25 @@ The author then approved the title and the four-party example, and I added both.
 | A paper by Navascués and Vértesi (Phys. Rev. Lett. 115, 020501) was not cited. Some terms of the proof were used without a definition, and the related work was one long paragraph. | Cited, replaced by formulas, and split by topic. |
 | The four-party proposition did not say exactly which sets it compares, and its proof was too brief in three places. [FOUR_PARTIES.md](FOUR_PARTIES.md) overstated one earlier result. | Reworded. |
 | Several files of the release still had an old title or did not mention the four-party example. | Updated. |
+| The equality fails for a fixed, maximally entangled state. The discussion had left this question open, and “never enough” in the abstract did not say that the state must be free. | The abstract and the introduction now say it, and Section XI contains the [example](FIXED_STATE.md). |
+| The text called the case of three parties open. The reviewer of Section XI found numerical evidence that the equality fails there too. | I found a compact functional and proved it with a program in exact arithmetic. The result is in Section XI, with a [note](THREE_PARTIES.md). The equality thus holds for two parties and fails for every larger number. |
 
-The referee also pointed out that the equality fails for a fixed, maximally entangled state, and the reviewer of Section XI found numerical evidence that it fails for three parties. The text above does not yet contain examples for these two cases.
+The last two rows go beyond what the author has approved. They are in a commit of their own, so that they can be removed easily (decision 3).
+
+### Check of the two new examples
+
+A further AI sub-review then tried to falsify both examples. It found no mathematical error. It derived the proof for the fixed state again, and it proved the projective bound for three parties with a method of its own, sums of squares. Computed more precisely, its certificate lowers that bound from 14.77 to 14.7318. The best projective strategy found has 14.7316. I rewrote its program for the repository: [three_parties_sos.py](numerics/three_parties_sos.py). The sub-review also found the following errors in the text.
+
+| Finding | Correction |
+| --- | --- |
+| The paper cited a commit that does not contain the program for three parties. | It now cites a commit that does, and Appendix F names the folder. |
+| Appendix F called the written proofs complete, although the projective bound for three parties needs a program. | Reworded. |
+| Read literally, the example with a fixed state contradicted the last sentence of the Main Theorem, the corollary on the minimum number of settings and two sentences of the discussion. They did not say that the state is free. | The first two now name the quantities that they compare, and the discussion names the condition. |
+| The first sentence of the proof for the fixed state could be misread, and the bound 14/5 for local behaviors was not derived. | Reworded, and derived. |
+| The noise figure of that example, 0.94%, compares with projective measurements on the state without noise. | The text now also gives the comparison on the same noisy state, 2.9%. |
+| The AI statement did not mention the programs for three parties. | It now does. |
+
+The manuscript checker covers the new text. A test altered each number, sign and operator name in Section XI, one at a time. The checker refused 730 of these 743 alterations. The 13 it accepted concern labels, hyphens, years of citations and names of operators, and none a computed value.
 
 ## Remaining risks
 
@@ -100,5 +119,6 @@ The referee also pointed out that the equality fails for a fixed, maximally enta
 
 1. **Title: decided.** The author approved the title above on 29 December. The title of 28 December said “for qubits” without the restriction to two parties.
 2. **Four parties: decided.** The author approved adding the four-party example to the paper. It has a short section of its own, Section XI. It answers the first question a reader will have about the scope of the theorem, and, for Bell functionals on qubits and four or more parties, a question that Cerf and Ollivier [left open](FOUR_PARTIES.md#relation-to-earlier-work) in March 2026.
-3. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
-4. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.
+3. **Fixed state and three parties: open.** Should the two new examples stay in the paper? I recommend it. A careful referee will ask about both cases, and the paper would otherwise leave open two questions whose answers are known. They take about one page.
+4. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
+5. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.

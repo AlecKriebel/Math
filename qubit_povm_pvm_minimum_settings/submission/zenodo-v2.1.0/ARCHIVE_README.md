@@ -6,11 +6,11 @@ Alec Kriebel, version 2.1.0. The paper is a separate file of the same Zenodo rec
 
 | Folder | Contents |
 | --- | --- |
-| `qubit_povm_pvm_minimum_settings/artifacts` | Bell coefficients and qubit strategies in exact form, the sum-of-squares certificates, the CGLMP data, and exact checks |
+| `qubit_povm_pvm_minimum_settings/artifacts` | Bell coefficients and qubit strategies in exact form, the sum-of-squares certificates, the CGLMP data, exact checks, and the program that proves the projective bound for three parties |
 | `qubit_povm_pvm_minimum_settings/bell_lean` | Lean 4 proofs of the two-setting simulation, the three-by-two separation and the minimality, with their checking scripts and earlier reports |
 | `qubit_povm_pvm_minimum_settings/paper` | Source of the paper, including the data of its figures |
 | `qubit_povm_pvm_minimum_settings/hardening_audit_20261024` | A script that replays the main theorem in an empty Lean kernel environment |
-| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values, the four-party example and the figure data printed in the paper from its source, a longer version of the four-party proof with its own exact check, and numerical searches and bounds with their output |
+| `qubit_povm_pvm_pra_referee_20261228` | A check that recomputes the two-setting bound, the certificate, the strategies, the CGLMP values, the examples of Section XI and the figure data printed in the paper from its source, longer versions of the proofs for these examples, exact checks of two of them, and numerical searches and bounds with their output |
 
 `SOURCE.txt` names the repository commit. The proofs, certificates and exact checks are the same as in commit `a8c26db27f83`, which the paper cites. `SHA256SUMS.txt` lists the checksum of every file.
 
@@ -32,6 +32,7 @@ python3 -m venv .venv
 PYTHON="$PWD/.venv/bin/python" sh qubit_povm_pvm_minimum_settings/run_all.sh
 .venv/bin/python qubit_povm_pvm_pra_referee_20261228/checks/check_manuscript.py
 .venv/bin/python qubit_povm_pvm_pra_referee_20261228/checks/four_parties.py
+.venv/bin/python qubit_povm_pvm_pra_referee_20261228/checks/fixed_state.py
 ```
 
 ## Lean proofs
@@ -45,7 +46,7 @@ cd qubit_povm_pvm_minimum_settings/bell_lean
 ../../.venv/bin/python ../hardening_audit_20261024/run_replay.py --root .
 ```
 
-[CERTIFIED_COVERAGE.md](qubit_povm_pvm_minimum_settings/bell_lean/docs/CERTIFIED_COVERAGE.md) matches each claim of the paper to its theorem and names the parts that are proved only in the text. Lean does not cover Section III of the paper (the general two-setting bound, the CGLMP values and the Schmidt-number statement), the noise tolerance or the four-party proposition. The scripts in `qubit_povm_pvm_pra_referee_20261228/numerics` also need NumPy, and some need SciPy. They are supporting evidence and not part of any proof.
+[CERTIFIED_COVERAGE.md](qubit_povm_pvm_minimum_settings/bell_lean/docs/CERTIFIED_COVERAGE.md) matches each claim of the paper to its theorem and names the parts that are proved only in the text. Lean does not cover Section III of the paper (the general two-setting bound, the CGLMP values and the Schmidt-number statement), the noise tolerance or the examples of Section XI. The scripts in `qubit_povm_pvm_pra_referee_20261228/numerics` also need NumPy, and some need SciPy. No proof in the paper depends on them. `three_parties_sos.py` proves the projective bound for three parties a second time, by another method. The others are numerical searches and bounds.
 
 Some documents and reports in `bell_lean` describe earlier versions of the paper, whose title was *Minimum Bell-Setting Complexity for Qubit POVM–PVM Separation*, and may link to repository files that are not in this archive.
 
