@@ -15,9 +15,10 @@ strategy by \(173/50\), and the white-noise threshold.
 
 This suite checks the applications of the two-setting theorem to the CGLMP
 expressions: the residue form against the original definition, the local and
-relabeled-box maxima, the qubit strategies that attain the bound, and the values
-plotted in the figure of the manuscript. The proof for every number of outcomes
-is in the manuscript; the enumerations here are finite.
+relabeled-box maxima, and the qubit strategies that attain the bound. It also
+prints the values for the figure of the manuscript; the manuscript checker of the
+December referee pass compares them with the figure. The proof for every number of
+outcomes is in the manuscript; the enumerations here are finite.
 
 ## `three_by_two_separation`
 

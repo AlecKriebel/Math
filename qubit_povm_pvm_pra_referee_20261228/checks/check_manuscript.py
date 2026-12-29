@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Check the numbers printed in the manuscript against each other, from the TeX.
+"""Recompute the numbers printed in the manuscript from the TeX itself.
 
-The Gram matrix, operator words, Bell operator, pivot floors, strategy values and
-figure data are parsed from paper/*.tex. Nothing is imported from the project's
-verifiers. The same matrix is then compared with the JSON certificate and with
-the literals in the Lean source. Needs SymPy.
+Covered: the 3x2 functional, its projective certificate, both generalized-measurement
+strategies, the noise figures (Sec. X, App. A, abstract, Main Theorem), and the CGLMP
+values, thresholds and figure data (Sec. III, Fig. 1). Formulas are read from
+paper/*.tex and evaluated; nothing is imported from the project's verifiers. The
+printed matrix is also compared with the JSON certificate and the Lean source.
+
+Not covered: the proofs, the numerical optima (3.4567 and the statement that no value
+above L_1 was found), values quoted from other papers, labels and index ranges in the
+prose, and the layout of the figure. Needs SymPy.
 """
-from collections import defaultdict
-from fractions import Fraction as F
+from fractions import Fraction
+import itertools
 import json
-from math import floor
 from pathlib import Path
 import re
 
+import mpmath as mp
 import sympy as sp
 
 PROJECT = Path(__file__).resolve().parents[2] / "qubit_povm_pvm_minimum_settings"
-MAIN = (PROJECT / "paper/main.tex").read_text()
-APP = (PROJECT / "paper/appendices.tex").read_text()
-FIG = (PROJECT / "paper/figures/cglmp.tex").read_text()
+MAIN, APP, FIG = (re.sub(r"\s+", " ", (PROJECT / "paper" / name).read_text())
+                  for name in ("main.tex", "appendices.tex", "figures/cglmp.tex"))
+R = sp.Rational
+mp.mp.dps = 60
 
 
 def require(condition, message):
@@ -26,129 +32,444 @@ def require(condition, message):
         raise SystemExit("[FAIL] " + message)
 
 
-def between(text, start, end):
-    require(text.count(start) == 1, f"marker {start!r} is not unique")
-    return text.split(start, 1)[1].split(end, 1)[0]
+def printed(pattern, text=MAIN, times=1):
+    """What the pattern captures. It must occur the stated number of times."""
+    found = re.findall(pattern, text)
+    require(len(found) == times, f"{pattern!r} occurs {len(found)} times, not {times}")
+    return found[0] if times == 1 else found
+
+
+def evaluate(tex, names=None):
+    """Value of a printed formula: numbers, fractions, roots, powers, products and the given names."""
+    names = names or {}
+    tex = re.sub(r"\\big[lr]|\\left|\\right|\\cdot|\\[,;!]|\\\\|[&\s]", "", tex.replace(r"\tfrac", r"\frac"))
+    place = 0
+
+    def take(text):
+        nonlocal place
+        found = tex.startswith(text, place)
+        place += len(text) if found else 0
+        return found
+
+    def argument():
+        nonlocal place
+        if place < len(tex) and tex[place].isdigit():
+            place += 1
+            return R(tex[place - 1])
+        return atom()
+
+    def atom():
+        nonlocal place
+        number = re.compile(r"\d+(?:\.\d+)?").match(tex, place)
+        name = next((n for n in sorted(names, key=len, reverse=True) if tex.startswith(n, place)), None)
+        if number:
+            place = number.end()
+            value = R(number[0])
+        elif name:
+            take(name)
+            value = names[name]
+        elif take(r"\frac"):
+            value = argument()
+            value = value / argument()
+        elif take(r"\sqrt"):
+            value = sp.sqrt(argument())
+        else:
+            closing = next((c for o, c in ("()", "[]", "{}") if take(o)), None)
+            require(closing, f"cannot read {tex!r} at {tex[place:]!r}")
+            value = total()
+            require(take(closing), f"unbalanced brackets in {tex!r}")
+        return value ** argument() if take("^") else value
+
+    def product():
+        value = atom()
+        while place < len(tex) and tex[place] not in "+-)]}":
+            value = value / atom() if take("/") else value * atom()
+        return value
+
+    def total():
+        value = -product() if take("-") else product()
+        while place < len(tex) and tex[place] in "+-":
+            value = value + product() if take("+") else (take("-"), value - product())[1]
+        return value
+
+    result = total()
+    require(place == len(tex), f"unread text {tex[place:]!r} in {tex!r}")
+    return result
+
+
+def equal(one, two):
+    """Equality of numbers or matrices to 50 digits; exact identities are checked separately."""
+    difference = sp.Matrix([one - two]) if not isinstance(one, sp.MatrixBase) else one - two
+    return all(abs(sp.N(sp.sympify(entry), 55)) < sp.Float("1e-50") for entry in difference)
+
+
+def rounded(text, value):
+    """The printed decimal is the value, rounded to the printed length."""
+    digits = len(text.partition(".")[2])
+    return abs(sp.N(value, 30) - R(text)) <= R(1, 2 * 10**digits)
+
+
+def cut(text, value):
+    """The printed decimal is the value, cut off after the printed length."""
+    digits = len(text.partition(".")[2])
+    return 0 <= sp.N(value, 30) - R(text) < R(1, 10**digits)
+
+
+# --- The functional and its projective certificate -----------------------
+tables = {f"E_{{{x}{y}}}": sp.Symbol(f"E{x}{y}") for x in range(3) for y in range(2)}
+events = {f"p({a},{b}|{x},{y})": sp.Symbol(f"p{a}{b}{x}{y}")
+          for a in range(3) for b in range(2) for x in range(3) for y in range(2)}
+functional = sp.expand(evaluate(printed(r"\\Bell\(p\)=\{\}&(.*?)\. \\end\{aligned\}"), {**tables, **events}))
+E = lambda x, y: tables[f"E_{{{x}{y}}}"]
+p = lambda a, b, x, y: events[f"p({a},{b}|{x},{y})"]
+require(functional == sp.expand(E(0, 0) + E(0, 1) + E(1, 0) - E(1, 1) + R(3, 5)*(p(0, 0, 2, 0) + p(1, 1, 2, 0))
+                                + R(4, 5)*p(2, 0, 2, 1)), "the Bell functional")
+require(json.loads((PROJECT / "artifacts/unit_weight_separation/gram_certificate.json").read_text())["bound"] == "173/50",
+        "bound in the JSON certificate")
+bound = R(173, 50)
+for number in re.findall(r"(\d{3})(?:/50\b|\}\{50\})", MAIN + APP):
+    require(int(number) == 173, f"projective bound printed as {number}/50")
+require(not re.search(r"(?<!\d)173(?!/50\b|\}\{50\})", MAIN + APP), "projective bound printed with another denominator")
+require(printed(r"take Alice inputs \\\(x=(\S+?)\\\), Bob inputs \\\(y=(\S+?)\\\), Alice labels \\\(a=(\S+?)\\\), and "
+                r"Bob labels \\\(b=(\S+?)\\\)") == ("0,1,2", "0,1", "0,1,2", "0,1"), "inputs and labels")
+signs = printed(r"\\alpha_0=\\alpha_2=(\S+?),\\quad\\alpha_1=(\S+?),\\qquad \\beta_0=(\S+?),\\quad\\beta_1=(\S+?) ")
+alpha, beta = [int(signs[i]) for i in (0, 1, 0)], [int(signs[2]), int(signs[3])]
+require(alpha == [1, -1, 1] and beta == [1, -1], "signs in the correlators")
+printed(r"E_\{xy\}=\\sum_\{a,b\}\\alpha_a\\beta_b\\,p\(a,b\|x,y\)\.")
+coefficients = sp.expand(functional.subs({E(x, y): sum(alpha[a]*beta[b]*p(a, b, x, y) for a in range(3) for b in range(2))
+                                          for x in range(2) for y in range(2)}))
+outcomes = [len({tuple(coefficients.coeff(p(a, b, x, y)) for b in range(2) for y in range(2)) for a in range(3)})
+            for x in range(3)]
+require([int(n) for n in printed(r"effectively \\\(\((\d),(\d),(\d)\)\\\) for Alice")] == outcomes, "numbers of outcomes")
+
+letters = {name: sp.Symbol(name) for name in ("A_0", "A_1", "A_2", "B_0", "B_1")}
+A, B = [letters[f"A_{i}"] for i in range(3)], [letters[f"B_{i}"] for i in range(2)]
+chsh = evaluate(printed(r"\\\(\\widehat S=(.*?)\\\)"), letters)
+require(sp.expand(chsh - functional.subs({E(x, y): A[x]*B[y] for x in range(2) for y in range(2)})
+                  .subs({s: 0 for s in events.values()})) == 0, "the CHSH operator")
+effects = printed(r"put \\\(M_0=(.*?)\\\), \\\(M_2=(.*?)\\\)\.")
+M0, M2 = (evaluate(text, {**letters, r"\id": 1}) for text in effects)
+expansion = functional.subs({E(x, y): A[x]*B[y] for x in range(2) for y in range(2)}).subs(
+    {p(0, 0, 2, 0): M0*(1 + B[0])/2, p(1, 1, 2, 0): 0, p(2, 0, 2, 1): M2*(1 + B[1])/2})
+operator = evaluate(printed(r"\\widehat\{\\Bell\}_\{02\}=\{\}&(.*?)\. \\end\{aligned\}"),
+                    {**letters, r"\id": 1, r"\widehatS": chsh})
+require(sp.expand(operator - expansion) == 0, "printed operator equals the expansion of the functional")
+
+
+old, new = printed(r"The substitution \\\[ \((\S+?)\)\\mapsto\((\S+?)\) \\\] preserves")
+require(set(old.split(",")) == set(letters), "letters of the substitution")
+exchange = {letters[a]: evaluate(b, letters) for a, b in zip(old.split(","), new.split(","), strict=True)}
+label1 = functional.subs({E(x, y): A[x]*B[y] for x in range(2) for y in range(2)}).subs(
+    {p(0, 0, 2, 0): 0, p(1, 1, 2, 0): (1 + A[2])/2*(1 - B[0])/2, p(2, 0, 2, 1): (1 - A[2])/2*(1 + B[1])/2})
+require(sp.expand(chsh.subs(exchange, simultaneous=True) - chsh) == 0
+        and sp.expand(operator.subs(exchange, simultaneous=True) - label1) == 0, "operator for the labels 1 and 2")
+supports = printed(r"contained in \\\(\\\{(\d),(\d)\\\}\\\), \\\(\\\{(\d),(\d)\\\}\\\), or \\\(\\\{(\d),(\d)\\\}\\\), including")
+require({frozenset(supports[i:i + 2]) for i in (0, 2, 4)} == {frozenset(s) for s in itertools.combinations("012", 2)},
+        "the three supports")
+require(evaluate(printed(r"the auxiliary term is at most \\\((\S+?)\\\)")) == functional.coeff(p(0, 0, 2, 0))
+        == functional.coeff(p(1, 1, 2, 0)), "score for the labels 0 and 1")
+require(evaluate(printed(r"\\widehat S\\preceq(\S+?)\\,\\id")) == 2*sp.sqrt(2), "Tsirelson's bound")
 
 
 def word(text):
     """'A_0B_1' -> ((0,), (1,)); the identity gives ((), ())."""
-    letters = re.findall(r"([AB])_?\{?(\d)\}?", text)
-    return (tuple(int(n) for p, n in letters if p == "A"),
-            tuple(int(n) for p, n in letters if p == "B"))
+    found = re.fullmatch(r"\\id|((?:[AB]_\d)+)", text.strip(" &\\") if "id" not in text else r"\id")
+    require(found, f"operator word {text!r}")
+    return tuple(tuple(int(n) for q, n in re.findall(r"([AB])_(\d)", text) if q == party) for party in "AB")
 
 
-def reduce(letters):
+def reduce(string):
+    """Cancel neighboring equal involutions."""
     out = []
-    for letter in letters:
-        if out and out[-1] == letter:
-            out.pop()
-        else:
-            out.append(letter)
+    for letter in string:
+        out.pop() if out and out[-1] == letter else out.append(letter)
     return tuple(out)
 
 
-# --- Gram identity -------------------------------------------------------
-rows = between(APP, r"\begin{array}{*{12}{r}}", r"\end{array}").strip().split(r"\\")
+rows = printed(r"\\begin\{array\}\{\*\{12\}\{r\}\}(.*?)\\end\{array\}", APP).strip().split(r"\\")
 G = [[int(x) for x in row.split("&")] for row in rows if row.strip()]
-require(len(G) == 12 and all(len(r) == 12 for r in G), "matrix size")
-require(all(G[i][j] == G[j][i] for i in range(12) for j in range(12)), "matrix symmetry")
-
-listing = between(MAIN, r"\label{eq:words}", r"\end{equation}")
-listing = listing[listing.index("(") + 1:listing.rindex(")")]
-words = [word(w) for w in listing.split(",")]
+require(len(G) == 12 and all(len(r) == 12 for r in G) and sp.Matrix(G).is_symmetric(), "matrix shape")
+words = [word(w) for w in printed(r"\\label\{eq:words\} \\begin\{aligned\} W=\(&(.*?)\)\. \\end\{aligned\}").split(",")]
 require(len(set(words)) == 12, f"twelve distinct words, found {len(set(words))}")
-
-operator = between(MAIN, r"\widehat{\Bell}_{02}={}&", r"\end{aligned}")
-operator = re.sub(r"[\s&]|\\\\", "", operator)
-bell = defaultdict(F)
-for a, b in ((0, 0), (0, 1), (1, 0), (1, 1)):          # \widehat S = CHSH
-    bell[(a,), (b,)] += -1 if a == b == 1 else 1
-require(operator.startswith(r"\widehatS+"), "the operator starts with the CHSH term")
-for sign, frac, rest in re.findall(r"([+-])\\tfrac(\{?\d+\}?\{?\d+\}?)((?:\\id|[AB]_\d)+)", operator[len(r"\widehatS"):]):
-    digits = re.findall(r"\{\d+\}|\d", frac)
-    value = F(int(digits[0].strip("{}")), int(digits[1].strip("{}")))
-    bell[word(rest)] += value if sign == "+" else -value
-expected = {((), ()): F(7, 20), ((), (0,)): F(3, 20), ((), (1,)): F(1, 5), ((2,), ()): F(-1, 20),
-            ((2,), (0,)): F(3, 20), ((2,), (1,)): F(-1, 5), ((0,), (0,)): F(1), ((0,), (1,)): F(1),
-            ((1,), (0,)): F(1), ((1,), (1,)): F(-1)}
-require(dict(bell) == expected, "printed operator equals the expansion of the functional")
-
-gram = defaultdict(F)
+for text in (MAIN, APP):
+    left, factor = printed(r"(\\frac\S*?)\\id-\\widehat\{\\Bell\}_\{02\} =(\\frac\S*?)\\sum", text)
+    require(evaluate(left) == bound and evaluate(factor) == R(1, 3000), "constants of the sum-of-squares identity")
+gram = {}
 for i, (a, b) in enumerate(words):
     for j, (c, d) in enumerate(words):
-        gram[reduce(a[::-1] + c), reduce(b[::-1] + d)] += F(G[i][j], 3000)
-target = {w: -v for w, v in bell.items()}
-target[(), ()] += F(173, 50)
+        key = reduce(a[::-1] + c), reduce(b[::-1] + d)
+        gram[key] = gram.get(key, 0) + Fraction(G[i][j], 3000)
+polynomial = sp.Poly(bound - operator, *A, *B)
+target = {tuple(tuple(i for i, power in enumerate(part) if power) for part in (m[:3], m[3:])): Fraction(int(c.p), int(c.q))
+          for m, c in polynomial.terms()}
 require({w: v for w, v in gram.items() if v} == target, "sum-of-squares identity")
+trace, right = printed(r"\\\(\\Tr\(G\)/(\d+)=([\d/+-]+)\\\)", APP)
+require(R(sp.trace(sp.Matrix(G)), int(trace)) == evaluate(right) == gram[(), ()], "constant coefficient in App. A")
 print("[PASS] the printed matrix gives 173/50 - B_02 exactly")
 
+printed(r"\\sum_\{i,j=1\}\^\{12\}G_\{ij\} W_i\^\\dagger W_j ,", APP)
+printed(r"\\\(\\Delta_k=\\det G_\{1:k,1:k\}\\\) and \\\(\\Delta_0=1\\\)\.", APP)
+printed(r"\\lfloor 10\\Delta_k/\\Delta_\{k-1\}\\rfloor", APP)
 minors = [sp.Matrix(G)[:k, :k].det(method="bareiss") for k in range(1, 13)]
 require(all(m > 0 for m in minors), "positive leading minors")
-floors = [int(10 * m // p) for m, p in zip(minors, [1] + minors[:-1])]
-printed = between(APP, r"\bigr)_{k=1}^{12}", r"\end{aligned}")
-require(floors == [int(x) for x in re.findall(r"\d+", printed)], "printed pivot floors")
-print("[PASS] printed pivot floors", floors)
-
+floors = [int(10 * m // q) for m, q in zip(minors, [1] + minors[:-1])]
+require(floors == [int(x) for x in re.findall(r"\d+", printed(r"\\bigr\)_\{k=1\}\^\{12\}(.*?)\\end\{aligned\}", APP))],
+        "printed pivot floors")
 certificate = json.loads((PROJECT / "artifacts/unit_weight_separation/gram_certificate.json").read_text())
-require(certificate["gram"] == G and certificate["denominator"] == 3000 and certificate["bound"] == "173/50",
-        "JSON certificate")
+require(certificate["gram"] == G and certificate["denominator"] == 3000, "JSON certificate")
 lean = (PROJECT / "bell_lean/Bell/UnitWeightCertificate.lean").read_text()
 block = lean.split("def numerator :", 1)[1].split(":=", 1)[1].split("\n\n")[0]
 require([int(x) for x in re.findall(r"-?\d+", block)] == [x for r in G for x in r], "Lean literals")
-print("[PASS] JSON certificate and Lean literals equal the printed matrix")
+print("[PASS] pivot floors; the JSON certificate and the Lean literals equal the printed matrix")
 
-# --- Strategies, from states and effects ---------------------------------
-I2, X, Z = sp.eye(2), sp.Matrix([[0, 1], [1, 0]]), sp.Matrix([[1, 0], [0, -1]])
+# --- The two generalized-measurement strategies --------------------------
+I2, X, Z = sp.eye(2), sp.Matrix([[0, 1], [1, 0]]), sp.diag(1, -1)
+pauli = {r"\id": I2, "X": X, "Z": Z}
+
+
+def probability(rho, effect, B, b):
+    return (rho * sp.kronecker_product(effect, (I2 + (-1)**b * B) / 2)).trace()
 
 
 def score(rho, A, M, B):
-    """Bell value with Alice observables A[0], A[1], effects M and Bob observables B."""
-    ev = lambda P, Q: (rho * sp.kronecker_product(P, Q)).trace()
-    chsh = ev(A[0], B[0] + B[1]) + ev(A[1], B[0] - B[1])
-    return sp.simplify(chsh + sp.Rational(3, 5) * (ev(M[0], (I2 + B[0]) / 2) + ev(M[1], (I2 - B[0]) / 2))
-                       + sp.Rational(4, 5) * ev(M[2], (I2 + B[1]) / 2))
+    """Value of the printed functional for observables A[0], A[1], B[0], B[1] and Alice's effects M."""
+    values = {E(x, y): (rho * sp.kronecker_product(A[x], B[y])).trace() for x in range(2) for y in range(2)}
+    values.update({p(a, b, 2, y): probability(rho, M[a], B[y], b) for a in range(3) for b in range(2) for y in range(2)})
+    return sum(functional.coeff(symbol) * value for symbol, value in values.items())
 
 
-def valid(M):
-    require(sp.simplify(sum(M, sp.zeros(2)) - I2) == sp.zeros(2), "effects sum to one")
-    for effect in M:
-        require(sp.simplify(effect.det()) == 0 and sp.simplify(effect.trace()).is_positive, "rank-one effect")
+def outer(column, row):
+    """The printed product of a column and a row, for example \\tbinom14(1,4)."""
+    entries = [int(x) for x in re.findall(r"-?\d", column)]
+    return sp.Matrix(2, 1, entries) * sp.Matrix(1, 2, [int(x) for x in row.split(",")])
 
 
+RANK_ONE = r"(\\tfrac\S*?)\\tbinom((?:\{-\d\}|\d){2})\((-?\d,-?\d)\)"
+B_text = printed(r"Bob uses \\\(B_0=([XZ])\\\), \\\(B_1=([XZ])\\\)\. Alice uses")
+A_text = printed(r"Alice uses \\\[ A_0=(\S+?),\\qquad A_1=(\S+?) \\\]")
+A0, B0 = [evaluate(t, pauli) for t in A_text], [pauli[t] for t in B_text]
+M = [evaluate(printed(rf"M_{a}&=(\S+?)[,.](?:\\\\)? "), pauli) for a in range(3)]
+require(sum(M, sp.zeros(2)) == I2, "effects of the first strategy sum to one")
+traces = printed(r"nonzero eigenvalues are \\\((\S+?),(\S+?),(\S+?)\\\)")
+for a in range(3):
+    factor, column, row = printed(rf"[^-]M_{a}={RANK_ONE}")
+    require(evaluate(factor) * outer(column, row) == M[a] and evaluate(traces[a]) == M[a].trace() > 0, f"effect M_{a}")
 phi = sp.Matrix([1, 0, 0, 1]) / sp.sqrt(2)
-M = [(17*I2 - 8*X + 15*Z) / 50, (17*I2 - 8*X - 15*Z) / 50, (16*I2 + 16*X) / 50]
-valid(M)
-L0 = score(phi * phi.T, [(Z + X) / sp.sqrt(2), (Z - X) / sp.sqrt(2)], M, [Z, X])
-require(sp.simplify(L0 - 2*sp.sqrt(2) - sp.Rational(16, 25)) == 0, "L0")
+rho = phi * phi.T
+printed(r"\|\\Phi\^\+\\rangle=\(\|00\\rangle\+\|11\\rangle\)/\\sqrt2", times=2)
+left, right = (sp.Matrix(2, 2, sp.symbols(f"{name}:4")) for name in "rs")
+require(sp.expand((phi.T * sp.kronecker_product(left, right) * phi)[0]
+                  - evaluate(printed(r"\\Phi\^\+\\rangle =(\S+?)\\Tr\(R\^TS\)")) * (left.T * right).trace()) == 0, "trace identity")
+require(evaluate(printed(r"gives CHSH value \\\((\S+?)\\\)")) == sum(
+    (-1)**(x*y) * (rho * sp.kronecker_product(A0[x], B0[y])).trace() for x in range(2) for y in range(2)), "CHSH value")
+L0 = sp.simplify(score(rho, A0, M, B0))
+values = printed(r"2\\sqrt2\+(\\frac\{\d+\}\{\d+\}|\d+/\d+)(<173/50)?", times=4)
+require([bool(v[1]) for v in values].count(True) == 1 and evaluate(next(v[0] for v in values if v[1])) == R(3, 5)
+        and 2*sp.sqrt(2) + R(3, 5) < bound, "bound for the labels 0 and 1")
+require(all(sp.simplify(2*sp.sqrt(2) + evaluate(v[0]) - L0) == 0 for v in values if not v[1]), "L0")
+common = evaluate(printed(r"p\(0,0\|2,0\)=p\(1,1\|2,0\)=p\(2,0\|2,1\)=(\\frac\S+?)\. "))
+require(common == probability(rho, M[0], B0[0], 0) == probability(rho, M[1], B0[0], 1) == probability(rho, M[2], B0[1], 0),
+        "the three equal probabilities")
+square = printed(r"equivalent to \\\(8>([\d.]+)\^2\\\)")
+require(L0 - 2*sp.sqrt(2) + R(square) == bound and 8 > R(square)**2, "the comparison of squares")
 
-eta = sp.sqrt(sp.Rational(8, 629))
-s, k = sp.sqrt(1 - eta**2), sp.Rational(3, 5) * sp.sqrt((1 - eta) / (1 + eta))
-psi = sp.Matrix([sp.sqrt((1 + eta) / 2), 0, 0, sp.sqrt((1 - eta) / 2)])
-N = [sp.Matrix([[k**2, k], [k, 1]]) / 2, sp.Matrix([[k**2, -k], [-k, 1]]) / 2, sp.diag(1 - k**2, 0)]
-valid(N)
-A = [(s*X + Z) / sp.sqrt(1 + s**2), (s*X - Z) / sp.sqrt(1 + s**2)]
-L1 = (16 + 2*sp.sqrt(1258)) / 25
-value = score(psi * psi.T, A, N, [X, Z])
-require(sp.minimal_polynomial(value - L1, sp.Symbol("t")) == sp.Symbol("t"), "L1")
-noise = sp.simplify(score(sp.eye(4) / 4, A, N, [X, Z]))
-require(sp.simplify(noise - (7 - k**2) / 20) == 0, "white-noise value")
-critical = (sp.Rational(173, 50) - noise) / (L1 - noise)
-require(critical < sp.Rational(9945, 10000) and sp.N(critical, 20) > 0.9944, "visibility 0.9945")
-require(L1 - sp.Rational(173, 50) > sp.Rational(174, 10000), "gap 0.0174")
-print(f"[PASS] L0 = {sp.N(L0, 10)}, L1 = {sp.N(L1, 10)}, critical visibility {sp.N(critical, 7)}")
+C = [evaluate(printed(rf" C_{a}=(\S+?)(?:,\\quad|\.) "), pauli) for a in range(3)]
+for a, (b, y) in enumerate(((0, 0), (1, 0), (0, 1))):
+    require(C[a] == functional.coeff(p(a, b, 2, y)) / 2 * (I2 + (-1)**b * B0[y]) / 2, f"score operator C_{a}")
+dual = evaluate(printed(r"\\Gamma=(\\frac.*?) \\\]"), pauli)
+for a in range(3):
+    factor, column, row = printed(rf"\\Gamma-C_{a}={RANK_ONE}")
+    require(evaluate(factor) * outer(column, row) == dual - C[a] and evaluate(factor) > 0
+            and (dual - C[a]) * M[a] == sp.zeros(2), f"dual slack {a}")
+require(evaluate(printed(r"\\\(\\Tr\\Gamma=(\S+?)\\\)")) == dual.trace(), "largest score")
+pairs = evaluate(printed(r"the largest score is \\\((\S+?)\\\) for each of the three pairs"))
+for a, b in itertools.combinations(range(3), 2):
+    positive = sum(m * e for e, m in (C[a] - C[b]).eigenvals().items() if e > 0)
+    require(sp.simplify(C[b].trace() + positive - pairs) == 0, f"projective score of the labels {a}, {b}")
 
-# --- Figure data ---------------------------------------------------------
-series = [[(int(d), float(v)) for d, v in re.findall(r"\((\d+),([\d.]+)\)", block)]
-          for block in re.findall(r"coordinates \{(.*?)\};", FIG, re.S)]
+eta_symbol = sp.Symbol("eta", positive=True)
+s_text = printed(r"\\sqrt\{\\tfrac\{1-\\eta\}\{2\}\}\|11\\rangle,\\quad s=(\S+?)\. ")
+k_text = printed(r"\\quad k=(\S+) \. ")
+observables = printed(r"Bob measures \\\(B_0=([XZ])\\\), \\\(B_1=([XZ])\\\), and Alice's first two observables are "
+                      r"\\\((.*?)\\\)")
+matrices = [printed(rf"M_{a}=((?:\\tfrac12)?)\\begin\{{pmatrix\}}(.*?)\\end\{{pmatrix\}}") for a in range(3)]
+
+
+def second(eta):
+    """The second strategy as printed, at one value of eta."""
+    n = {r"\eta": eta}
+    n["s"], n["k"] = evaluate(s_text, n), evaluate(k_text, n)
+    psi = sp.Matrix([evaluate(printed(r"= (\\sqrt\{\S*?\})\|00\\rangle\+ \\sqrt"), n), 0, 0,
+                     evaluate(printed(r"\|00\\rangle\+ (\\sqrt\S*?)\|11\\rangle,\\quad s"), n)])
+    effects = [(evaluate(f) if f else 1) * sp.Matrix([[evaluate(x, n) for x in row.split("&")] for row in body.split(r"\\")])
+               for f, body in matrices]
+    require(equal(sum(effects, sp.zeros(2)), I2), "effects of the second strategy sum to one")
+    require(all(equal(m.det(), 0) and sp.N(m.trace()) > 0 for m in effects), "rank-one effects")
+    sides = [evaluate(observables[2].replace(r"\pm", sign), {**n, **pauli}) for sign in "+-"]
+    require(all(equal(side * side, I2) for side in sides), "Alice's observables square to one")
+    bob = [pauli[observables[0]], pauli[observables[1]]]
+    return n, psi * psi.T, sides, effects, bob
+
+
+total_text = printed(r"so that \\\[ \\Bell=(2\\sqrt.*?)\. \\\]")
+stationary = evaluate(printed(r"is stationary at \\\(\\eta\^2=(\S+?)\\\)"))
+printed(r"\\\(v\\psi_\\eta\+\(1-v\)\\id/4\\\)")
+xx, zz, xz = printed(r"\\langle X\\otimes X\\rangle=(\S+?)\\\), \\\(\\langle Z\\otimes Z\\rangle=(\S+?)\\\), and "
+                     r"\\\(\\langle X\\otimes Z\\rangle=\\langle Z\\otimes X\\rangle=(\S+?)\\\)")
+noise_text = printed(r"\\\(\\Bell=vL_1\+\(1-v\)(\S+?)\\\)\. At the optimal")
+for eta in (R(3, 5), R(1, 10), R(7, 9), sp.sqrt(stationary)):
+    n, state, sides, effects, bob = second(eta)
+    require(all(equal((state * sp.kronecker_product(one, two)).trace(), evaluate(text, n))
+                for one, two, text in ((X, X, xx), (Z, Z, zz), (X, Z, xz), (Z, X, xz))), "correlations of the second state")
+    chsh_texts = printed(r"the CHSH value is \\\((2\\sqrt\S+?)=(2\\sqrt\S+?)\\\)")
+    chsh_value = sum((-1)**(x*y) * (state * sp.kronecker_product(sides[x], bob[y])).trace() for x in range(2) for y in range(2))
+    require(all(equal(evaluate(t, n), chsh_value) for t in chsh_texts), "CHSH value of the second strategy")
+    first = printed(r"\\\(p\(0,0\|2,0\)=p\(1,1\|2,0\)=(8\S+?)\\\) and")
+    third = printed(r"\\\(p\(2,0\|2,1\)=(\S+?)=(\S+?)\\\), so that")
+    require(equal(evaluate(first, n), probability(state, effects[0], bob[0], 0))
+            and equal(evaluate(first, n), probability(state, effects[1], bob[0], 1))
+            and all(equal(evaluate(t, n), probability(state, effects[2], bob[1], 0)) for t in third), "probabilities")
+    value = score(state, sides, effects, bob)
+    require(equal(evaluate(total_text, n), value), "value of the second strategy")
+    noise = score(sp.eye(4) / 4, sides, effects, bob)
+    require(equal(evaluate(noise_text, n), noise), "white-noise value")
+curve = evaluate(total_text, {r"\eta": eta_symbol})
+require(sp.simplify(sp.diff(curve, eta_symbol).subs(eta_symbol, sp.sqrt(stationary))) == 0
+        and sp.diff(curve, eta_symbol, 2).subs(eta_symbol, sp.sqrt(stationary)).is_negative, "stationary point")
+root, half = printed(r"where \\\((\\sqrt\S+?)=(\S+?)\\\) and")
+require(equal(evaluate(root, n), evaluate(half, n)), "relation at the optimum")
+L1 = evaluate(printed(r"\\\(\\Bell=L_1=(\S+?)\\\)"))
+require(equal(evaluate(printed(r"and \\\(\\Bell=(\(16\S+?)=L_1\\\)"), n), L1), "closed form at the optimum")
+require(sp.minimal_polynomial(sp.nsimplify(curve.subs(eta_symbol, sp.sqrt(stationary))) - L1, sp.Symbol("t")) == sp.Symbol("t"),
+        "L1 exactly")
+approximate = printed(r"\\\(L_0\\approx([\d.]+)\\\) and \\\(L_1\\approx([\d.]+)\\\)")
+require(rounded(approximate[0], L0) and rounded(approximate[1], L1), "decimals of L0 and L1")
+require(cut(printed(r"L_1-\\frac\{173\}\{50\}>([\d.]+?)\. "), L1 - bound), "size of the gap")
+require(cut(printed(r"raises above \\\(([\d.]+)\\\)"), L1) and
+        R(printed(r"bounds all projective qubit strategies by \\\(([\d.]+)\\\)")) == bound, "values in the abstract")
+critical = (bound - noise) / (L1 - noise)
+visibility = printed(r"for \\\(v>([\d.]+)\\\)")
+require(sp.N(critical, 30) < R(visibility) and rounded(visibility, critical + R(1, 2 * 10**(len(visibility) - 2))),
+        "critical visibility")
+for tolerance in printed(r"\\\(([\d.]+)\\%\\\) of white noise", times=2):
+    require(cut(tolerance, 100 * (1 - critical)), "noise tolerance")
+optimum = R(printed(r"and none above \\\(([\d.]+)\\\) for PVMs"))
+require(cut(printed(r"tolerance would be \\\(([\d.]+)\\%\\\)"), 100 * (1 - (optimum - noise) / (L1 - noise))),
+        "tolerance against the numerical optimum")
+print(f"[PASS] both strategies: L0 = {sp.N(L0, 10)}, L1 = {sp.N(L1, 10)}, critical visibility {sp.N(critical, 7)}")
+
+# --- CGLMP ---------------------------------------------------------------
+d_symbol = sp.Symbol("d", positive=True)
+qubit = 2 + (sp.sqrt(2) - 1) * d_symbol / (d_symbol - 1)
+formulas = [printed(r"\\label\{eq:cglmp-intro\} \\beta_\{\\POVM\}\(I_d\)=(.*?)\\qquad"),
+            printed(r"\\beta_\{\\POVM\}\(I_d\)=\\beta_\{\\PVM\}\(I_d\)=(.*?)\. "),
+            printed(r"expression is exactly \\\((.*?)\\\)"), printed(r"v>\\frac\{(.*?)\}\{I_d\(\\Phi_d\)\}"),
+            printed(r"gives \\\((\S+?)\\\), which equals the stated value")]
+for text in formulas:
+    require(sp.simplify(evaluate(text, {"d": d_symbol}) - qubit) == 0, f"qubit maximum printed as {text}")
+relabeled, simplified = (evaluate(text, {"d": d_symbol}) for text in printed(r"\\\[ R\\le(.*?)=(.*?)\. \\\]"))
+require(sp.simplify(relabeled - simplified) == 0, "the two forms of the PR-box value")
+require(sp.simplify(2 + (sp.sqrt(2) - 1) * (relabeled - 2) - qubit) == 0, "PR-box value")
+for text, decimal, value in ((*printed(r"At \\\(d=3\\\) the maximum is \\\((\S+?)\\approx([\d.]+)\\\)"), qubit.subs(d_symbol, 3)),
+                             (*printed(r"the qubit maximum is \\\((\S+?)\\approx([\d.]+)\\\)"), (sp.sqrt(2) - 1) / 2)):
+    require(sp.simplify(evaluate(text) - value) == 0 and rounded(decimal, value), "decimals of the qubit maximum")
+
+require(evaluate(printed(r"equals Tsirelson's bound \\\((\S+?)\\\) at \\\(d=2\\\)")) == qubit.subs(d_symbol, 2)
+        and evaluate(printed(r"decreases toward \\\((\S+?)\\\)")) == sp.limit(qubit, d_symbol, sp.oo), "ends of the qubit curve")
+other = printed(r"In the equivalent form \\\((\S+?)\\\), whose local bound is zero")
+require(evaluate(other, {"d": d_symbol, "I_d": 2}) == 0
+        and sp.simplify(evaluate(other, {"d": d_symbol, "I_d": qubit}) - (sp.sqrt(2) - 1) / 2) == 0, "the equivalent form")
+
+settings = dict(re.findall(r"\\\(([AB]_\d)=(\S+?)\\\)", printed(r"and measure (.*?), with outcomes \\\(\+1,-1\\\) displayed as \\\(0,1\\\)")))
+CGLMP = (("A_1", "B_1", lambda a, b: a - b), ("A_2", "B_1", lambda a, b: b - a - 1),
+         ("A_2", "B_2", lambda a, b: a - b), ("A_1", "B_2", lambda a, b: b - a))
+require(set(settings) == {"A_1", "A_2", "B_1", "B_2"}, "the four settings of the CGLMP strategy")
+terms = printed(r"I_d=4-\\frac\{2\}\{d-1\}\\bigl\\langle&(.*?)\\bigr\\rangle").replace("\\\\", "").replace("&", "").replace(" ", "")
+require(terms == "[A_1-B_1]+[B_1-A_2-1]+[A_2-B_2]+[B_2-A_1]", "the CGLMP expression")
+same, listed, opposite, last = printed(r"agree with probability \\\((\S+?)\\\) for the pairs (.*?) and \\\((\S+?)\\\) for \\\((\S+?)\\\)\.")
+correlated = re.findall(r"\\\((\S+?)\\\)", listed)
+epsilon = evaluate(printed(r"With \\\(\\epsilon=(\S+?)\\\)"))
+three = printed(r"three correlated pairs averages to \\\((\S+?)\\\)")
+fourth = printed(r"\\langle\[B_1-A_2-1\]\\rangle= (.*?)\. \\\]")
+total_residue = printed(r"The sum is \\\((\S+?)\\\), and \\cref\{eq:cglmp\} gives")
+for d in range(2, 11):
+    names, average = {"d": d, r"\epsilon": epsilon}, 0
+    for x, y, residue in CGLMP:
+        joint = {(a, b): probability(rho, (I2 + (-1)**a * evaluate(settings[x], pauli)) / 2, evaluate(settings[y], pauli), b)
+                 for a in range(2) for b in range(2)}
+        require((x + y in correlated) != (x + y == last)
+                and sp.simplify(joint[0, 0] + joint[1, 1] - evaluate(same if x + y in correlated else opposite)) == 0,
+                f"probability of agreement for {x}{y}")
+        term = sum(value * (residue(*key) % d) for key, value in joint.items())
+        require(sp.simplify(term - evaluate(three if x + y in correlated else fourth, names)) == 0, f"average residue for {x}{y}, d={d}")
+        average += term
+    require(sp.simplify(average - evaluate(total_residue, names)) == 0
+            and sp.simplify(4 - R(2, d - 1) * average - qubit.subs(d_symbol, d)) == 0, f"qubit strategy at d={d}")
+
+# Local and relabeled PR-box values by enumeration.
+for d in (2, 3):
+    residues = lambda label: sum(residue(label[x], label[y]) % d for x, y, residue in CGLMP)
+    names = ("A_1", "A_2", "B_1", "B_2")
+    sums = {residues(dict(zip(names, labels))) for labels in itertools.product(range(d), repeat=4)}
+    least = min(sums)
+    require({s % d for s in sums} == {int(printed(r"integers whose sum is \\\((-\d)\\\) modulo")) % d}
+            and least == evaluate(printed(r"modulo \\\(d\\\), hence at least \\\((\S+?)\\\)"), {"d": d})
+            and 4 - R(2, d - 1) * least == evaluate(printed(r"Thus \\\(L\\le(\S+?)\\\)")), f"local bound at d={d}")
+    sums = set()
+    for labels in itertools.product(itertools.product(range(d), repeat=2), repeat=4):
+        shown = dict(zip(names, labels))
+        for flips in itertools.product(range(2), repeat=4):
+            if sum(flips) % 2:
+                sums.add(sum(residue(shown[x][a], shown[y][(a + f) % 2]) % d
+                             for (x, y, residue), f in zip(CGLMP, flips) for a in range(2)))
+    smallest = min(sums)
+    require({s % d for s in sums} == {int(printed(r"eight residues have sum \\\((-\d)\\\) modulo")) % d}
+            and smallest == evaluate(printed(r"they sum to at least \\\((\S+?)\\\)"), {"d": d})
+            and 4 - R(2, d - 1) * R(smallest, 2) == simplified.subs(d_symbol, d), f"PR-box value at d={d}")
+
+
+def qudit(d):
+    """Value of the maximally entangled state and largest eigenvalue for the settings of Collins et al.
+
+    With phases 0, 1/2 for Alice and 1/4, -1/4 for Bob, the Bell operator conserves k - j modulo d.
+    """
+    phase = lambda t: mp.expjpi(2 * mp.mpf(t))
+    alice, bob = {"A_1": mp.mpf(0), "A_2": mp.mpf(1) / 2}, {"B_1": mp.mpf(1) / 4, "B_2": -mp.mpf(1) / 4}
+    largest, entangled = [], None
+    for shift in range(d):
+        block = mp.matrix(d)
+        for j, l in itertools.product(range(d), repeat=2):
+            k, m = (j + shift) % d, (l + shift) % d
+            block[j, l] = sum((1 - mp.mpf(2 * (residue(t, 0) % d)) / (d - 1))
+                              * phase((j - l) * (t + alice[x]) / d) * phase((k - m) * bob[y] / d)
+                              for x, y, residue in CGLMP for t in range(d)) / d
+        largest.append(max(mp.re(e) for e in mp.eighe(block, eigvals_only=True)))
+        if shift == 0:
+            entangled = mp.re(mp.fsum(block)) / d
+    return entangled, max(largest)
+
+
+mp.mp.dps = 20
+exact = {d: qudit(d) for d in range(2, 11)}
+series = [[(int(d), v) for d, v in re.findall(r"\((\d+),([\d.]+)\)", block)]
+          for block in re.findall(r"coordinates \{(.*?)\};", FIG)]
+require(printed(r"\\addplot\[dashed[^\]]*\] \{(\S+?)\};", FIG) == "2", "local bound in the figure")
 require(len(series) == 3 and all([d for d, _ in t] == list(range(2, 11)) for t in series), "figure series")
-for d, v in series[2]:
-    require(abs(v - float(2 + (sp.sqrt(2) - 1) * sp.Rational(d, d - 1))) < 6e-6, f"qubit curve at d={d}")
-for d, v in series[1]:
-    # Collins et al., Eqs. (14)-(16): q_k = 1/(2 d^3 sin^2(pi (k+1/4)/d)).
-    q = lambda n: 1 / (2 * d**3 * sp.sin(sp.pi * (n + sp.Rational(1, 4)) / d)**2)
-    total = 4*d*sum((1 - sp.Rational(2*n, d - 1)) * (q(n) - q(-n - 1)) for n in range(d // 2))
-    require(abs(v - float(total)) < 6e-6, f"maximally entangled curve at d={d}")
-limits = [round(float((2 + (sp.sqrt(2) - 1) * sp.Rational(d, d - 1)) / v), 3) for d, v in series[1][1:4]]
-require(limits == [0.912, 0.881, 0.865], "visibility thresholds")
-print("[PASS] plotted qubit and maximally entangled values, thresholds", limits)
+for name, points, value in (("largest eigenvalue", series[0], lambda d: exact[d][1]),
+                            ("maximally entangled state", series[1], lambda d: exact[d][0]),
+                            ("qubits", series[2], lambda d: qubit.subs(d_symbol, d))):
+    for d, text in points:
+        require(rounded(text, sp.Float(str(sp.N(value(d), 18)), 18)), f"figure, {name}, d={d}")
+require(int(printed(r"Uniformly random outcomes give \\\(I_d=(\S+?)\\\)")) == sp.simplify(
+    4 - 2 / (d_symbol - 1) * 4 * (d_symbol - 1) / 2), "uniformly random outcomes")
+printed(r"\\\(v\\,\\Phi_d\+\(1-v\)\\id/d\^2\\\)")
+number = r"\\\(([\d.]+)\\\)"
+entangled = printed(rf"is {number}, {number}, and {number} for \\\(d=3,4,5\\\) \\cite")
+thresholds = printed(rf"This threshold is {number}, {number}, and {number} for \\\(d=3,4,5\\\)")
+for d, value, threshold in zip((3, 4, 5), entangled, thresholds):
+    state = sp.Float(str(exact[d][0]), 18)
+    require(rounded(value, state) and rounded(threshold, qubit.subs(d_symbol, d) / state), f"threshold at d={d}")
+limit = 32 * sp.Catalan / sp.pi**2
+require(printed(r"tends to \\\(32G/\\pi\^2\\approx([\d.]+)\\\)") and rounded(printed(r"32G/\\pi\^2\\approx([\d.]+)"), limit)
+        and rounded(printed(r"tends to \\\(([\d.]+)\\\) for large"), (1 + sp.sqrt(2)) / limit), "limits for large d")
+print("[PASS] CGLMP formulas, the qubit strategy for d = 2 to 10, all figure points and the thresholds", *thresholds)

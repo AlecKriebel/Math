@@ -30,7 +30,7 @@ python3 zenodo_deposit_tool/zenodo.py publish path/to/zenodo-deposit.json --conf
 python3 zenodo_deposit_tool/zenodo.py inspect path/to/zenodo-deposit.json --check-doi
 ```
 
-`check` is entirely local and prints file sizes and SHA-256 checksums. `stage` creates or resumes a draft, uploads missing files, updates metadata, and verifies checksums. It stores the draft ID in the ignored `.zenodo-state/` directory, so rerunning it after an interrupted upload does not create another draft. `inspect` rechecks the remote draft or published record. `publish` requires the exact draft ID from `stage`, rechecks the local manifest against Zenodo, then publishes; publication cannot be undone by this tool.
+`check` is entirely local and prints file sizes and SHA-256 checksums. `stage` creates or resumes a draft, uploads missing files, updates metadata, and verifies checksums. It stores the draft ID in the ignored `.zenodo-state/` directory, so rerunning it after an interrupted upload does not create another draft. `inspect` rechecks the remote draft or published record. The output of `stage`, `inspect` and `publish` lists under `metadata_not_in_manifest` any field that the deposit has and the manifest does not, such as one added in the browser. `publish` requires the exact draft ID from `stage`, rechecks the local manifest against Zenodo, then publishes; publication cannot be undone by this tool.
 
 After a publication request, the tool fetches the deposition again and checks its ID, submitted state, metadata and files before reporting success. It saves a publication receipt in the existing ignored state file before checking the DOI resolver. Output includes `doi`, `doi_url`, `record_url`, and a separate `doi_resolution.status`: `resolved`, `not_resolved` (HTTP 404), `unavailable` (other lookup failures), `not_assigned`, or `not_checked`. A DOI lookup failure does not undo or invalidate confirmed publication. `inspect --check-doi` is a read-only way to recheck it later; plain `inspect` skips the resolver.
 
@@ -50,7 +50,7 @@ python3 zenodo_deposit_tool/zenodo.py inspect path/to/zenodo-deposit.json
 python3 zenodo_deposit_tool/zenodo.py publish path/to/zenodo-deposit.json --confirm-id 12345999
 ```
 
-The new version gets its own DOI, and the record's all-versions DOI (`all_versions_doi` in the output) then opens the new version. The published version keeps its files, metadata and DOI. The manifest describes the complete new version: Zenodo copies the previous files into the draft, and `stage` removes those copies unless the manifest lists the same file. It removes only copies whose name and checksum match the published version, so a file someone added to the draft stops the run instead. `stage` checks that the draft belongs to the requested record, and later commands check it again. Repeat the same `--new-version-of` value to resume an interrupted stage; asking Zenodo again for the next version returns the same draft. Use a new manifest file for each version.
+The new version gets its own DOI, and the record's all-versions DOI (`all_versions_doi` in the output) then opens the new version. The published version keeps its files, metadata and DOI. The manifest describes the complete new version: Zenodo copies the previous files into the draft, and `stage` removes those copies unless the manifest lists the same file. It removes only copies whose name and checksum match the published version, so a file someone added to the draft stops the run instead. `stage` checks that the draft belongs to the requested record, and later commands check it again. Repeat the same `--new-version-of` value to resume an interrupted stage. Zenodo keeps one unpublished next version per record and refuses to start another while that draft holds files (HTTP 400). If `stage` stopped before it saved the draft ID, delete that draft on your Zenodo uploads page and stage again. Use a new manifest file for each version.
 
 Zenodo API references: [developer guide](https://developers.zenodo.org/) and [sandbox](https://sandbox.zenodo.org/).
 
@@ -90,7 +90,7 @@ Supported patch fields are `title`, `description`, `keywords`, `creators`, `rela
 
 Verification accepts only the existing description/creator representation exceptions plus two metadata-edit exceptions documented in [Zenodo's serializer](https://github.com/zenodo/zenodo-rdm/blob/master/site/zenodo_rdm/legacy/serializers/schemas/common.py): omission of an explicitly empty optional field (`keywords`, `references`, `locations`, `notes`, `method`, `language`, or `custom`), and addition of an inferred `doi` or `url` scheme to a related identifier with every other supplied value and its position unchanged. For other identifier types, provide the API `scheme` explicitly and use its canonical identifier. Substantive link changes, changed relationships, extra fields, and arbitrary loss of omitted metadata are rejected.
 
-The older API projects some rich native metadata into a simpler representation. Before staging, the tool reads the native representation using `Accept: application/vnd.inveniordm.v1+json` and refuses records whose metadata cannot be preserved by this workflow: organizational authors, multiple or structured affiliations, controlled subjects, multiple languages or licenses, nonempty custom fields, and unsupported additional metadata. This guard also runs on previews. Unpatched native fields, access settings, and identifiers are checked after staging and before publication; the complete staged native snapshot is checked again after publication. For richer records, use Zenodo's native editor. This is a conservative compatibility limit, not a requirement to simplify the record's metadata.
+The older API projects some rich native metadata into a simpler representation. Before staging, the tool reads the native representation using `Accept: application/vnd.inveniordm.v1+json` and refuses records whose metadata cannot be preserved by this workflow: organizational authors, multiple or structured affiliations, controlled subjects, multiple languages or licenses, nonempty custom fields, and unsupported additional metadata. This guard also runs on previews. Unpatched native fields, access settings, and identifiers are checked after staging and before publication; the complete staged native snapshot is checked again after publication. For richer records, [`add-link`](#add-one-link-to-any-published-record) can add one related work; use Zenodo's native editor for other changes. This is a conservative compatibility limit, not a requirement to simplify the record's metadata.
 
 To abandon an edit staged by this tool:
 
@@ -103,6 +103,19 @@ Original metadata, proposed metadata, native snapshots, DOI, filenames, sizes, a
 Metadata writes use a local per-record process lock on macOS/Linux. Do not edit the same record concurrently through the browser or another machine: the older action API does not provide an atomic check-and-publish transaction. A verified remote action remains confirmed if writing its local receipt fails; output reports `receipt_saved: false`. Live validation of this extension used authenticated reads and previews only; action/failure behavior is covered by offline tests.
 
 These metadata commands edit published uploads. For an unpublished upload, use the existing manifest-based `stage` workflow. Metadata changes made here may make an old local deposit manifest differ from the live record; update that manifest separately if you want its `inspect` verification to pass.
+
+## Add one link to any published record
+
+`update-metadata` refuses records with fields that Zenodo's older API drops, such as author roles or a repository link. `add-link` uses the current API and works for those records too. It adds one related work and changes nothing else. For example, to mark a record as replaced by another:
+
+```sh
+python3 zenodo_deposit_tool/zenodo.py add-link 12345678 --relation isObsoletedBy --doi 10.5281/zenodo.12345999 --resource-type publication-preprint
+python3 zenodo_deposit_tool/zenodo.py add-link 12345678 --relation isObsoletedBy --doi 10.5281/zenodo.12345999 --resource-type publication-preprint --confirm-id 12345678
+```
+
+The first command only shows the link and the record's existing links. The second saves the change as an unpublished edit, reads it back, and publishes it only if the edit equals the record plus the new link. Otherwise it discards the edit and reports the reason. It accepts one other difference: Zenodo may remove HTML `class` attributes from a description when it saves a record.
+
+The record as it was before the change is kept in `.zenodo-state/link-ID-ENVIRONMENT.json`. After an interruption, run the same command again. It continues an open edit that holds only this link, and never adds the link twice. It stops at an open edit with other changes.
 
 ## Improve discoverability
 

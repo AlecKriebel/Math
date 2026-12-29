@@ -10,11 +10,15 @@ With the words \(W\) of \cref{eq:words}, the identity of
 \frac{173}{50}\id-\widehat{\Bell}_{02}
  =\frac{1}{3000}\sum_{i,j=1}^{12}G_{ij} W_i^\dagger W_j ,
 \]
-with the integer matrix
-\begin{widetext}
-\begingroup
+with the integer matrix \(G\) in \cref{tab:gram}.
+\begin{table*}
+\caption{The integer matrix \(G\) of the projective bound. Its rows and columns
+follow the order of the words in \cref{eq:words}.}
+\label{tab:gram}
+\centering
 \setlength{\arraycolsep}{5pt}
-\[
+\smallskip
+\(
 G=\left(\begin{array}{*{12}{r}}
 2703 & -112 & 6 & 38 & -35 & -85 & -935 & -928 & -837 & 842 & -112 & 146 \\
 -112 & 768 & 6 & -12 & -565 & -572 & 39 & -39 & 84 & -55 & -8 & -15 \\
@@ -28,10 +32,9 @@ G=\left(\begin{array}{*{12}{r}}
 842 & -55 & -191 & 3 & 98 & -129 & 0 & -282 & -254 & 627 & 0 & -13 \\
 -112 & -8 & 17 & -38 & 19 & 4 & 78 & 0 & -40 & 0 & 125 & -12 \\
 146 & -15 & -3 & 15 & -4 & 18 & 0 & -66 & 0 & -13 & -12 & 124 \\
-\end{array}\right).
-\]
-\endgroup
-\end{widetext}
+\end{array}\right)
+\)
+\end{table*}
 The identity can be checked by moving each \(B_y\) past the \(A_x\)'s
 and cancelling adjacent copies of the same involution. In particular the
 constant coefficient on the right is
@@ -157,6 +160,32 @@ proportional to them and \(\Phi(x)=\Phi(y)=0\), a contradiction. \qed
 \section{A bounded transportation problem}
 \label{app:transport}
 
+\begin{table*}[t]
+\caption{Principal formal results, in the namespace \texttt{Bell} of
+Ref.~\cite{kriebel2026verification}.}
+\label{tab:lean}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+Statement & Lean declaration\\
+\colrule\noalign{\vskip2pt}
+Two-setting equality for arbitrary finite outputs &
+\texttt{universal\_two\_input\_equality}\\
+One finite mixture of complete PVM strategies &
+\texttt{finite\_projective\_simulation}\\
+The same on Hilbert spaces of dimension at most two &
+\texttt{HilbertFiniteLabels.finite\_source\_projective\_simulation}\\
+Projective bound \(173/50\) for \(\Bell\) &
+\texttt{convex\_projective\_unit\_upper}\\
+Strict \(3\times2\) separation by \(\Bell\) &
+\texttt{three\_by\_two\_unit\_separation}\\
+Attainment of \(L_0\) and \(L_1\) &
+\texttt{unit\_witness\_value}, \texttt{unit\_strengthened\_attainment}\\
+Minimum number of inputs and its attainment &
+\texttt{minimum\_inputs}, \texttt{minimum\_inputs\_attained}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
 For three ternary labels, let \(a_i,b_i\ge0\), let
 \(c_{ij}=c_{ji}\ge0\) with \(c_{ii}=0\), and assume
 \[
@@ -203,8 +232,9 @@ transportation matrix.
 \label{app:verification}
 
 The proofs in the main text and appendices are complete and do not rely on the
-formal verification. Independently, the principal results have been formalized in
-Lean~4 with its library Mathlib \cite{kriebel2026verification}. The formal
+formal verification. The use of AI tools in the derivations, the programs, and the
+formalization is described in the AI Use Disclosure. Independently, the principal
+results have been formalized in Lean~4 with its library Mathlib \cite{kriebel2026verification}. The formal
 model starts from a positive semidefinite trace-one matrix, normalized families
 of positive semidefinite \(2\times2\) effects, and the Born rule. A projective
 measurement has mutually orthogonal idempotent effects, including zero
@@ -212,32 +242,6 @@ projections, and each branch of a finite convex mixture specifies one state and
 all measurements. A second layer extends the statements to arbitrary complex
 Hilbert spaces of dimension at most two and arbitrary finite outcome sets that
 may depend on the input. \Cref{tab:lean} lists the main declarations.
-
-\begin{table*}[t]
-\caption{Principal formal results, in the namespace \texttt{Bell} of
-Ref.~\cite{kriebel2026verification}.}
-\label{tab:lean}
-\begin{ruledtabular}
-\begin{tabular}{ll}
-Statement & Lean declaration\\
-\colrule
-Two-setting equality for arbitrary finite outputs &
-\texttt{universal\_two\_input\_equality}\\
-One finite mixture of complete PVM strategies &
-\texttt{finite\_projective\_simulation}\\
-The same on Hilbert spaces of dimension at most two &
-\texttt{HilbertFiniteLabels.finite\_source\_projective\_simulation}\\
-Projective bound \(173/50\) for \(\Bell\) &
-\texttt{convex\_projective\_unit\_upper}\\
-Strict \(3\times2\) separation by \(\Bell\) &
-\texttt{three\_by\_two\_unit\_separation}\\
-Attainment of \(L_0\) and \(L_1\) &
-\texttt{unit\_witness\_value}, \texttt{unit\_strengthened\_attainment}\\
-Minimum number of inputs and its attainment &
-\texttt{minimum\_inputs}, \texttt{minimum\_inputs\_attained}\\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
 
 The formal proof follows the reductions and the deterministic replacement
 argument of the text, with the cone, common-span, and rank-square lemmas proved in

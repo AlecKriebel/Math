@@ -28,6 +28,7 @@ MAX_BYTES = 50 * 1024**3
 CHUNK = 1024 * 1024
 USER_AGENT = "Math-Zenodo-Deposit-Tool/1.0"
 MAX_RESPONSE_BYTES = 1024 * 1024
+NATIVE = "application/vnd.inveniordm.v1+json"
 
 
 class DepositError(Exception):
@@ -262,8 +263,19 @@ class ZenodoClient:
 
     def native_get(self, deposit_id: int, draft: bool = False) -> dict:
         suffix = "/draft" if draft else ""
-        return self.request("GET", self.base + f"/api/records/{deposit_id}{suffix}",
-                            accept="application/vnd.inveniordm.v1+json")
+        return self.request("GET", self.base + f"/api/records/{deposit_id}{suffix}", accept=NATIVE)
+
+    def native_edit(self, record_id: int) -> dict:
+        return self.request("POST", self.base + f"/api/records/{record_id}/draft", accept=NATIVE)
+
+    def native_save(self, record_id: int, record: dict) -> dict:
+        return self.request("PUT", self.base + f"/api/records/{record_id}/draft", record, accept=NATIVE)
+
+    def native_publish(self, record_id: int) -> dict:
+        return self.request("POST", self.base + f"/api/records/{record_id}/draft/actions/publish", accept=NATIVE)
+
+    def native_discard(self, record_id: int) -> None:
+        self.request("DELETE", self.base + f"/api/records/{record_id}/draft", accept=NATIVE, allow_empty=True)
 
     def update(self, deposit_id: int, metadata: dict) -> dict:
         return self.request("PUT", self.base + f"/api/deposit/depositions/{deposit_id}", {"metadata": metadata})
@@ -376,6 +388,13 @@ def verify(deposit: dict, metadata: dict, files: list[dict]) -> list[dict]:
     return normalizations
 
 
+def check_remote(summary: dict, deposit: dict, metadata: dict, files: list[dict]) -> None:
+    """Compare Zenodo's copy with the manifest, and list fields that the manifest does not set."""
+    summary["metadata_normalizations"] = verify(deposit, metadata, files)
+    summary["metadata_not_in_manifest"] = sorted(
+        set(deposit["metadata"]) - set(metadata) - {"doi", "prereserve_doi", "imprint_publisher"})
+
+
 def local_state(path: Path, environment: str) -> tuple[Path, dict | None]:
     place = state_path(path, environment)
     state = read_json(place) if place.exists() else None
@@ -395,8 +414,9 @@ def concept_id(deposit: dict) -> str:
 def start_new_version(client: ZenodoClient, record_id: int, summary: dict) -> tuple[dict, dict]:
     """Open the unpublished next version of a published record; return its state and deposit.
 
-    Zenodo answers this action with the published record and links to the draft.
-    Repeating it returns the same draft, so a lost response is safe to repeat.
+    Zenodo answers this action with the draft, which holds copies of the published
+    files. While such a draft exists it refuses the same request with HTTP 400, so a
+    lost response cannot be recovered by repeating it.
     """
     parent = client.get(record_id)
     validate_record(parent, record_id)
@@ -473,6 +493,9 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
     if args.command in {"metadata", "update-metadata", "publish-metadata", "discard-metadata"}:
         from metadata_updates import run_metadata
         return run_metadata(args, client)
+    if args.command == "add-link":
+        from add_link import run_add_link
+        return run_add_link(args, client)
     path = args.manifest.resolve()
     metadata, files = load_manifest(path)
     environment = "sandbox" if args.sandbox else "production"
@@ -493,9 +516,14 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
             if deposit.get("submitted"):
                 raise DepositError("Local draft is already published")
         elif parent_id is not None:
-            started, deposit = start_new_version(client, parent_id, summary)
-            state = {"manifest": str(path), "environment": environment, **started}
-            save_state(place, state)
+            try:
+                started, deposit = start_new_version(client, parent_id, summary)
+                state = {"manifest": str(path), "environment": environment, **started}
+                save_state(place, state)
+            except (DepositError, OSError) as exc:
+                raise DepositError(f"{exc}. No draft ID was saved. Zenodo refuses a new version while an "
+                                   "unpublished one holds files: if your uploads page shows such a draft "
+                                   "of this record, delete it there before staging again") from exc
         else:
             try:
                 deposit = client.create(metadata)
@@ -526,7 +554,7 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
             existing = remote_files.get(entry["name"])
             if existing:
                 if not matching_file(existing, entry):
-                    raise DepositError(f"Draft file differs: {entry['name']}. Resolve in Zenodo or use a new manifest.")
+                    raise DepositError(f"Draft file differs: {entry['name']}. Remove that file from the draft on Zenodo, then stage again.")
                 continue
             bucket = deposit.get("links", {}).get("bucket")
             if not bucket:
@@ -535,7 +563,7 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         client.update(deposit_id, metadata)
         deposit = client.get(deposit_id)
         validate_record(deposit, deposit_id)
-        summary["metadata_normalizations"] = verify(deposit, metadata, files)
+        check_remote(summary, deposit, metadata, files)
         summary.update({"id": deposit_id, "draft_url": deposit.get("links", {}).get("html"), "state": "ready_to_publish"})
         return summary
     if not state:
@@ -548,7 +576,7 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         summary.update({"new_version_of": state["new_version_of"],
                         "all_versions_doi": f"10.5281/zenodo.{state['conceptrecid']}"})
     if args.command == "inspect":
-        summary["metadata_normalizations"] = verify(deposit, metadata, files)
+        check_remote(summary, deposit, metadata, files)
         if deposit.get("submitted"):
             return published_summary(summary, deposit, state, place, environment,
                                      getattr(args, "check_doi", False))
@@ -557,7 +585,7 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         return summary
     if args.confirm_id != state["id"]:
         raise DepositError(f"Publishing requires --confirm-id {state['id']}")
-    summary["metadata_normalizations"] = verify(deposit, metadata, files)
+    check_remote(summary, deposit, metadata, files)
     if deposit.get("submitted"):
         summary["already_published"] = True
         return published_summary(summary, deposit, state, place, environment, True)
@@ -579,7 +607,7 @@ def run(args: argparse.Namespace, client: ZenodoClient | None = None) -> dict:
         raise DepositError(f"{detail}Zenodo has not confirmed publication. "
                            "Run inspect on this saved draft; no publication retry was made")
     try:
-        summary["metadata_normalizations"] = verify(published, metadata, files)
+        check_remote(summary, published, metadata, files)
     except DepositError as exc:
         raise DepositError(f"Zenodo reports publication, but verification failed: {exc}. "
                            "Inspect this record; do not create a replacement deposit") from exc
@@ -613,6 +641,13 @@ def main() -> int:
             mode.add_argument("--confirm-id", type=int, help="Stage edits to this exact record; does not publish")
         elif command != "metadata":
             sub.add_argument("--confirm-id", type=int, required=True)
+    sub = subcommands.add_parser("add-link", help="Add one related work to a published record")
+    sub.add_argument("record_id", type=int, help="ID of this specific record version")
+    sub.add_argument("--relation", required=True, help="Zenodo relation, for example isObsoletedBy")
+    sub.add_argument("--doi", required=True, help="DOI of the related work")
+    sub.add_argument("--resource-type", help="Type of the related work, for example publication-preprint")
+    sub.add_argument("--confirm-id", type=int, help="Publish the change to this exact record; otherwise preview only")
+    sub.add_argument("--sandbox", action="store_true", help="Use the separate sandbox environment")
     args = parser.parse_args()
     try:
         print(json.dumps(run(args), indent=2))

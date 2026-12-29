@@ -1,4 +1,4 @@
-# Referee log, 28 December 2026
+# Referee log, 28 and 29 December 2026
 
 Times in UTC. Percentages estimate progress toward a manuscript ready to submit to Physical Review A.
 
@@ -13,5 +13,6 @@ Times in UTC. Percentages estimate progress toward a manuscript ready to submit 
 | 21:58 | 90% | Rewrote the cover letter and submission notes, archived the searches, and wrote the referee report. |
 | 22:26 | 97% | Continuous integration passed on commit `5726159d` ([run 52394630291](https://github.com/AlecKriebel/Math/actions/runs/52394630291)): exact suite, both PDFs, a byte-identical upload archive, all Lean modules and contracts from source, the axiom audit, and the kernel replay of the main equality. The author decisions in the referee report remain. |
 | 23:19 | 98% | The author chose the title *Projective measurements suffice for qubits in two-setting Bell experiments* and asked for one Zenodo record in place of the five of July 2026. Changed the title and the data citation, and prepared version 2.1.0 of record 21699161 for publication after the pull request is merged. The deposit tool can now add a version to an existing record. |
+| 05:14 (29 December) | 98% | After the merge, three new AI sub-reviews examined the changes. None found a wrong theorem, proof step or number. They found that the title and abstract omitted the restriction to two parties, a false comparison of noise tolerances in the abstract, missing references, and errors in the notes on the Zenodo tool. All are corrected except the title, which the author has to decide. One review found that the equality [fails for four parties](FOUR_PARTIES.md); the proof was checked by hand and exactly by computer. Version 2.1.0 is not yet published on Zenodo. |
 
 No outside individual was contacted. No GitHub or Zenodo release was made.

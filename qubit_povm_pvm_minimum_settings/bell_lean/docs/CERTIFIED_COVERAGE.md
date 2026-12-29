@@ -59,11 +59,16 @@ Stochastic row normalization permits an empty target precisely when there are no
 
 The [validation directory](../validation/) contains anonymous statement contracts. [Statements](../validation/Statements.lean) and [PhysicalContracts](../validation/PhysicalContracts.lean) expose the original physical endpoints; [FiniteLabelContracts](../validation/FiniteLabelContracts.lean), [StochasticContracts](../validation/StochasticContracts.lean), [FiniteStochasticContracts](../validation/FiniteStochasticContracts.lean), [HilbertContracts](../validation/HilbertContracts.lean), and [HilbertFiniteLabelContracts](../validation/HilbertFiniteLabelContracts.lean) check the additional source types, correspondence formulas, and degenerate cases. The full-run receipt records the exact files and counts actually executed.
 
-The conclusions concern ordinary finite shared-randomness convexification. They are not same-state simulation theorems or an assertion that raw POVM and PVM ranges coincide. The strengthened value is attained without a global-optimality assertion. The formal projective proof uses an alternative stronger certificate and does not formalize every unused proof or prose statement in the manuscript.
+The conclusions concern ordinary finite shared-randomness convexification. They are not same-state simulation theorems or an assertion that raw POVM and PVM ranges coincide. The strengthened value is attained without a global-optimality assertion. For the earlier functional, the formal projective proof uses a stronger certificate than the September manuscript.
 
 ## Auxiliary mathematics outside the certified scope
 
-The September 11 referee review identified the following auxiliary coverage limits, retained after the model-convention extensions. The development does not claim to formalize every mathematical statement in the manuscript.
+The development does not claim to formalize every mathematical statement in the manuscript. In the December 2026 manuscript these parts are proved only in the text:
+
+- Section III: the reduction to two outcomes, the general two-setting bound, the CGLMP values and the Schmidt-number statement.
+- The white-noise tolerance in Section X, and the optimality of the scores in the discrimination task there.
+
+For the functional of that manuscript, the formal projective bound uses the integer matrix printed in Appendix A. The list below comes from the September 11 referee review. It uses the numbering of the September manuscript, and its remarks on the projective bound concern the earlier functional.
 
 - General finite-POVM SDP dual attainment, complementary slackness, and the full determinant-pullback/KKT package are replaced by the physical deterministic-replacement route needed for multiplier positivity.
 - The full smooth 14-dimensional incidence-manifold statement and full inverse-metric Hessian formula with inertia `(4,12)` are not formal endpoints; surjectivity, differentiable feasible curves, and the exact score-gap argument supply the required rank closure.

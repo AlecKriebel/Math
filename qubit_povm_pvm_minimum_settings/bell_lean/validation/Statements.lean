@@ -71,5 +71,8 @@ example : unitBellScore = fun p =>
 example (p : Behavior separatorArchitecture) (hp : p ∈ convexPVM separatorArchitecture) :
     unitBellScore p ≤ (173 / 50 : ℝ) := convex_projective_unit_upper p hp
 example : ∃ p ∈ rawPOVM separatorArchitecture,
+    unitBellScore p = 2 * Real.sqrt 2 + 16 / 25 :=
+  ⟨witnessBehavior, witness_mem_raw, unit_witness_value⟩
+example : ∃ p ∈ rawPOVM separatorArchitecture,
     unitBellScore p = (16 + 2 * Real.sqrt 1258) / 25 := unit_strengthened_attainment
 example : StrictSeparation separatorArchitecture := three_by_two_unit_separation

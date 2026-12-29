@@ -71,7 +71,7 @@ def _require_legacy_coverage(native: dict) -> None:
         raise zenodo.DepositError(
             "Record has rich native metadata that the legacy API cannot preserve (such as organization authors, "
             "multiple/structured affiliations, controlled subjects, or extra fields). No edit was opened; "
-            "use Zenodo's native editor for this record"
+            "use add-link to add a related work, or Zenodo's native editor for other changes"
         )
 
 

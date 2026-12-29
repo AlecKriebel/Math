@@ -60,6 +60,7 @@ class FakeVersionedZenodo(FakeZenodo):
         self.deleted = []
         self.draft_id = 123
         self.lose_response = False
+        self.ignore_existing_draft = False
         self.records[100] = {"id": 100, "conceptrecid": "99", "submitted": True, "links": {},
                              "metadata": {"title": "Old title"}, "doi": "10.5281/zenodo.100",
                              "files": [self.file("old.pdf", b"old paper"), self.file("notes.txt", b"kept notes")]}
@@ -71,19 +72,20 @@ class FakeVersionedZenodo(FakeZenodo):
 
     def new_version(self, record_id):
         self.new_versions += 1
+        link = f"https://zenodo.org/api/deposit/depositions/{self.draft_id}"
         if self.draft_id not in self.records:
             draft = copy.deepcopy(self.records[record_id])
             del draft["doi"]
             draft.update({"id": self.draft_id, "submitted": False,
-                          "links": {"bucket": "https://zenodo.org/api/files/test",
+                          "links": {"bucket": "https://zenodo.org/api/files/test", "latest_draft": link,
                                     "html": "https://zenodo.org/deposit/123"}})
             self.records[self.draft_id] = draft
+        elif not self.ignore_existing_draft:  # as Zenodo does while the draft holds files
+            raise zenodo.DepositError("Zenodo HTTP 400: Please remove all files first.")
         if self.lose_response:
             self.lose_response = False
             raise zenodo.DepositError("connection lost")
-        answer = self.get(record_id)
-        answer["links"]["latest_draft"] = f"https://zenodo.org/api/deposit/depositions/{self.draft_id}"
-        return answer
+        return {**self.get(self.draft_id), "links": {"latest_draft": link}}
 
     def delete_file(self, deposit_id, file_id):
         self.deleted.append((deposit_id, file_id))
@@ -149,12 +151,18 @@ class NewVersionTests(unittest.TestCase):
             self.call("stage", new_version_of=100)
         self.assertEqual(self.client.new_versions, 0)
 
-    def test_lost_response_is_recovered_without_a_second_draft(self):
+    def test_after_a_lost_response_the_user_is_told_to_delete_the_draft(self):
         self.client.lose_response = True
-        with self.assertRaisesRegex(zenodo.DepositError, "connection lost"):
-            self.call("stage", new_version_of=100)
+        for reason in ("connection lost", "remove all files first"):
+            with self.assertRaisesRegex(zenodo.DepositError, f"{reason}.*delete it there before staging again"):
+                self.call("stage", new_version_of=100)
+        del self.client.records[123]
         self.assertEqual(self.call("stage", new_version_of=100)["id"], 123)
-        self.assertEqual(sorted(self.client.records), [100, 123])
+
+    def test_unsaved_draft_id_is_reported(self):
+        with patch.object(zenodo, "save_state", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(zenodo.DepositError, "disk full.*delete it there before staging again"):
+                self.call("stage", new_version_of=100)
 
     def test_unpublished_parent_and_wrong_drafts_are_rejected_before_any_change(self):
         self.client.records[100]["submitted"] = False
@@ -162,6 +170,7 @@ class NewVersionTests(unittest.TestCase):
             self.call("stage", new_version_of=100)
         self.assertEqual(self.client.new_versions, 0)
         self.client.records[100]["submitted"] = True
+        self.client.ignore_existing_draft = True
         self.client.draft_id = 100
         with self.assertRaisesRegex(zenodo.DepositError, "did not return a new draft"):
             self.call("stage", new_version_of=100)
@@ -174,6 +183,7 @@ class NewVersionTests(unittest.TestCase):
         self.assertEqual((self.client.deleted, self.client.uploads), ([], 0))
 
     def test_files_added_elsewhere_are_never_deleted(self):
+        self.client.ignore_existing_draft = True
         self.client.new_version(100)
         for name, content, message in (("extra.txt", b"mine", "absent from manifest"),
                                        ("paper.pdf", b"another paper", "Draft file differs")):
@@ -547,6 +557,12 @@ class DepositFlowTests(unittest.TestCase):
         self.doi_check.assert_not_called()
         self.assertEqual(self.call("inspect", check_doi=True)["doi_resolution"]["status"], "not_resolved")
         self.doi_check.assert_called_once_with("10.5281/zenodo.123")
+
+    def test_fields_added_in_the_browser_are_reported(self):
+        self.assertEqual(self.call("stage")["metadata_not_in_manifest"], [])
+        self.client.records[123]["metadata"].update(notes="Added elsewhere", prereserve_doi={"recid": 123})
+        for result in (self.call("inspect"), self.call("publish", confirm_id=123)):
+            self.assertEqual(result["metadata_not_in_manifest"], ["notes"])
 
     def test_ambiguous_creation_demands_account_reconciliation(self):
         with patch.object(self.client, "create", side_effect=zenodo.DepositError("connection lost")):

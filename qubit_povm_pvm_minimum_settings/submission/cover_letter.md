@@ -21,17 +21,19 @@ know of no earlier proof when both parties have more than two outcomes.
 1. With two settings per party and any finite number of outcomes, every
    two-qubit POVM behavior is a shared-randomness mixture of projective
    two-qubit behaviors. Three settings against two is therefore the minimum at
-   which POVMs can outperform projective measurements on qubits in a Bell test.
+   which POVMs can outperform projective measurements on qubits in a two-party Bell
+   test.
 2. This gives an explicit qubit bound for every two-setting Bell functional.
    For the d-outcome CGLMP expression the qubit maximum is exactly
    2 + (√2 − 1)d/(d − 1), which proves the numerical value at d = 3 and extends
    it to every d.
 3. A larger value certifies Schmidt number at least three without assumptions
    about the devices, with an explicit noise threshold for each d.
-4. A rational three-by-two Bell functional has a qubit POVM value above 3.468,
+4. A rational three-by-two Bell functional has a qubit POVM value above 3.477,
    while a printed sum-of-squares certificate bounds all projective qubit
-   strategies by 3.46. The certified advantage survives 0.55% of white noise,
-   against 0.25% and 0.036% for the two earlier three-by-two functionals.
+   strategies by 3.46. The certified advantage survives 0.55% of white noise. The
+   figures for the two earlier three-by-two functionals are 0.25%, compared with
+   projective measurements on the same state, and 0.036%.
 
 We believe the paper suits the readers of Physical Review A because it settles
 a question raised by work published in the journal and turns the answer into
@@ -48,7 +50,8 @@ The manuscript contains a statement that names the tools and their roles. I
 directed the work and take full responsibility for its content.
 
 **Prior posting.** The manuscript is public as a preprint on Zenodo, together
-with the proofs and data (https://doi.org/10.5281/zenodo.21699160). Its first
+with the proofs and data (https://doi.org/10.5281/zenodo.21699160). The same files
+are in a public repository (https://github.com/AlecKriebel/Math). Its first
 version, of July 2026, had the title “Minimum Bell-Setting Complexity for Qubit
 POVM–PVM Separation”. The manuscript has not been published in a journal and is
 not under consideration elsewhere.

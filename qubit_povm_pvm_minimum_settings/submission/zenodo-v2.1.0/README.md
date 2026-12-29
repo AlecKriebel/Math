@@ -13,7 +13,7 @@ In July 2026 the paper was deposited as five separate Zenodo records, one per fi
 
 ## Publish
 
-Run these from the repository root on the merged `main` branch. First set `publication_date` in the manifest to the current day.
+Run these from the repository root on `main`. First set `publication_date` in the manifest to the current day and commit it, because the archive is built only from committed files.
 
 ```sh
 python3 qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/build_archive.py
@@ -26,9 +26,8 @@ Publication is permanent. `stage` prints the draft ID and changes nothing that i
 
 ## Mark the other four records
 
-The files in [superseded/](superseded/) add the relation "is obsoleted by 10.5281/zenodo.21699160" to records 21699069, 21699181, 21699205 and 21699224. They keep the existing links, files and DOIs. Apply each one after the new version is public, for example:
+After the new version is public, add the relation "is obsoleted by 10.5281/zenodo.21699160" to records 21699069, 21699181, 21699205 and 21699224. Their files, DOIs and other links stay as they are. The command below shows the change for one record. Repeat it with `--confirm-id` and the same record number to publish the change.
 
 ```sh
-python3 zenodo_deposit_tool/zenodo.py update-metadata 21699069 qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/superseded/21699069.json --confirm-id 21699069
-python3 zenodo_deposit_tool/zenodo.py publish-metadata 21699069 --confirm-id 21699069
+python3 zenodo_deposit_tool/zenodo.py add-link 21699205 --relation isObsoletedBy --doi 10.5281/zenodo.21699160 --resource-type publication-preprint
 ```

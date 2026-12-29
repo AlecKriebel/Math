@@ -45,7 +45,7 @@ The model permits mixed states, input-dependent finite output alphabets, unused 
 
 ## Evidence and provenance
 
-The current run is identified by [reports/latest_run.json](reports/latest_run.json). Its kernel, statement, and dependency receipts and command logs belong to one run. Static reports deliberately retain `kernel_checked: false`: their own checks do not invoke Lean, even when the separate full run passes.
+The archived run in [reports/latest_run.json](reports/latest_run.json) is the September run, which covers 68 of the 71 modules. The [December record](../../qubit_povm_pvm_pra_referee_20261228/evidence/lean_local_20261228.json) and the repository's continuous integration cover all 71. The kernel, statement, and dependency receipts and command logs of the archived run belong together. Static reports deliberately retain `kernel_checked: false`: their own checks do not invoke Lean, even when the separate full run passes.
 
 [local_verification/](local_verification/README.md) contains the research log, independent reviews, and development evidence. Historical cloud-stage status documents and nested archives are preserved and labelled as historical. Some development logs contain failures that were repaired; they are not the final verification result.
 

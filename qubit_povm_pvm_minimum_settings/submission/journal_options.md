@@ -1,5 +1,8 @@
 # Journal, editor, and referee options
 
+**Superseded.** The author has since chosen *Physical Review A*. This July advice
+describes an earlier version of the paper and is kept as a record.
+
 **Checked:** 2026-07-29  
 **Purpose:** options for the human author at submission time. This document
 does not authorize outreach to any editor, referee, or other researcher.

@@ -19,14 +19,14 @@
 | Bibliography | New entries checked against Crossref or arXiv, and the cited claims against the text of the sources | Two serious omissions, listed below |
 | PDFs | Every page of the manuscript viewed | Two layout faults, fixed |
 
-The searches are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) reads the printed matrix, operator, pivots and figure data from the TeX source and compares them with the certificate file and the Lean literals.
+The searches are evidence and not proof. They are kept in [numerics](numerics/), with their output in [evidence](evidence/). [check_manuscript.py](checks/check_manuscript.py) recomputes the printed formulas, certificate, strategies, CGLMP values and figure data from the TeX source, and compares the matrix with the certificate file and the Lean literals. Its header lists what it does not cover.
 
 ## Findings and changes
 
 ### Significance
 
 1. **The theorem now has consequences.** Section III derives them from the two-setting equality. Every two-setting qubit behavior is a mixture of relabeled two-outcome quantum behaviors. For any functional with local maximum L and relabeled Popescu–Rohrlich maximum R, the qubit maximum is at most L + (√2 − 1)(R − L). For the d-outcome CGLMP expression the qubit maximum is exactly 2 + (√2 − 1)d/(d − 1). Larger values certify Schmidt number at least three, at visibility 0.912, 0.881 and 0.865 for d = 3, 4 and 5.
-2. **A more robust three-by-two example.** The CHSH term had weight ten, and the advantage was 0.025 on a scale of 28.9. With weight one the certified advantage is 0.0174 on a scale of 3.46 and survives 0.55% of white noise. The published figures are 0.25% for Vértesi and Bene and 0.036% for Zhu et al., who name noise tolerance as an open direction. The new functional has its own 12 × 12 integer certificate and its own Lean proof.
+2. **A more robust three-by-two example.** The CHSH term had weight ten, and the advantage was 0.025 on a scale of 28.9. With weight one the certified advantage is 0.0174 on a scale of 3.46 and survives 0.55% of white noise. The published figures for three settings against two are 0.25% for Vértesi and Bene, compared with projective measurements on the same state, and 0.036% for Zhu et al., who name noise tolerance as an open direction. The new functional has its own 12 × 12 integer certificate and its own Lean proof.
 
 ### Literature
 
@@ -40,6 +40,22 @@ The searches are evidence and not proof. They are kept in [numerics](numerics/),
 7. Tightened proofs: why the circuit operator Ω is invertible, why an extremal commuting measurement is itself projective, and the dimension count for compatible variations.
 8. The verification appendix states which parts of the written proof the Lean development replaces, and that Section III and the noise analysis are not formalized.
 
+## Second review, 29 December 2026
+
+After these changes were merged, three new AI sub-reviews examined them from scratch. One attacked the files, checks and Zenodo tool, one read the paper as a hostile referee, and one tried to falsify the mathematics. None found a wrong theorem, proof step or computed number. They found the following errors in my text and tools. All are corrected except the title, which waits for the author.
+
+| Finding | Correction |
+| --- | --- |
+| The title and the abstract did not say that the theorem concerns two parties. For four parties the same statement is false: see the [proof](FOUR_PARTIES.md) and its [exact check](checks/four_parties.py). | The abstract, the Main Theorem, the corollary on the minimum, the cover letter and the deposit text now name two parties. |
+| The abstract said that 0.55% is a larger noise tolerance than reported for earlier functionals. Gómez et al. reach 1.55% with four settings against three. | The claim is removed. Section X cites that result and limits the comparison to three settings against two. |
+| The abstract gave the value of one strategy, 3.468, with the noise tolerance of the other. | It now gives 3.477, the value to which the tolerance belongs. |
+| Kleinmann and Cabello, and Miao et al., had numerical values for CGLMP at d = 3 and 4 that the text did not mention. A lemma was already contained in work of Bierhorst. | All are cited, with what they show. A preprint of November 2026 by Rout, Horodecki and Bhattacharya is also cited. |
+| Several sentences were imprecise, for example on whose outcomes steer which qubit, and one letter stood for two kinds of operators. | Reworded, and the discrimination operators are now called C. |
+| The wide matrix in Appendix A left large gaps on the page before it. | It is now Table I. |
+| The manuscript checker compared only part of the printed numbers. | Rewritten to evaluate the printed formulas. In a test that altered 983 numbers and signs one at a time, the only changes it accepted were labels, index ranges, figure layout, citation years and values quoted from other papers. One further gap that the test showed is closed. |
+| The notes on the Zenodo tool said that asking twice for a new version returns the same draft, but Zenodo refuses the second request. The files prepared for marking the four old records would have been refused by the tool. | The notes are corrected. A new command, `add-link`, adds one link to a record and changes nothing else. |
+| Some Lean notes and the archive instructions were out of date or unclear about what is formalized. | Updated. Section III and the noise analysis are proved only in the text. |
+
 ## Remaining risks
 
 - Editors may still judge the result a specialized one. The consequences in Section III are the best answer to that.
@@ -50,6 +66,7 @@ The searches are evidence and not proof. They are kept in [numerics](numerics/),
 
 ## Decisions for the author
 
-1. **Title: decided.** The author chose the title above, which states the main result.
-2. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then.
-3. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.
+1. **Title: open again.** The title chosen on 28 December claims too much, because the theorem concerns two parties. Proposed: *Projective measurements suffice for qubit pairs in two-setting Bell experiments*.
+2. **Four parties: open.** The four-party example could be added to the paper as a short proposition. It answers the first question a reader will have about the scope of the theorem.
+3. **Archive for the code: decided.** The paper, its source and the verification files will form version 2.1.0 of the existing Zenodo record, whose DOI [10.5281/zenodo.21699160](https://doi.org/10.5281/zenodo.21699160) the manuscript cites. The [deposit folder](../qubit_povm_pvm_minimum_settings/submission/zenodo-v2.1.0/) is ready. It must be published before the paper is submitted, because that DOI opens version 1.1.0 until then. Publication waits for the title.
+4. **AI statement: open.** Please confirm that the description of the tools and their roles is accurate, especially for the sessions before November 2026.
