@@ -1,0 +1,675 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\CP}{\mathbb{CP}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\dbar}{\bar\partial}
+\newcommand{\zb}{\bar z}
+\newcommand{\wb}{\bar w}
+\newcommand{\thb}{\bar\theta}
+\newcommand{\hm}{h^-_J}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+
+\hypersetup{
+  pdftitle={Nonintegrable deformations of complex surfaces with large anti-invariant cohomology},
+  pdfauthor={Alec Kriebel}}
+
+\begin{document}
+
+\title[Nonintegrable deformations of complex surfaces]{Nonintegrable deformations of complex surfaces\\ with large anti-invariant cohomology}
+\author{Alec Kriebel}
+\address{Independent researcher}
+\urladdr{https://orcid.org/0009-0001-9320-500X}
+\date{December 30, 2026. Version 2.0. Version 1 (October 16, 2026) had the title
+``Three anti-invariant classes on a nonintegrable four-manifold''.}
+\subjclass[2020]{Primary 32Q60; Secondary 53C15, 53D35, 32G05, 14J27}
+\keywords{Almost complex structure, anti-invariant cohomology, almost K\"ahler four-manifold,
+Draghici--Li--Zhang conjecture, elliptic surface}
+
+\begin{abstract}
+Draghici, Li and Zhang conjectured that an almost complex structure $J$ on a
+compact four-manifold is integrable whenever its $J$-anti-invariant cohomology
+has dimension $\hm\ge 3$. We show that this fails near every compact complex surface with $p_g\ge2$:
+the complex structure is a $C^\infty$ limit of nonintegrable almost complex structures with $\hm=3$
+that differ from it only inside a coordinate ball. If the surface is K\"ahler, these structures are
+compatible with symplectic forms. We also show that on every elliptic surface $M$ with $\chi(\cO_M)>0$, a change of the
+modulus of the fibres over a disc in the base gives nonintegrable almost K\"ahler structures with
+$\hm=2p_g(M)=b^+(M)-1$, the largest value that a tamed structure can have. This includes simply connected surfaces with
+arbitrarily large $\hm$. For torus bundles the corresponding result is due to Borsotti.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $J$ be an almost complex structure on a compact connected four-manifold $M$,
+oriented by $J$. A real two-form $\alpha$ is \emph{$J$-anti-invariant} if
+$\alpha(JX,JY)=-\alpha(X,Y)$; equivalently, $\alpha$ is the real part of a
+$(2,0)$-form. The $J$-anti-invariant cohomology of Li and Zhang \cite{LZ} is
+\[
+  H^-_J=\{[\alpha]\in H^2(M;\R): d\alpha=0,\ \alpha(J\cdot,J\cdot)=-\alpha\},
+  \qquad \hm=\dim_\R H^-_J .
+\]
+If $J$ is integrable, then $\hm=2p_g$, where $p_g=\dim_\C H^0(M,K_M)$. We call $J$ \emph{tamed} by a symplectic form $\omega$ if $\omega(v,Jv)>0$ for all tangent
+vectors $v\ne0$, and \emph{compatible} with $\omega$ if, in addition, $\omega$ is $J$-invariant; then $(M,J,\omega)$ is almost K\"ahler. In general $\hm\le b^+$, where $b^+$ is the dimension of a maximal subspace of $H^2(M;\R)$ on which the cup product is positive definite, and
+$\hm\le b^+-1$ if $J$ is tamed by a symplectic form \cite{DLZ1,DLZ2}.
+Draghici, Li and Zhang made two conjectures about this invariant. The first,
+that $\hm=0$ for generic $J$, was proved by Tan, Wang, Zhang and Zhu
+\cite{TWZZ}. The second is the following.
+
+\begin{conjecture}[{\cite[Conjecture 2.5]{DLZ2}}]\label{conj}
+On a compact four-manifold, if $\hm\ge3$ then $J$ is integrable.
+\end{conjecture}
+
+As evidence, they proved that $\hm\le2$ if $J$ shares a compatible Riemannian metric and the orientation with an
+integrable structure other than $\pm J$ \cite[Theorem 1.1]{DLZ2}. Nonintegrable structures with $\hm=2$ exist on complex tori and
+K3 surfaces \cite[Proposition 3.21 and Remark 3.22]{DLZ2} and on the Kodaira--Thurston manifold \cite[Proposition 4.2]{HT}.
+Lejmi and Upmeier announced a
+proof of the conjecture for almost K\"ahler structures and withdrew it because of a sign error \cite{LU}.
+
+Version 1 of this paper \cite{K1} gave a counterexample to Conjecture~\ref{conj}: a nonintegrable deformation, inside a ball, of the product of a
+curve of genus two and an elliptic curve, with $\hm\ge3$. Borsotti \cite{B} then computed $H^-_J$ for the almost complex structures on $T^2\times S$ given by a varying modulus of the
+fibres, where $S$ is a closed Riemann surface, and computed $\hm$ for the almost complex structures on affine torus bundles over $S$ that preserve the
+fibres and are invariant under their translations. Among them are nonintegrable almost K\"ahler structures with $\hm=b^+-1$, and every nonnegative integer occurs
+as such a value of $\hm$. The case of $T^2\times S$ contains the structures of Chen and Zhang \cite[Section 6.3]{CZ1} and answers their question
+in \cite[Section 5.1]{CZ2}.
+
+All these counterexamples live on torus bundles. In this paper we show that such a fibration is not needed, and that
+Conjecture~\ref{conj} fails arbitrarily close to every compact complex surface with $p_g\ge2$.
+
+\begin{theorem}\label{thm:local}
+Let $(M,J_0)$ be a compact connected complex surface with $p_g(M)\ge2$. There are
+a coordinate ball $B\subset M$ and a smooth family $J_\eps$, $|\eps|<\eps_0$, of almost complex structures whose member at $\eps=0$ is the given
+$J_0$, such that every $J_\eps$ agrees with $J_0$ outside $B$ and
+\[
+  h^-_{J_\eps}=3\qquad\text{for all }\eps\ne0 .
+\]
+In particular, $J_\eps$ is nonintegrable for $\eps\ne0$. If $b_1(M)$ is even, then every $J_\eps$ is compatible with a symplectic form.
+\end{theorem}
+
+The nonintegrability follows from $\hm=3$ because $\hm=2p_g$ is even for integrable $J$. The condition $p_g(M)\ge2$ is
+necessary: $\hm$ is upper semicontinuous along smooth paths \cite[Theorem 2.6]{DLZ2}, so every smooth family that starts at $J_0$ satisfies
+$h^-_{J_\eps}\le2p_g(M)$ for small $\eps$. For the surface in version 1, Borsotti already observed that the structures are compatible with symplectic
+forms for small $\eps$ \cite[Section 1.1]{B}.
+
+Hind and Tomassini found compactly supported deformations of the complex structure of $\C^2$
+for which the space of closed anti-invariant forms drops from infinite dimension to dimension one, and saw this as evidence for
+Conjecture~\ref{conj} \cite[Theorem 3.8]{HT}. The idea behind Theorem~\ref{thm:local} is to use a deformation that depends on
+one real function and keeps three given closed forms anti-invariant. We then choose the function such that no other class survives.
+
+The second result gives, on elliptic surfaces with $\chi(\cO_M)>0$, structures with the largest $\hm$ that a tamed structure can have. By an elliptic fibration
+$\pi\colon M\to S$ we mean a holomorphic map from a compact connected complex surface onto a closed Riemann surface, with connected
+fibres and with general fibre an elliptic curve; multiple fibres and $(-1)$-curves in fibres are allowed. Let $T^2=\R^2/\Z^2$ with coordinates $x,y$, and let
+$\HH$ be the upper half-plane. Let
+$D\subset S$ be a closed disc without critical values, with a holomorphic coordinate $z$ on an open disc that contains $D$ and no critical
+values. A holomorphic
+section over this open disc, which exists by the first step in the proof of Lemma~\ref{lem:semiflat}, and an oriented basis of the first homology of the fibres identify the fibre over $z$ with $\C/(\Z+\tau_0(z)\Z)$ for a holomorphic function
+$\tau_0$ with values in $\HH$. The coordinate $x+\tau_0(z)y$ on $\C$ gives fibre coordinates $x,y\in\R/\Z$, and its differential on $M$ is
+$dx+\tau_0\,dy+y\,\tau_0'\,dz$. So over $D$ the $(1,0)$-forms are spanned by $dz$ and $dx+\tau_0\,dy$. For a smooth map
+$\tau\colon D\to\HH$ that agrees with $\tau_0$ near $\partial D$, let $J_\tau$ be the almost complex structure on $M$ whose $(1,0)$-forms
+over $D$ are spanned by $dz$ and $dx+\tau\,dy$, and which is the given complex structure elsewhere. In general $J_\tau$ depends on the
+section.
+
+\begin{theorem}\label{thm:elliptic}
+Let $\pi\colon M\to S$ be an elliptic fibration with $\chi(\cO_M)>0$, and let $D\subset S$ be a closed disc without
+critical values. Then $M$ is K\"ahler, and the section near $D$ and a K\"ahler form
+$\omega$ on $M$ can be chosen such that, for every smooth $\tau\colon D\to\HH$ equal to $\tau_0$
+near $\partial D$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $J_\tau$ is compatible with $\omega$;
+\item $h^-_{J_\tau}=2p_g(M)=b^+(M)-1$;
+\item $J_\tau$ is integrable if and only if $\tau=\tau_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}\label{ex:En}
+Let $n\ge1$, and let $E(n)$ be the double cover of $\CP^1\times\CP^1$ branched
+along a smooth curve of bidegree $(4,2n)$. It is simply connected, and the
+second projection is an elliptic fibration with $\chi(\cO)=n$ and $p_g=n-1$.
+For $n\ge3$, Theorem~\ref{thm:elliptic} gives nonintegrable structures on $E(n)$ with
+$\hm=2(n-1)\ge4$. They are parametrised by the maps $\tau\ne\tau_0$ and are all compatible with one symplectic form.
+\end{example}
+
+Borsotti uses the same change of the modulus on torus bundles, also over arbitrarily small discs and with a fixed compatible symplectic form \cite[Theorems A and C]{B}. We found Theorem~\ref{thm:elliptic} independently. The two results
+concern different manifolds: torus bundles have Euler number zero, while Noether's formula and $K_M^2\le0$ give
+$M$ in Theorem~\ref{thm:elliptic} the Euler number $12\chi(\cO_M)-K_M^2>0$. So $\pi$ has singular fibres, and there is no
+invariance under translations of the fibres to start from. The proofs also differ. Over the base, an anti-invariant form
+$\re((dx+\tau\,dy)\wedge\eta)$, with $\eta$ a $(1,0)$-form on $D$, is closed if and only if $\eta$ satisfies an
+elliptic system of two real equations. It is the Cauchy--Riemann equation when
+$\tau$ is holomorphic, and in general a perturbation of it by a term of order zero that is only real-linear. If
+$\chi(\cO_M)>0$, then the index of this system already gives $2p_g$ solutions. For $T^2\times S$ the index is too small by two, and
+Borsotti solves a scalar equation of second order instead.
+
+In both theorems there are nonzero forms $\Omega$ of type $(2,0)$ with $\re\Omega$ closed. If $J$ is not integrable, then
+$\im\Omega$ is never closed, because $J$ is integrable if $\re\Omega$ and $\im\Omega$ are both closed for some $\Omega\ne0$ of type $(2,0)$
+\cite[Section 2]{DLZ2}.
+
+\subsection*{Changes from version 1}
+Version 1 proved the existence of three classes for one surface, the product
+of the curve $y^2=z^6-1$ with an elliptic curve. It gave only the lower bound $\hm\ge3$ and no compatible symplectic form.
+Theorem~\ref{thm:local} covers every surface with $p_g\ge2$, with the exact value of $\hm$ and with compatible symplectic forms if $b_1$ is even.
+Theorem~\ref{thm:elliptic} is new.
+
+\section{Preliminaries}\label{sec:prelim}
+
+All manifolds are smooth and connected, and almost complex four-manifolds carry
+the orientation induced by $J$.
+
+\begin{lemma}\label{lem:bounds}
+Let $(M,J)$ be a compact almost complex four-manifold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\alpha$ is a real $J$-anti-invariant two-form, then $\alpha^2\ge0$, and $\alpha^2$ vanishes
+only where $\alpha$ does. A nonzero closed $J$-anti-invariant form is not exact, so
+$H^-_J$ is isomorphic to the space of closed $J$-anti-invariant forms, and
+the cup product is positive definite on it.
+\item If $J$ is compatible with a symplectic form, then $\hm\le b^+-1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $\alpha=\re\Omega$ with $\Omega$ of type $(2,0)$. Then $\Omega\wedge\Omega=0$, so
+$\alpha^2=\tfrac12\,\Omega\wedge\overline\Omega$, which is a nonnegative multiple of
+the orientation form and vanishes only where $\Omega$ does. If $\alpha$ is closed
+and exact, then $\int_M\alpha^2=0$ by Stokes' theorem, so $\alpha=0$. This proves (a).
+If $J$ is compatible with $\omega$, then $\omega$ has type $(1,1)$, so $\omega\wedge\alpha=0$ for
+every anti-invariant $\alpha$, while $\int_M\omega^2>0$. So the cup product is
+positive definite on $\R[\omega]\oplus H^-_J$, which has dimension $\hm+1$.
+\end{proof}
+
+We test integrability in a local coframe. If $\theta_1,\theta_2$ span the $(1,0)$-forms,
+then by the Newlander--Nirenberg theorem $J$ is integrable if and only if
+$d\theta_1$ and $d\theta_2$ have no $(0,2)$-part, that is,
+\begin{equation}\label{eq:int}
+  d\theta_1\wedge\theta_1\wedge\theta_2=0
+  \quad\text{and}\quad
+  d\theta_2\wedge\theta_1\wedge\theta_2=0 .
+\end{equation}
+
+\section{Deformations inside a ball}\label{sec:local}
+
+In this section we prove Theorem~\ref{thm:local}. Let $(M,J_0)$ be a compact connected complex surface with $p_g(M)\ge2$.
+
+\subsection{Normal form}
+Let $\Omega_0,\Omega_1$ be linearly independent holomorphic two-forms on
+$M$. The meromorphic function $\Omega_1/\Omega_0$ is not constant, so there is a point $p$ at
+which $\Omega_0\ne0$ and $d(\Omega_1/\Omega_0)\ne0$. Subtracting a multiple of $\Omega_0$ from
+$\Omega_1$, we may assume that $\zeta=\Omega_1/\Omega_0$ vanishes at $p$. Extend $\zeta$ to
+holomorphic coordinates $(\zeta,\xi_0)$ at $p$, write $\Omega_0=F\,d\zeta\wedge d\xi_0$, and
+choose a holomorphic function $\xi$ with $\partial\xi/\partial\xi_0=F$ and $\xi(p)=0$. Then
+$(\zeta,\xi)$ are coordinates near $p$, and
+\[
+  \Omega_0=d\zeta\wedge d\xi,\qquad \Omega_1=\zeta\,\Omega_0 .
+\]
+Write $\zeta=u+iv$, $\xi=x+it$ and $\vol=du\wedge dv\wedge dx\wedge dt$. The closed forms $\alpha=\re\Omega_0$,
+$\beta=\im\Omega_0$ and $\gamma=\re\Omega_1$ on $M$ satisfy
+\begin{equation}\label{eq:abc}
+  \alpha=du\wedge dx-dv\wedge dt,\qquad \beta=du\wedge dt+dv\wedge dx,\qquad
+  \gamma=u\alpha-v\beta
+\end{equation}
+near $p$. They are the real parts of $\Omega_0$, $-i\Omega_0$ and $\Omega_1$. Let $W_0\subset H^0(M,K_M)$ be the real
+three-dimensional space spanned by these three holomorphic forms. Let $B$ be an open coordinate ball around $p$ whose closure lies in
+this chart.
+
+\subsection{The deformation}\label{sec:deform}
+Let $r\in C_c^\infty(B)$ be a real function, and let $R=\eps r$ with a real number $\eps$. Since $d(Rv\,dv)=v\,d(R\,dv)$, the closed forms
+\[
+  \alpha,\qquad \beta_\eps=\beta+d(R\,dv),\qquad \gamma_\eps=\gamma-d(Rv\,dv)
+\]
+on $M$ satisfy
+\begin{equation}\label{eq:relation}
+  \gamma_\eps=u\alpha-v\beta_\eps \quad\text{on } B .
+\end{equation}
+We have
+$\beta_\eps=du\wedge dt+(1-R_x)\,dv\wedge dx-R_t\,dv\wedge dt+R_u\,du\wedge dv$, and so
+\[
+  \alpha^2=2\vol,\qquad \alpha\wedge\beta_\eps=R_t\vol,\qquad
+  \beta_\eps^2=2(1-R_x)\vol .
+\]
+Let $\Delta=1-R_x-\frac14R_t^2$. For small $\eps$ we have $\Delta\ge\tfrac12$ on $B$. Then
+$\Psi=\alpha+i\Delta^{-1/2}(\beta_\eps-\frac12R_t\,\alpha)$ satisfies
+\[
+  \Psi\wedge\Psi=0,\qquad \Psi\wedge\overline\Psi=4\vol .
+\]
+So $\Psi$ is decomposable, and its kernel in $TM\otimes\C$ is a complex plane field transverse to its
+conjugate. Hence there is a unique almost complex structure $J_\eps$ on $B$ for which $\Psi$ has type
+$(2,0)$; see also \cite{D}. It induces the given orientation, depends smoothly on
+$\eps$, and equals $J_0$ outside $\supp r$. We extend it by $J_0$ to $M$.
+
+On $B$, the forms $\alpha$ and $\beta_\eps$ are real linear combinations of $\re\Psi$ and
+$\im\Psi$, and they are linearly independent at every point. So they are a frame of the bundle of $J_\eps$-anti-invariant forms, and
+by \eqref{eq:relation} the form $\gamma_\eps$ is anti-invariant as well. Outside
+$B$ all three forms are the original ones.
+
+\begin{lemma}\label{lem:hartogs}
+Let $\eps$ be so small that $\Delta\ge\frac12$ on $B$, and let $B'\subset B$ be a closed concentric ball that contains $\supp r$. For every closed $J_\eps$-anti-invariant form $\delta$ on $M$ there
+is a unique holomorphic two-form $\Omega_\delta$ on $(M,J_0)$ with $\delta=\re\Omega_\delta$ on $M\setminus B'$. The map
+$\delta\mapsto\Omega_\delta$ is real-linear and injective, and its image contains $W_0$. In particular,
+$3\le h^-_{J_\eps}\le2p_g(M)$.
+\end{lemma}
+
+\begin{proof}
+On $M\setminus B'$ we have $J_\eps=J_0$ and
+$\delta=\re\Omega$ with $\Omega$ of type $(2,0)$. The $(2,1)$-part of $d\delta=0$ gives $\dbar\Omega=0$, so
+$\Omega$ is holomorphic on $M\setminus B'$. By Hartogs' theorem it extends to a holomorphic two-form
+$\Omega_\delta$ on $M$. Uniqueness and linearity are clear, since a holomorphic two-form whose real part vanishes on an open set is zero.
+If $\Omega_\delta=0$, then $\delta$ is a closed form with compact support in the open ball $B$, so
+$\delta$ is exact, and $\delta=0$ by Lemma~\ref{lem:bounds}(a). The forms $\alpha,\beta_\eps,\gamma_\eps$ are mapped to
+$\Omega_0,-i\Omega_0,\Omega_1$. The last statement follows from Lemma~\ref{lem:bounds}(a), because $H^0(M,K_M)$ has real dimension $2p_g(M)$.
+\end{proof}
+
+This holds for every $r$. It remains to choose $r$ such that no other classes survive.
+
+\subsection{The choice of the function}\label{sec:choice}
+For $\Omega\in H^0(M,K_M)$ write $\Omega=f\,\Omega_0$ on $B$ with a holomorphic function $f=f_1+if_2$. Let
+$G(\Omega)$ be the $(1,1)$-part of $df_2\wedge dv$ with respect to $J_0$. From $f_2=\im f$ and $v=\im\zeta$ we obtain
+\begin{equation}\label{eq:G}
+  G(\Omega)=\tfrac12\re(df\wedge d\bar\zeta)=\im(f_\zeta)\,du\wedge dv+\tfrac12\re(f_\xi\,d\xi\wedge d\bar\zeta).
+\end{equation}
+
+\begin{lemma}\label{lem:G}
+$G(\Omega)=0$ on $B$ if and only if $\Omega\in W_0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:G}, $G(\Omega)=0$ if and only if $f_\xi=0$ and $f_\zeta$ is real. A real holomorphic function is constant, so this
+means that $f=a\zeta+c$ with $a\in\R$ and $c\in\C$. Then $\Omega=a\,\Omega_1+c\,\Omega_0$ on $B$, and hence on $M$.
+\end{proof}
+
+Choose a real complement $V$ of $W_0$ in $H^0(M,K_M)$. Since $V$ has finite dimension, Lemma~\ref{lem:G} gives points $q_1,\dots,q_m\in B$ such that
+an element $\Omega\in V$ with $G(\Omega)(q_i)=0$ for all $i$ is zero. Let $r=\rho_1+\dots+\rho_m$, where $\rho_i\ge0$ is a smooth
+function with support in a small ball around $q_i$ and with $\int_B\rho_i\vol=1$.
+
+\begin{lemma}\label{lem:pairing}
+If the supports of the $\rho_i$ are sufficiently small, then for every nonzero $\Omega\in V$ there is a real one-form $\lambda$ with compact
+support in $B$ such that $d\lambda$ has type $(1,1)$ for $J_0$ and $\int_B r\,G(\Omega)\wedge d\lambda\ne0$.
+\end{lemma}
+
+\begin{proof}
+Let $H_1,\dots,H_4$ be a basis of the real $(1,1)$-forms with constant coefficients in the coordinates $(\zeta,\xi)$, and write
+$H_j=i\partial\dbar\ell_j$ with real quadratic polynomials $\ell_j$. Let $\kappa_1,\dots,\kappa_m\in C_c^\infty(B)$ be real functions with disjoint supports
+such that $\kappa_i=1$ near $q_i$, and suppose that $\kappa_i=1$ near $\supp\rho_i$. The real one-form
+$\lambda_{ij}=\tfrac i2(\dbar-\partial)(\kappa_i\ell_j)$ has compact support in $B$, and $d\lambda_{ij}=i\partial\dbar(\kappa_i\ell_j)$ has type $(1,1)$. It equals
+$H_j$ near $\supp\rho_i$ and vanishes near $\supp\rho_l$ for $l\ne i$. Hence
+\[
+  \int_B r\,G(\Omega)\wedge d\lambda_{ij}=\int_B\rho_i\,G(\Omega)\wedge H_j .
+\]
+These $4m$ numbers define a linear map $V\to\R^{4m}$. When the supports shrink to the points $q_i$, this map converges to the map whose
+components are the values of $G(\Omega)\wedge H_j/\vol$ at $q_i$. The wedge product is a nondegenerate pairing on
+$(1,1)$-forms at a point, so the limit map is injective by the choice of the points. Injectivity is an open condition for linear maps between
+vector spaces of finite dimension.
+\end{proof}
+
+We fix a function $r$ as in Lemma~\ref{lem:pairing}, with supports of the $\rho_i$ so small that $r\in C_c^\infty(B)$, and a ball $B'$ as in Lemma~\ref{lem:hartogs}.
+
+\subsection{End of the proof}
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Suppose that $h^-_{J_\eps}\neq3$ for a sequence of nonzero $\eps$ tending to zero. For these
+$\eps$ the image of the map in Lemma~\ref{lem:hartogs} is strictly larger than $W_0$, so it contains a nonzero element of $V$. Fix a norm on
+$V$. We obtain closed $J_\eps$-anti-invariant forms $\delta=\delta_\eps$ with $\Omega_\delta\in V$ of norm one, and after passing to a
+subsequence $\Omega_\delta$ converges to some $\Omega\in V$ of norm one.
+
+Write $\Omega_\delta=f\,\Omega_0$ on $B$ with $f=f_1+if_2$. On $B\setminus B'$ we have
+$\delta=\re(f\,\Omega_0)=f_1\alpha-f_2\beta$ and $\beta_\eps=\beta$, and $\alpha,\beta_\eps$ are a frame of the anti-invariant
+forms on $B$. Hence
+\[
+  \delta=(f_1+\eps P)\,\alpha-(f_2+\eps Q)\,\beta_\eps\quad\text{on }B,
+\]
+where $P$ and $Q$ are smooth and vanish outside $B'$. Here $\beta_\eps=\beta+\eps\,dr\wedge dv$, and
+$df_1\wedge\alpha-df_2\wedge\beta=0$ because $f\,\Omega_0$ is closed. So the equation $d\delta=0$ becomes
+\begin{equation}\label{eq:PQ}
+  dP\wedge\alpha-dQ\wedge\beta=df_2\wedge dr\wedge dv+\eps\,dQ\wedge dr\wedge dv .
+\end{equation}
+In the flat metric $du^2+dv^2+dx^2+dt^2$ we have the pointwise identity
+\begin{equation}\label{eq:norm}
+  |dP\wedge\alpha-dQ\wedge\beta|^2\vol=(|dP|^2+|dQ|^2)\vol{}-2\,dP\wedge dQ\wedge(du\wedge dv+dx\wedge dt),
+\end{equation}
+and the integral of the last term is zero by Stokes' theorem. The functions $f$ are bounded in $C^1(B')$. So \eqref{eq:PQ} gives
+\[
+  \|dP\|_{L^2}^2+\|dQ\|_{L^2}^2\le C\bigl(1+|\eps|\,\|dQ\|_{L^2}\bigr)^2
+\]
+with a constant $C$ that does not depend on $\eps$. Hence $\|dP\|_{L^2}$ and $\|dQ\|_{L^2}$ are bounded uniformly for small $\eps$.
+
+Let $\lambda$ be a one-form as in Lemma~\ref{lem:pairing} for the limit $\Omega$. Take the wedge product of \eqref{eq:PQ} with $\lambda$ and
+integrate over $B$. The left side gives $-\int_B(P\alpha-Q\beta)\wedge d\lambda=0$, because $d\lambda$ has type $(1,1)$ and $\alpha,\beta$ have type
+$(2,0)+(0,2)$. Integrating by parts in the first term on the right we obtain
+\[
+  0=\int_B r\,df_2\wedge dv\wedge d\lambda+O(\eps)=\int_B r\,G(\Omega_\delta)\wedge d\lambda+O(\eps).
+\]
+In the limit $\int_Br\,G(\Omega)\wedge d\lambda=0$, which contradicts the choice of $\lambda$. So
+$h^-_{J_\eps}=3$ for all sufficiently small $\eps\ne0$, and we choose $\eps_0$ accordingly. For integrable $J$ the number $\hm=2p_g$
+is even, so $J_\eps$ is not integrable for $\eps\neq0$.
+
+If $b_1(M)$ is even, then $J_0$ is compatible with a K\"ahler form \cite[Theorem IV.3.1]{BHPV}. By a result of Donaldson, the almost complex structures that are
+compatible with some symplectic form are an open set in the $C^\infty$ topology \cite{D}, \cite[Theorem 5.4]{DLZ2}. So after making $\eps_0$ smaller, every $J_\eps$
+is compatible with a symplectic form.
+\end{proof}
+
+\begin{remark}
+Relation \eqref{eq:relation} is what keeps the third class. If $\alpha,\beta$ are closed
+anti-invariant forms and $\gamma=u\alpha-v\beta$, then $\gamma$ is closed if and only
+if $du\wedge\alpha=dv\wedge\beta$. The deformation changes $\beta$ by $d(R\,dv)$, which
+has wedge product zero with $dv$.
+\end{remark}
+
+\section{Elliptic surfaces}\label{sec:elliptic}
+
+In this section we prove Theorem~\ref{thm:elliptic}.
+
+\subsection{Change of the modulus}\label{sec:modulus}
+Let $U\subset\C$ be an open set with coordinate $z$, let $\tau=h+ik\colon U\to\HH$ be a smooth map with $h,k$ real, and let $J_\tau$ be the almost complex
+structure on $T^2\times U$ whose $(1,0)$-forms are spanned by $\theta=dx+\tau\,dy$ and $dz$. Let $\sigma$ be a positive area form on $U$. Since
+$\theta\wedge\thb=-2ik\,dx\wedge dy$, the closed form
+\begin{equation}\label{eq:compat}
+  \omega=dx\wedge dy+\sigma=\frac{i}{2k}\,\theta\wedge\thb+\sigma
+\end{equation}
+is positive of type $(1,1)$, so $J_\tau$ is compatible with $\omega$. Moreover $dz$ is closed, and
+\begin{equation}\label{eq:nij}
+  d\theta\wedge\theta\wedge dz
+  = d\tau\wedge dy\wedge dx\wedge dz
+  = -\,dx\wedge dy\wedge\dbar\tau\wedge dz .
+\end{equation}
+By \eqref{eq:int}, $J_\tau$ is integrable if and only if $\tau$ is holomorphic.
+
+\subsection{The direct image of the canonical bundle}
+Let $\pi\colon M\to S$ be an elliptic fibration with
+$\chi(\cO_M)>0$, and let $g$ be the genus of $S$. The sheaf
+\[
+  N=\pi_*K_M
+\]
+is torsion-free, and its rank is one because the general fibre has genus one. So it is a holomorphic line bundle, and
+$H^0(S,N)=H^0(M,K_M)$. Contracting a $(-1)$-curve in a fibre changes none of $N$, $R^1\pi_*\cO_M$ and $\chi(\cO_M)$, so for the next two statements we
+may assume that $\pi$ is relatively minimal. By relative duality \cite[Section III.12]{BHPV}, $R^1\pi_*\cO_M$ is the dual of
+$K_S^{-1}\otimes N$, and $\deg(K_S^{-1}\otimes N)=\chi(\cO_M)$ \cite[Section V.12]{BHPV}, with or without multiple fibres. So
+\begin{equation}\label{eq:deg}
+  \deg N=2g-2+\chi(\cO_M)>2g-2,\qquad p_g(M)=\dim_\C H^0(S,N)=g-1+\chi(\cO_M),
+\end{equation}
+where the second statement follows from Riemann--Roch.
+
+The surface $M$ is K\"ahler. Indeed, $R^1\pi_*\cO_M$ has negative degree and hence no holomorphic sections, so the Leray spectral sequence gives
+$h^1(\cO_M)=h^1(\cO_S)=g$. As $2g\le b_1(M)\le2h^1(\cO_M)$, we get
+$b_1(M)=2g$, and compact complex surfaces with even first Betti number are K\"ahler \cite[Theorem IV.3.1]{BHPV}.
+
+\subsection{A normal form for the K\"ahler form}
+Gross and
+Wilson compute the following normal form for elliptic K3 surfaces near a singular fibre \cite[Lemmas 4.1 and 4.3]{GW}. We include a proof because we need the statement
+over an arbitrary disc.
+
+\begin{lemma}\label{lem:semiflat}
+Let $\pi\colon M\to S$ be an elliptic fibration with $\chi(\cO_M)>0$, let $D\subset S$ be a closed disc, and let $D'\supset D$ be an open disc
+without critical values and with a holomorphic coordinate $z$. There are a holomorphic
+section over $D'$, with fibre coordinates $x,y$ as in the introduction, and a
+K\"ahler form $\omega$ on $M$ such that
+$\omega=dx\wedge dy+\pi^*\sigma$ on $\pi^{-1}(D)$ for a positive area form $\sigma$ on $D$.
+\end{lemma}
+
+\begin{proof}
+The obstruction to a holomorphic
+section over $D'$ lies in $H^1(D',\mathcal A)$, where $\mathcal A$ is the sheaf of fibrewise translations, a quotient of a line bundle by a
+local system of rank two. This group is zero because $D'$ is Stein and contractible. Choose a section, let
+$x,y$ and $\tau_0=h+ik$ be the corresponding coordinates and modulus, and put $\theta=dx+\tau_0\,dy$. Let $\omega_0$ be a K\"ahler form on $M$, scaled so that the
+fibres have area one.
+
+The form $\omega_0-dx\wedge dy$ is closed, real and of type $(1,1)$, and its integral
+over each fibre is zero. So on $\pi^{-1}(D')$ it equals $d\lambda$ for a real one-form
+$\lambda$. Let $\mu=p\,d\zb+q\,\thb$ be the $(0,1)$-part of $\lambda$. Then $\dbar\mu=0$.
+Let $\bar X$ be the vertical vector field with $\thb(\bar X)=1$ and $\theta(\bar X)=0$. On
+each fibre it is a $\dbar$-operator with constant coefficients, so there is a
+unique function $f$ with mean zero on each fibre such that $\bar Xf=q-q_0$, where
+$q_0(z)$ is the fibre mean of $q$, and $f$ is smooth. After replacing $\mu$ by $\mu-\dbar f$ we have
+$q=q_0(z)$. From $dy=(\theta-\thb)/(2ik)$ we obtain
+\[
+  \dbar\thb=-\frac{\overline{\tau_0'}}{2ik}\,d\zb\wedge\thb=\frac{k_{\zb}}{k}\,d\zb\wedge\thb,
+  \qquad
+  0=\dbar\mu=\Bigl(-\bar Xp+(q_0)_{\zb}+q_0\frac{k_{\zb}}{k}\Bigr)d\zb\wedge\thb .
+\]
+So $\bar Xp$ is constant on each fibre. Its fibre mean is zero, so
+$\bar Xp=0$ and $p=p(z)$. Moreover $(kq_0)_{\zb}=0$, so $c:=kq_0$ is holomorphic. Since
+$p(z)\,d\zb=\dbar P$ for a function $P(z)$, the original form satisfies
+$\mu=\dbar(f+P)+\tfrac ck\thb$. Hence, with $w=2\im(f+P)$,
+\[
+  \omega_0-dx\wedge dy=d(\mu+\bar\mu)=i\partial\dbar w+d\lambda_1\wedge dx+d\lambda_2\wedge dy,
+  \qquad \lambda_1=\frac{2\re c}{k},\quad \lambda_2=\frac{2\re(c\bar\tau_0)}{k}.
+\]
+Let $x'=x+\lambda_2$ and $y'=y-\lambda_1$. Then $\lambda_2-\tau_0\lambda_1=-2ic$ is holomorphic, so $x',y'$ are
+the flat coordinates for another holomorphic section, with the same modulus $\tau_0$, and
+\[
+  \omega_0=dx'\wedge dy'+d\lambda_2\wedge d\lambda_1+i\partial\dbar w .
+\]
+
+Let $\psi\colon S\to[0,1]$ be a smooth function with compact support in $D'$ that equals one near $D$.
+Let $\sigma_0$ be a positive area form on $S$ and
+\[
+  \omega=\omega_0-i\partial\dbar(\psi w)+C\,\pi^*\sigma_0 .
+\]
+This is a closed real $(1,1)$-form. Its restriction to the fibre over $z\in D'$ is that of
+$(1-\psi)\,\omega_0+\psi\,dx'\wedge dy'$, which is positive. Since $\pi$ is a submersion
+over the compact set $\supp\psi$, the form $\omega$ is positive there for large $C$, and
+elsewhere $\omega=\omega_0+C\pi^*\sigma_0$ is positive as well. Over $D$ we have
+$\omega=dx'\wedge dy'+d\lambda_2\wedge d\lambda_1+C\pi^*\sigma_0$, where $d\lambda_2\wedge d\lambda_1+C\sigma_0$ is a positive area form for
+large $C$.
+\end{proof}
+
+\subsection{Proof of the theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:elliptic}]
+Choose $x,y$, $\tau_0$ and $\omega$ as in Lemma~\ref{lem:semiflat}. Let $\tau\colon D\to\HH$ be
+smooth and equal to $\tau_0$ near $\partial D$, and extend it by $\tau_0$ to a neighbourhood of $D$. Outside $\pi^{-1}(D)$ the structure
+$J_\tau$ is the given complex structure and $\omega$ is a K\"ahler form for it. Over
+$D$, \eqref{eq:compat} shows that $J_\tau$ is compatible with
+$\omega=dx\wedge dy+\pi^*\sigma$. This proves (a). By \eqref{eq:nij}, $J_\tau$ is integrable if
+and only if $\tau$ is holomorphic on $D$. As $\tau=\tau_0$ near $\partial D$, this
+means that $\tau=\tau_0$, which proves (c).
+
+For (b), let $s$ be a smooth section of the line bundle $N$. We assign to it a $(2,0)$-form $\Phi(s)$ for
+$J_\tau$. Let $e$ be a holomorphic frame of $N$ over an open set $U\subset S$. By definition, $e$ is a holomorphic two-form on $\pi^{-1}(U)$.
+If $U$ does not meet $D$, or if $\tau=\tau_0$ on $U\cap D$, let
+$\Phi(fe)=(f\circ\pi)\,e$. This does not depend on the frame. Near $D$, a frame of $N$ is given by the form
+$e_0=(dx+\tau_0\,dy)\wedge dz=d(x+\tau_0y)\wedge dz$, which has no zeros, and we let
+\[
+  \Phi(\varphi e_0)=\varphi\,(dx+\tau\,dy)\wedge dz .
+\]
+The two definitions agree where $\tau=\tau_0$, so $\Phi(s)$ is a smooth form on $M$. Over the
+complement of the critical values a frame $e$ has no zeros, because $K_M$ is trivial on each smooth fibre and $e$ would be divisible by a
+local coordinate of $S$ if it vanished on one. So if $\Phi(s)=0$, then $s$ vanishes outside a finite set, and hence $s=0$.
+
+We claim that $\re\Phi(s)$ is closed if and only if $\cD s=0$, where $\cD$ is the operator from
+sections of $N$ to $N$-valued $(0,1)$-forms given by
+$\cD s=\dbar_Ns$ outside $D$ and
+\begin{equation}\label{eq:vekua}
+  \cD(\varphi e_0)=\Bigl(\varphi_{\zb}+\frac{\im(\varphi\,\tau_{\zb})}{\im\tau}\Bigr)d\zb\otimes e_0
+\end{equation}
+over $D$. Where $\tau=\tau_0$, the form $\re\Phi(s)$ is closed if and only if $\Phi(s)$ is holomorphic, that is, $\dbar_Ns=0$. Over $D$ we have $\re\Phi(\varphi e_0)=dx\wedge a+dy\wedge b$ with $a=\re(\varphi\,dz)$ and
+$b=\re(\tau\varphi\,dz)$, and
+\begin{equation}\label{eq:closed}
+  da=-2\im(\varphi_{\zb})\,\nu,\qquad
+  db=-2\im(\tau\varphi_{\zb}+\varphi\,\tau_{\zb})\,\nu,
+\end{equation}
+where $\nu=\tfrac i2dz\wedge d\zb$. So $da=0$ if and only if $\varphi_{\zb}$ is real, and then $\im(\tau\varphi_{\zb})=\im(\tau)\,\varphi_{\zb}$, so that $db=0$ if and only if
+$\varphi_{\zb}=-\im(\varphi\tau_{\zb})/\im\tau$. This proves the claim.
+
+The operator $\cD-\dbar_N$ is real-linear, smooth and of order zero. So $\cD$ is
+elliptic, and on Sobolev completions it is a compact perturbation of
+$\dbar_N$. The real Fredholm index is therefore the same:
+\begin{equation}\label{eq:index}
+  \dim_\R\ker\cD\ \ge\ \operatorname{ind}_\R\cD=2(\deg N+1-g)=2p_g(M).
+\end{equation}
+Elements of $\ker\cD$ are smooth, and $s\mapsto\re\Phi(s)$ is an injective linear map from
+$\ker\cD$ to closed $J_\tau$-anti-invariant forms. By Lemma~\ref{lem:bounds}(a),
+$h^-_{J_\tau}\ge2p_g(M)$. Since $M$ is K\"ahler, $b^+(M)=2p_g(M)+1$. By (a) and
+Lemma~\ref{lem:bounds}(b), $h^-_{J_\tau}\le b^+(M)-1=2p_g(M)$.
+\end{proof}
+
+\begin{remark}
+Equality holds in \eqref{eq:index}, so $\cD$ is surjective. This is also a case of
+the automatic transversality theorem for real-linear Cauchy--Riemann operators on
+line bundles of degree larger than $2g-2$ \cite{HLS}. For $T^2\times S$ the
+corresponding bundle is $K_S$, of degree $2g-2$. There the index is $2g-2$, two less than the dimension $2g$
+of the kernel, which is computed in \cite[Theorem A]{B}.
+\end{remark}
+
+\begin{remark}
+The proof uses the condition $\chi(\cO_M)>0$ only to show that $R^1\pi_*\cO_M$ has no nonzero holomorphic sections. This also holds if $\chi(\cO_M)=0$ and the
+line bundle $R^1\pi_*\cO_M$, which then has degree zero, is not trivial. So Theorem~\ref{thm:elliptic} holds in this case as well, with
+$p_g(M)=g-1$. If $\pi$ has no multiple fibres and $M$ is minimal, then $M$ is a torus bundle, and in this case (b) is contained in \cite[Theorem B]{B}.
+\end{remark}
+
+\begin{remark}
+Chen and Zhang \cite{CZ1} study the complex dimension $P_1(M,J)$ of the space of $(2,0)$-forms $\Omega$ for which the $(2,1)$-part of $d\Omega$ is zero.
+In Theorem~\ref{thm:elliptic} we have $P_1(M,J_\tau)=p_g(M)$, and hence $\hm=2P_1$ for all $\tau$. The argument is that of Chen and Zhang \cite[Section 6.3]{CZ1} and
+Borsotti \cite[Theorem C]{B} for torus bundles, where the line bundle $N'$ below is $K_S$ twisted by a line bundle of degree zero. Over $D$ write
+$\Omega=\varphi\,\theta\wedge dz$ with $\theta=dx+\tau\,dy$. From $dy=(\theta-\thb)/(2i\im\tau)$ we see that the $(2,1)$-part of $d\Omega$ vanishes if and only if $\varphi$ is
+holomorphic, and hence constant, on the fibres, and
+\[
+  \varphi_{\zb}+\frac{\tau_{\zb}}{2i\im\tau}\,\varphi=0 .
+\]
+This is a Cauchy--Riemann equation with a complex-linear term of order zero. So the space in question is $H^0(S,N')$ for a holomorphic line bundle $N'$ of
+the same degree as $N$, and since $\deg N>2g-2$, its dimension is $\deg N+1-g=p_g(M)$. On torus bundles $\hm$ and $2P_1$ can differ
+\cite[Theorem D]{B}.
+\end{remark}
+
+\begin{remark}
+If $\tau_\eps\to\tau_0$ smoothly, with $\tau_\eps\ne\tau_0$ and $\tau_\eps=\tau_0$ near $\partial D$, then $J_{\tau_\eps}$ converges to the given complex structure.
+So this structure is a $C^\infty$ limit of nonintegrable structures with the same maximal
+$\hm$, all compatible with the same $\omega$. There is no contradiction with the theorem of Tan, Wang and Zhou that $\hm=0$ for generic $J$ compatible with $\omega$ \cite{TWZ}.
+\end{remark}
+
+\begin{proof}[Proof of the statements in Example~\ref{ex:En}]
+Let $c\colon E(n)\to\CP^1\times\CP^1$ be the covering. Its branch curve is
+smooth and ample, so $E(n)$ is a smooth projective surface, and it is simply connected \cite[Section 7.3]{GS}. We have
+$K_{E(n)}=c^*\cO(-2+2,-2+n)=c^*\cO(0,n-2)$ and
+$c_*\cO=\cO\oplus\cO(-2,-n)$. Hence $p_g=n-1$, $h^1(\cO)=0$ and $\chi(\cO)=n$. A general fibre of the
+second projection is a double cover of $\CP^1$ branched at four points.
+\end{proof}
+
+\section{Remarks and questions}\label{sec:questions}
+
+\begin{remark}
+By \cite[Theorem 1.1]{DLZ2}, a nonintegrable $J$ with $\hm\ge3$ has no
+compatible Riemannian metric in common with an integrable structure of the
+same orientation. So the structures with $\hm\ge3$ found here do not come from the construction in \cite[Section 3]{DLZ2}, which gives
+nonintegrable structures with $\hm=2$ on complex tori and K3 surfaces.
+\end{remark}
+
+\begin{remark}
+The first version of arXiv:1307.1513, by Tan, Wang, Zhang and Zhu, stated that $\hm$ is the same for all $J$ compatible with a given symplectic
+form. This would give nonintegrable structures with $\hm=b^+-1$ on every K\"ahler surface. The authors withdrew the
+paper because this statement is incorrect. It contradicts the theorem of \cite{TWZ} quoted above if $p_g>0$. The examples given here do not use it.
+\end{remark}
+
+\begin{remark}
+The zero set of a nonzero closed anti-invariant form supports a $J$-holomorphic curve in the
+canonical class \cite{BZ}. In Theorem~\ref{thm:elliptic} every closed anti-invariant form is $\re\Phi(s)$ with $\cD s=0$, because the dimensions agree. By the similarity principle
+the zeros of $s$ are isolated, so the curve lies in a finite union of fibres.
+\end{remark}
+
+On an elliptic surface with $\chi(\cO_M)>0$ and $p_g\ge2$, Theorems \ref{thm:local} and \ref{thm:elliptic} give the smallest and the largest number in the
+range from $3$ to $b^+-1$. We do not know what happens in between.
+
+\begin{question}
+Let $M$ be a compact K\"ahler surface with $p_g(M)\ge2$. Which of the numbers $3,4,\dots,2p_g(M)$ are the values of $\hm$ for
+nonintegrable almost K\"ahler structures on $M$ that induce the given orientation?
+\end{question}
+
+By Theorem~\ref{thm:local}, the number $3$ is one of them. The known nonintegrable almost K\"ahler structures with $\hm=b^+-1\ge3$ all come with a
+pseudoholomorphic fibration whose general fibre is a torus, and their closed anti-invariant forms are determined by data on the base. We do not know whether this is necessary. In particular,
+we ask the following.
+
+\begin{question}
+Let $M$ be a minimal complex surface of general type with $p_g(M)\ge2$. Does $M$ carry a nonintegrable
+almost K\"ahler structure, inducing the given orientation, with $\hm=b^+(M)-1$?
+\end{question}
+
+\section*{Verification files}
+The archive that accompanies this paper contains three programs. The first checks the local identities in
+Sections \ref{sec:local} and \ref{sec:elliptic} symbolically. The second solves the equation $d\delta=0$ of Section~\ref{sec:local} at a point order by order, for random
+polynomials $R$, and finds that only $\alpha$, $\beta_\eps$ and $\gamma_\eps$ survive. The third discretises \eqref{eq:vekua} over $\CP^1$ for $\chi(\cO_M)=1,\dots,5$ and finds $2p_g$
+solutions. The proofs do
+not depend on these computations.
+
+\section*{Use of AI tools}
+The author directed the research and used generative AI tools throughout. OpenAI Codex
+assisted with the construction, the checks and the text of version 1. For this version,
+Claude Opus 5.6 (Anthropic), used through Claude Code, found Theorem~\ref{thm:elliptic} and the general form of Theorem~\ref{thm:local}, wrote
+the proofs, the programs and the text, and searched the literature. Separate Claude agents, two of which were given
+only the statements, checked the results. The author takes responsibility for the content. The paper has not been peer reviewed.
+
+\begin{thebibliography}{99}
+
+\bibitem{BHPV} W. P. Barth, K. Hulek, C. A. M. Peters and A. Van de Ven,
+\emph{Compact complex surfaces}, 2nd ed., Ergeb. Math. Grenzgeb. (3) 4, Springer, Berlin, 2004.
+
+\bibitem{B} J. Borsotti, \emph{Maximal anti-invariant cohomology and canonical rings of almost complex four-manifolds},
+preprint, December 28, 2026. \url{https://doi.org/10.13140/RG.2.2.31389.35040}.
+
+\bibitem{BZ} L. Bonthrone and W. Zhang, \emph{$J$-holomorphic curves from closed
+$J$-anti-invariant forms}, Comm. Anal. Geom. 30 (2022), 1196--1226. arXiv:1808.09356.
+
+\bibitem{CZ1} H. Chen and W. Zhang, \emph{Kodaira dimensions of almost complex manifolds I},
+Amer. J. Math. 145 (2023), 477--514. arXiv:1808.00885.
+
+\bibitem{CZ2} H. Chen and W. Zhang, \emph{Kodaira dimensions of almost complex manifolds II},
+Comm. Anal. Geom. 32 (2024), 751--790. arXiv:2004.12825.
+
+\bibitem{D} S. K. Donaldson, \emph{Two-forms on four-manifolds and elliptic equations}, in:
+Inspired by S. S. Chern, Nankai Tracts Math. 11, World Sci. Publ., Hackensack, NJ, 2006, pp. 153--172.
+
+\bibitem{DLZ1} T. Draghici, T.-J. Li and W. Zhang, \emph{Symplectic forms and cohomology
+decomposition of almost complex four-manifolds}, Int. Math. Res. Not. IMRN 2010, 1--17. arXiv:0812.3680.
+
+\bibitem{DLZ2} T. Draghici, T.-J. Li and W. Zhang, \emph{On the $J$-anti-invariant cohomology of
+almost complex 4-manifolds}, Q. J. Math. 64 (2013), 83--111. arXiv:1104.2511.
+
+\bibitem{GS} R. E. Gompf and A. I. Stipsicz, \emph{4-manifolds and Kirby calculus}, Grad. Stud. Math. 20,
+Amer. Math. Soc., Providence, RI, 1999.
+
+\bibitem{GW} M. Gross and P. M. H. Wilson, \emph{Large complex structure limits of K3 surfaces},
+J. Differential Geom. 55 (2000), 475--546.
+
+\bibitem{HT} R. Hind and A. Tomassini, \emph{On the anti-invariant cohomology of almost complex
+manifolds}, J. Geom. Anal. 31 (2021), 4906--4922. arXiv:1908.03016.
+
+\bibitem{HLS} H. Hofer, V. Lizan and J.-C. Sikorav, \emph{On genericity for holomorphic curves in
+four-dimensional almost-complex manifolds}, J. Geom. Anal. 7 (1997), 149--159.
+
+\bibitem{K1} A. Kriebel, \emph{Three anti-invariant classes on a nonintegrable four-manifold}, version 1.0 of this paper, Zenodo, October 16, 2026.
+\url{https://doi.org/10.5281/zenodo.23422055}.
+
+\bibitem{LU} M. Lejmi and M. Upmeier, \emph{An integrability theorem for almost-K\"ahler structures
+using $J$-anti-invariant two-forms on four-manifolds}, arXiv:1507.00282, withdrawn by the authors because of a sign error in the proof of Proposition 14.
+
+\bibitem{LZ} T.-J. Li and W. Zhang, \emph{Comparing tamed and compatible symplectic cones and
+cohomological properties of almost complex manifolds}, Comm. Anal. Geom. 17 (2009), 651--683.
+
+\bibitem{TWZ} Q. Tan, H. Wang and J. Zhou, \emph{A note on the deformations of almost complex structures on closed
+four-manifolds}, J. Geom. Anal. 27 (2017), 2700--2724. arXiv:1411.4103.
+
+\bibitem{TWZZ} Q. Tan, H. Wang, Y. Zhang and P. Zhu, \emph{On cohomology of almost complex
+4-manifolds}, J. Geom. Anal. 25 (2015), 1431--1443.
+
+\end{thebibliography}
+
+\end{document}
