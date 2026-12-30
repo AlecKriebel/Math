@@ -111,7 +111,7 @@ https://doi.org/10.5281/zenodo.23204176. Times are EST on 30 December 2026.
   metadata file is now df97ca79...
 - Zenodo was not contacted. Nothing was posted, committed or pushed.
 
-## Checkpoint 9, 18:05 to 18:15. Version 2 published
+## Checkpoint 9, 18:05 to 18:07. Version 2 published
 
 - Alec approved the posting plan. Version 2 was published on Zenodo at 23:05 UTC as
   record 25814470, https://doi.org/10.5281/zenodo.25814470. The deposit tool verified the metadata and both files, and the
@@ -122,3 +122,24 @@ https://doi.org/10.5281/zenodo.23204176. Times are EST on 30 December 2026.
   gave the same result. The draft was discarded; the public version 1 record is unchanged.
 - The version 1 folder on GitHub now has a README with the correction, and notes at the top
   of the files that state the theorem.
+
+## Checkpoint 10, 18:10. Public pages checked. 90% of the posting plan
+
+- Downloaded without signing in: `paper.pdf` and `source-and-verification.zip` match the
+  local files (SHA-256). One earlier download of the archive gave a different hash; a second
+  download and Zenodo's own checksum both match, so that was a failed download.
+- The version 1 record is unchanged, and Zenodo no longer marks it as the latest version.
+- GitHub commit `b8ed01c9d`. The tracking sheet was updated and read back.
+- https://aleckriebel.com/research/mixed-k3-moduli-hodge-classes/ still states the old
+  theorem as proved. Not changed.
+- Open: the version 1 notice and that page.
+
+## Checkpoint 11, 18:20. Version 1 marked as superseded. 95% of the posting plan
+
+- Alec chose Zenodo's website editor for the version 1 notice, and signed in. The website's
+  draft kept both identifiers, unlike the draft made by the deposit tool.
+- Published at about 18:18: "[Superseded]" before the title, and the notice above the old
+  description. Compared with the public record from before: only the title and the
+  description changed. The old description, both files, the DOI and the OAI identifier are
+  the same. DataCite shows the new title.
+- Open: https://aleckriebel.com/research/mixed-k3-moduli-hodge-classes/.
