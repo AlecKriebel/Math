@@ -1,0 +1,609 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Rational Hodge classes on mixed products of K3 moduli spaces: a conditional transfer from products of K3 surfaces},pdfauthor={Alec Kriebel},pdfsubject={Version 2, corrected and conditional. Rational Hodge conjecture; K3 surfaces; moduli spaces}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\CH}{\operatorname{CH}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Br}{\operatorname{Br}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\HC}{\mathrm{A}}
+\title{Rational Hodge classes on mixed products of K3 moduli spaces:\\
+a conditional transfer from products of K3 surfaces}
+\author{Alec Kriebel\thanks{ORCID: \href{https://orcid.org/0009-0001-9320-500X}{0009-0001-9320-500X}.}}
+\date{Version 2 (corrected), December 30, 2026\\ {\small Version 1: October 6, 2026}}
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\begin{minipage}{0.95\textwidth}
+\small\textbf{Correction notice, December 30, 2026.}
+Version 1 of this note stated its main theorem as proved. It is not proved.
+The argument used OpenAI's manuscript \emph{The rational Hodge conjecture for
+products of K3 surfaces} \cite{OpenAIMixed}, which OpenAI has withdrawn. The
+notice that replaced it says ``Withdrawn on October 6, 2026'' and explains
+that the gap leaves the claimed theorem ``unproved''; the repository's history
+lists the withdrawal under October 7, 2026. The cause is a sign error in
+\emph{Algebraicity of Weil classes on split abelian eightfolds}
+\cite{OpenAIEightfolds}. The construction containing it was used in the
+products manuscript and in
+\emph{Algebraicity of Kuga--Satake Correspondences for K3 Surfaces}
+\cite{OpenAIKS}, which version 1 cited as well. All three manuscripts are
+withdrawn. We found no repaired or replacement proof as of December 30, 2026.
+The theorem is therefore stated here with the missing input as a hypothesis,
+and nothing below uses the withdrawn manuscripts.
+\end{minipage}}
+\end{center}
+
+\begin{abstract}
+Let $X$ be a finite product of smooth projective moduli spaces $M_i$ of stable
+sheaves, stable twisted sheaves or Bridgeland-stable objects on complex
+projective K3 surfaces $S_i$. We show that the rational Hodge conjecture for
+$X$ follows from the rational Hodge conjecture for products of the surfaces
+$S_i$. The result is conditional, because that hypothesis is not known in
+general. We give an explicit sufficient condition: for codimension $p$ on $X$
+it is enough that the rational Hodge classes in
+$\bigotimes_i T(S_i)^{\otimes a_i}$ are algebraic on $\prod_i S_i^{a_i}$
+whenever $a_i\le\frac12\dim M_i$ and $\sum_i a_i\le\min(p,\dim X-p)$, where
+$T(S_i)$ is the transcendental part of $H^2(S_i,\Q)$. We also list cases in
+which published theorems supply this input. The transfer itself is due in
+substance to Arapura, B\"ulles, and Fu, Laterveer and Vial; only the
+codimension-by-codimension form of the hypothesis is added here.
+\end{abstract}
+
+\section{The conditional statement}
+
+For a smooth projective complex variety $X$ write
+$\Hdg^p(X)=H^{2p}(X,\Q)\cap H^{p,p}(X)$. The rational Hodge conjecture for $X$
+in codimension $p$ says that $\cl\colon\CH^p(X)_\Q\to\Hdg^p(X)$ is surjective.
+We call a rational cohomology class \emph{algebraic} if it lies in the image of
+$\cl$. All Chow groups and correspondences have rational coefficients.
+
+For a projective K3 surface $S$ put
+\[
+ C(S)=H^0(S,\Q)\oplus\NS(S)_\Q\oplus H^4(S,\Q),\qquad
+ T(S)=\NS(S)_\Q^{\perp}\subset H^2(S,\Q),
+\]
+so that $H^*(S,\Q)=C(S)\oplus T(S)$. Every class in $C(S)$ is algebraic.
+Moreover $T(S)$ is the smallest rational Hodge substructure of $H^2(S,\Q)$
+whose complexification contains $H^{2,0}(S)$ \cite[Lemma~3.12]{ArapuraHodge}.
+Since $h^{2,0}(S)=1$ and $T(S)$ is polarized, it follows that $T(S)$ is
+irreducible.
+
+Fix projective K3 surfaces $S_1,\dots,S_r$, not necessarily distinct. For
+$a=(a_1,\dots,a_r)$ with integers $a_i\ge0$ put $|a|=\sum_i a_i$ and
+\[
+ S^a=\prod_i S_i^{a_i},\qquad
+ T^a=\bigotimes_i T(S_i)^{\otimes a_i}\subset H^{2|a|}(S^a,\Q).
+\]
+Our hypothesis concerns the following statement.
+\begin{itemize}
+\item[$\HC(a)$:] every class in $T^a\cap H^{|a|,|a|}(S^a)$ is algebraic on
+$S^a$.
+\end{itemize}
+Since $\dim S^a=2|a|$, this is part of the rational Hodge conjecture for $S^a$
+in the middle codimension $|a|$. It holds trivially for $|a|\le1$: for
+$|a|=0$ the variety is a point, and $T(S)\cap H^{1,1}(S)=0$ by the Lefschetz
+$(1,1)$ theorem.
+
+\begin{theorem}[conditional]\label{thm:moduli}
+Let $\alpha_i\in\Br(S_i)$, and let $M_i$ be a smooth projective moduli space of
+Gieseker-stable $\alpha_i$-twisted sheaves on $S_i$, or a smooth projective
+moduli space of $\sigma_i$-stable objects in $D^b(S_i,\alpha_i)$ for a generic
+stability condition $\sigma_i$, as in \cite[Theorem~0.1]{Bulles}, in each case
+with fixed Mukai vector $v_i$. Assume that
+all $M_i$ are nonempty, let $X=\prod_iM_i$, and let $0\le p\le\dim X$. If
+\begin{equation}\label{eq:range}
+ \HC(a)\text{ holds for all }a\text{ with }a_i\le\tfrac12\dim M_i\ (1\le i\le r)
+ \text{ and } |a|\le\min(p,\dim X-p),
+\end{equation}
+then the rational Hodge conjecture holds for $X$ in codimension $p$.
+\end{theorem}
+
+\begin{corollary}[conditional]\label{cor:all}
+If the rational Hodge conjecture holds for $\prod_iS_i^{a_i}$ in codimension
+$\sum_ia_i$ whenever $0\le a_i\le\frac12\dim M_i$, then it holds for
+$X=\prod_iM_i$ in every codimension. In particular, if the rational Hodge
+conjecture holds for all finite products of projective K3 surfaces, then it
+holds for all products $X$ as in Theorem~\ref{thm:moduli}, including all finite
+products of Hilbert schemes $S_i^{[n_i]}$, $n_i\ge0$.
+\end{corollary}
+
+The last sentence, without its hypothesis, was Theorem~1 of version~1.
+The hypothesis cannot be dropped from the argument: since $S^{[1]}=S$, the
+rational Hodge conjecture for all products of moduli spaces over
+$S_1,\dots,S_r$, with any number of factors over each $S_i$, contains the rational Hodge conjecture for all products
+$\prod_iS_i^{a_i}$. By Theorem~\ref{thm:moduli}, both are equivalent to
+$\HC(a)$ for all $a$. For one fixed $X$, condition \eqref{eq:range} is
+sufficient, but we do not claim that it is necessary.
+
+The polarization and the Mukai vector (the twisted one if $\alpha_i\ne0$) are part
+of each moduli problem. So $M_i$ has pure dimension $v_i^2+2$, and genericity of
+$\sigma_i$ is relative to $v_i$. Smoothness and projectivity of $M_i$ are
+assumptions. We make no claim
+about singular moduli spaces, arbitrary deformations of $K3^{[n]}$ type,
+moduli spaces on abelian surfaces, or the integral or generalized Hodge
+conjecture.
+
+\section{Relation to earlier work}\label{sec:earlier}
+
+Arapura proved transfers of this kind, conditional on the Hodge conjecture for
+powers of a surface: for $S^{[n]}$, assuming it for $S^k$ with $k\le n$
+\cite[Theorem~5.4]{ArapuraHodge}; for projective moduli spaces of torsion-free
+sheaves on a K3 surface when all semistable sheaves are stable, assuming it for
+all powers \cite[Theorem~5.7(3)]{ArapuraHodge}; and in general, for every
+variety motivated by $Y$, assuming it for $Y$ and all its powers
+\cite[Lemma~4.2, Theorems~7.4 and~7.8]{ArapuraMotivation}. In
+\cite{ArapuraMotivation} the variety $Y$ may be reducible, so
+$Y=S_1\sqcup\dots\sqcup S_r$ already covers products over different surfaces.
+He also obtained unconditional results for $S^{[n]}$ and for these moduli spaces
+of sheaves, for instance when $S$ is a Kummer surface or has Picard number at
+least $19$ \cite[Proposition~3.14, Corollaries~5.5 and~5.8]{ArapuraHodge}.
+
+B\"ulles proved that the Chow motive of each $M_i$ above of positive dimension
+is a direct summand of a finite sum of twists of motives of powers $S_i^k$ with
+$1\le k\le\dim M_i$ \cite[Theorem~0.1]{Bulles}, which includes the twisted and
+Bridgeland cases. Together, \cite[Lemma~4.2]{ArapuraMotivation} and
+\cite[Theorem~0.1]{Bulles} give the last sentence of Corollary~\ref{cor:all}
+at once. Floccari, Fu and Zhang extended the decomposition of the diagonal behind
+B\"ulles' theorem to stable loci \cite[Proposition~3.2]{FloccariFuZhang}. For primitive $v_i$ and $v_i$-generic $\sigma_i$, Fu, Laterveer and Vial
+sharpened this to the single power $k=\frac12\dim M_i$
+\cite[Theorem~1.1]{FuLaterveerVial}. In that case the first sentence of
+Corollary~\ref{cor:all} follows from their theorem by the usual argument for direct
+summands, together with the splitting $H^*(S)=C(S)\oplus T(S)$ recalled above.
+
+What Theorem~\ref{thm:moduli} adds is bookkeeping: the hypothesis is stated for
+each codimension $p$ separately, with at most $\min(p,\dim X-p)$ factors. That
+only tensor products of transcendental parts matter is well known; for powers of
+one surface see \cite[Lemma~1.2]{Varesco} and the proof of
+\cite[Theorem~3.16]{ArapuraHodge}. The idea of
+bounding the number of factors by the codimension is already in the proof of
+Arapura's Proposition~4.6 \cite{ArapuraHodge}. We claim no new case of the Hodge
+conjecture.
+
+An unrefereed OpenAI manuscript that has not been withdrawn as of the date
+above applies the same reduction to products of copies of one moduli space over
+a K3 surface whose transcendental part embeds in a certain quadratic space
+\cite[Corollary~9.5]{OpenAIQuadratic}. We do not use it. In a preprint, Floccari and
+Fu use the same reduction for varieties of $K3^{[n]}$ type and obtain the Hodge
+conjecture for many mixed products of them, without a hypothesis of the kind above
+\cite[Theorem~13.2, Corollary~13.4]{FloccariFu}; see the end of
+Section~\ref{sec:known}. Version~1 also said
+that \cite{OpenAIKS} removes the restriction on the surface; that remark falls
+with \cite{OpenAIKS}. Lekili and Sheridan analyse the error in the withdrawn
+manuscripts; they write that it was apparently first pointed out by Nathan
+Humphrey \cite{LekiliSheridan}.
+
+\section{Proof of the theorem}
+
+A correspondence $A\in\CH^s(V\times V')$ acts on cohomology by
+$A_*z=\pr_{V'*}(\pr_V^*z\cup\cl(A))$. This is a morphism of Hodge structures up
+to a Tate twist, it maps $H^{2c}(V)$ to $H^{2(c+s-\dim V)}(V')$, and it
+preserves algebraic classes.
+
+\begin{lemma}\label{lem:T}
+Let $S$ be a projective K3 surface, $P$ a smooth projective variety and
+$\beta\in\CH^j(S\times P)$. If $\beta_*$ is not zero on $T(S)$, then
+$\beta_*T(S)\subset H^{2c}(P,\Q)$ with $c=j-1\ge1$.
+\end{lemma}
+\begin{proof}
+The map $\beta_*$ sends $T(S)\subset H^2(S,\Q)$ to $H^{2(j-1)}(P,\Q)$, and
+$T(S)^{2,0}$ to $H^{j,j-2}(P)$. If $j\le1$, the latter group is zero, so the
+kernel of $\beta_*|_{T(S)}$ is a nonzero Hodge substructure of the irreducible
+Hodge structure $T(S)$, and $\beta_*|_{T(S)}=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:diagonal}
+Let $M$ be one of the moduli spaces in Theorem~\ref{thm:moduli}, over the K3
+surface $S$, with $m=\dim M>0$. There are finitely many homogeneous
+correspondences $A_\nu\in\CH^*(M\times S^{k_\nu})$ and
+$B_\nu\in\CH^*(S^{k_\nu}\times M)$, with $k_\nu\geq1$, such that
+$\sum_\nu B_\nu\circ A_\nu=[\Delta_M]$ in $\CH^m(M\times M)_\Q$, every
+$B_\nu\circ A_\nu$ has codimension $m$, and the following holds for every
+integer $p\ge0$. If
+$u_1,\dots,u_{k_\nu}$ are homogeneous classes, each in $T(S)$ or in $C(S)$, and
+more than $p$ of them lie in $T(S)$, then
+$B_{\nu*}(u_1\otimes\dots\otimes u_{k_\nu})$ has no component in
+$H^{2p}(M,\Q)$.
+\end{lemma}
+\begin{proof}
+This is B\"ulles' argument \cite[proof of Theorem~0.1 and Remark~2.1]{Bulles}.
+For stable objects in $D^b(S,\alpha)$ and with a universal family, the formula for the
+diagonal and its decomposition through powers of $S$ are
+\cite[Theorem~3.1 and Proposition~3.2]{FloccariFuZhang}. We write the argument out to
+cover the case without a universal family and to obtain the last claim.
+
+\emph{The class of the diagonal.} There is a projective bundle $\pi\colon P\to M$,
+in general a Brauer--Severi variety, with fibres $\PP^{e}$, such that a universal
+object $U$ exists on $P\times S$, twisted by $\alpha$ along $S$. Such a $P$ splits
+the class that obstructs the existence of a universal object on $M\times S$, which
+lies in $\Br(M)$ because $M$ is smooth and projective;
+see \cite[Section~3]{Markman} for the construction with sheaves and
+\cite[p.~4]{MarianZhao} for stable objects. If
+$M$ is a fine moduli space, take $P=M$. Let $U_1,U_2$ be the pullbacks of $U$ to
+$P\times P\times S$, let $q$ be the projection to $P\times P$, and put
+$W=Rq_*R\mathcal Hom(U_1,U_2)[1]$. Then
+\begin{equation}\label{eq:cm}
+ c_m(W)=[P\times_MP]=(\pi\times\pi)^*[\Delta_M]\in\CH^m(P\times P)_\Q .
+\end{equation}
+This follows from \cite[Lemma~4]{Markman} once its hypotheses are checked. Let
+$x\in P\times P$ correspond to the stable objects $F_1,F_2$. The derived
+restriction of $W$ to $x$ is $R\!\Hom(F_1,F_2)[1]$. We have
+$\operatorname{Ext}^i(F_1,F_2)=0$ for $i<0$, because $F_1$ and $F_2$ are sheaves or
+stable of the same phase, and then for $i>2$ by Serre duality. So $W$ is
+isomorphic to a complex of vector bundles $V_{-1}\to V_0\to V_1$, and its rank is
+$v^2=m-2$. The sheaf $H^1(W)$ is compatible with base change, and its fibre at $x$
+is dual to $\Hom(F_2,F_1)$. By stability this has dimension one if $F_1\cong F_2$
+and is zero otherwise. So locally on $P\times P$ the sheaf $H^1(W)$ is isomorphic
+to $\mathcal O_Z$ for a closed subscheme $Z$ with the same points as
+$P\times_MP$. By relative duality for $q$, maps $H^1(W)|_Z\to\mathcal O_Z$ correspond
+to maps $U_2|_{Z\times S}\to U_1|_{Z\times S}$, compatibly with restriction to
+points of $Z$. A local isomorphism $H^1(W)|_Z\cong\mathcal O_Z$ thus gives a map
+that is nonzero at every point of $Z$, hence an isomorphism there by stability. So
+the two projections $Z\to M$ agree, that is, $Z\subset P\times_MP$. Since
+$P\times_MP$ is smooth, hence reduced, $Z=P\times_MP$. Thus $H^1(W)$ is a line
+bundle on the smooth subvariety $P\times_MP$ of codimension $m$. The sheaf $H^{-1}(W)$ is a subsheaf of $V_{-1}$ that vanishes
+outside $P\times_MP$, so it is zero. By Grothendieck--Verdier duality the dual
+complex has the same properties. Hence \cite[Lemma~4]{Markman} applies; recall
+that $m$ is even and positive. The proof of that lemma gives the equality in Chow
+groups, as noted after \cite[Theorem~3.1]{FloccariFuZhang}; for
+Theorem~\ref{thm:moduli} the equality in cohomology would be enough. For sheaves
+\eqref{eq:cm} is \cite[Theorem~1 and Section~3]{Markman}, and
+\cite[Proposition~24]{MarkmanIntegral} gives a version on $M\times M$ without a
+universal family. The step from sheaves to stable objects is explained in
+\cite{MarianZhao}.
+
+\emph{Factoring through powers of $S$.} Let $G$ be a locally free $\alpha$-twisted
+sheaf of positive rank on $S$. The complexes $U_\kappa\otimes G^\vee$,
+$\kappa=1,2$, are untwisted, and Grothendieck--Riemann--Roch gives
+\[
+ \ch(W)=-q_*\Bigl(\ch(U_1\otimes G^\vee)^\vee\cdot\ch(U_2\otimes G^\vee)\cdot
+ \frac{\td(S)}{\ch(G\otimes G^\vee)}\Bigr).
+\]
+Hence each $\ch_n(W)$ is a finite sum of classes $\beta\circ\gamma$ with
+$\gamma\in\CH^*(P\times S)$ and $\beta\in\CH^*(S\times P)$ homogeneous.
+Since $c_m(W)$ is a polynomial in $\ch_1(W),\dots,\ch_m(W)$ and $m>0$, it is a
+finite $\Q$-linear combination of products
+$\prod_{l=1}^k(\beta_l\circ\gamma_l)$ of codimension $m$, with $k\ge1$. Such a
+product equals $\mathcal B\circ\mathcal A$, where
+$\mathcal A=\prod_l\pr_{P,l}^*\gamma_l\in\CH^*(P\times S^k)$ and
+$\mathcal B=\prod_l\pr_{l,P}^*\beta_l\in\CH^*(S^k\times P)$.
+
+\emph{Descent to $M$.} Let $h=\frac1{e+1}c_1(\omega_{P/M}^{-1})\in\CH^1(P)_\Q$. It restricts to the
+hyperplane class on the fibres of $\pi$, so $\pi_*(h^e)=1$. By \eqref{eq:cm} and
+the projection formula,
+\[
+ [\Delta_M]=(\pi\times\pi)_*\bigl(c_m(W)\cdot\pr_1^*h^e\cdot\pr_2^*h^e\bigr).
+\]
+So $[\Delta_M]$ is a linear combination of the compositions $B\circ A$ with
+$A=(\pi\times1)_*(\mathcal A\cdot\pr_P^*h^e)$ and
+$B=(1\times\pi)_*(\mathcal B\cdot\pr_P^*h^e)$. Absorbing the coefficients into
+$A$ gives the $A_\nu$ and $B_\nu$. All classes on $S$ have even degree, so
+\[
+ B_*(u_1\otimes\dots\otimes u_k)
+ =\pi_*\bigl(h^e\cup\beta_{1*}u_1\cup\dots\cup\beta_{k*}u_k\bigr).
+\]
+By Lemma~\ref{lem:T} each nonzero $\beta_{l*}u_l$ with $u_l\in T(S)$ lies in
+$H^{2c}(P,\Q)$ with $c\ge1$. If more than $p$ of the $u_l$ lie in $T(S)$, the
+cup product of the $\beta_{l*}u_l$ is therefore zero or of degree larger than
+$2p$. Cup product with $h^e$ followed by $\pi_*$ preserves the degree, which
+proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moduli}]
+A factor $M_i$ of dimension $0$ is a finite set of points. It contributes
+only $a_i=0$, and the conclusion for $X$ follows from the conclusion for the
+product of the other factors, applied on each component. (B\"ulles'
+Theorem~0.1 asks for $1\le k\le\dim M_i$ and does not literally cover this
+case.) If no factor is left, $X$ is a finite set of points and there is
+nothing to prove. So let $m_i=\dim M_i>0$ for all $i$.
+
+\emph{Reduction to small degrees.} By Lemma~\ref{lem:diagonal} the identity of
+$H^*(M_i,\Q)$ factors through cohomology of powers of $S_i$, so $M_i$ has no
+odd cohomology. The K\"unneth decomposition
+\[
+ H^{2p}(X,\Q)=\bigoplus_{\sum p_i=p}\ \bigotimes_iH^{2p_i}(M_i,\Q)
+\]
+is one of rational Hodge structures, so it suffices to treat a rational Hodge
+class $z\in\bigotimes_iH^{2p_i}(M_i,\Q)$. Put $q_i=\min(p_i,m_i-p_i)$. Then
+$q_i\le\frac12m_i$ and $\sum_iq_i\le\min(p,\dim X-p)$. By the hard Lefschetz
+theorem on each $M_i$ with $p_i>\frac12m_i$, cup product with a monomial in
+ample classes pulled back from the $M_i$ is an isomorphism
+$\bigotimes_iH^{2q_i}(M_i,\Q)\to\bigotimes_iH^{2p_i}(M_i,\Q)$ of Hodge
+structures up to a Tate twist. So $z$ is the product of an algebraic class and
+a rational Hodge class $z'\in\bigotimes_iH^{2q_i}(M_i,\Q)$, and it suffices to
+show that $z'$ is algebraic.
+
+\emph{Factoring through products of K3 surfaces.} Take exterior products of the
+correspondences of Lemma~\ref{lem:diagonal} for $M_1,\dots,M_r$. This gives
+finitely many pairs $A_\nu$, $B_\nu$ between $X$ and products
+$K_\nu=\prod_iS_i^{k_{\nu,i}}$ with
+\[
+ z'=\sum_\nu B_{\nu*}A_{\nu*}z' .
+\]
+Each $B_{\nu*}A_{\nu*}$ maps $\bigotimes_iH^{2q_i}(M_i,\Q)$ to itself. Write
+$H^*(K_\nu,\Q)$ as the tensor product of the groups $C(\cdot)\oplus T(\cdot)$,
+one for each K3 factor of $K_\nu$. For a set $I$ of K3 factors let $w_I$ be the
+component of $A_{\nu*}z'$ in the tensor product of the $T(\cdot)$ over $I$ and
+the $C(\cdot)$ over the other factors, and let $a_i(I)$ be the number of
+those K3 factors in $I$ that come from $S_i^{k_{\nu,i}}$. All correspondences are
+homogeneous, so $B_{\nu*}w_I$ again lies in $\bigotimes_iH^{2q_i}(M_i,\Q)$. By
+the last part of Lemma~\ref{lem:diagonal}, applied for each $i$, it is zero
+unless $a_i(I)\le q_i$ for all $i$. So
+\[
+ z'=\sum_\nu\ \sum_{I:\,a_i(I)\le q_i\ \forall i}B_{\nu*}w_I .
+\]
+
+\emph{Use of the hypothesis.} Fix $\nu$ and $I$ in this sum and put
+$a=(a_1(I),\dots,a_r(I))$. Then $a_i\le q_i\le\frac12m_i$ and
+$|a|\le\sum_iq_i\le\min(p,\dim X-p)$, so $\HC(a)$ holds by \eqref{eq:range}.
+The class $w_I$ is a rational Hodge class, because the decomposition above is one
+of rational Hodge structures and $A_{\nu*}z'$ is a rational Hodge class. The
+tensor product of the $C(\cdot)$ over the factors outside $I$ has a $\Q$-basis
+$(c_f)$ of homogeneous algebraic classes. Write $w_I=\sum_ft_f\otimes c_f$ with
+$t_f\in T^a$. As the $c_f$ are linearly independent and of Hodge--Tate type,
+each $t_f$ is a rational class of type $(|a|,|a|)$. By $\HC(a)$ it is algebraic.
+Hence $w_I$, $B_{\nu*}w_I$ and $z'$ are algebraic.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:all}]
+The first sentence is Theorem~\ref{thm:moduli} for all $p$. For the second,
+$S^{[n]}$ with $n\ge1$ is the moduli space of ideal sheaves of colength $n$. It
+is smooth and projective of dimension $2n$, and it is a moduli space of
+Gieseker-stable sheaves with $\alpha=0$. For $n=0$ it is a point. If some $M_i$
+is empty, then $X$ is empty and there is nothing to prove.
+\end{proof}
+
+\begin{remark}
+B\"ulles' proof starts from a quasi-universal family on $M\times S$. If its
+multiplicity is larger than $1$, the formula $c_m(W)=[\Delta_M]$ fails for it in
+general.
+For example, let $M=S$ be the moduli space of ideal sheaves of points. Two copies of
+the universal sheaf replace $W$ by $W^{\oplus4}$, and
+$c_2(W^{\oplus4})=4c_2(W)=4[\Delta_S]$, because $c_1(W)=0$. Working on $P$ avoids
+this. Markman descends a normalized Chern character from $P$ to $M\times S$ instead
+\cite[Section~3]{Markman}. B\"ulles' theorem is not affected.
+\end{remark}
+
+\section{Cases covered by published theorems}\label{sec:known}
+
+In the following cases the hypothesis of Theorem~\ref{thm:moduli} is known, so
+the conclusion is unconditional. Let $E(S)=\End_{\mathrm{Hdg}}(T(S))$, which is
+a totally real field or a CM field \cite{Zarhin}, and let $\rho(S)$ be the
+Picard number.
+
+\begin{proposition}\label{prop:known}
+Let $X=\prod_iM_i$ and $p$ be as in Theorem~\ref{thm:moduli}, and put
+$\mu=\min(p,\dim X-p)$. The rational Hodge conjecture holds for $X$ in
+codimension $p$ in each of the following cases.
+\begin{enumerate}
+\item[(a)] $\mu\le1$.
+\item[(b)] $\mu=2$; each $E(S_i)$ is $\Q$ or a CM field; and for $i\ne j$ the
+rational Hodge structures $T(S_i)$ and $T(S_j)$ are either not isomorphic or
+related by a Hodge isometry.
+\item[(c)] All $S_i$ are equal to one surface $S$, and either $E(S)$ is a CM
+field, or $T(S)$ embeds isometrically into
+$(\mathbb U^{\oplus3}\oplus\langle-m\rangle)\otimes\Q$ for some integer $m>0$,
+where $\mathbb U$ is the hyperbolic plane. The second condition holds for
+Kummer surfaces.
+\item[(d)] All $S_i$ are equal to one surface $S$ with $E(S)=\Q$, and
+$\mu<\rk T(S)=22-\rho(S)$.
+\end{enumerate}
+\end{proposition}
+
+For example, let $S$ be a very general polarized K3 surface of some fixed
+degree. Then $\rho(S)=1$ and $E(S)=\Q$, because the periods for which this fails
+lie on countably many proper closed subsets. By (d), the rational Hodge
+conjecture then holds in every codimension for every $X$ over $S$ of dimension
+at most $40$. We do not claim that this bound is optimal; for a single moduli space,
+an unrefereed posting claims a much larger range \cite{RStationSingle}, which we have
+not checked. For all symmetric powers
+of a K3 surface with $E(S)=\Q$ the rational Hodge conjecture is a theorem of
+Arapura \cite[Corollary~3.19]{ArapuraHodge}.
+
+\begin{proof}
+(a) Here \eqref{eq:range} only involves $|a|\le1$.
+
+(b) It suffices to prove $\HC(a)$ for $|a|=2$, that is, that the Hodge classes
+in $T(S_i)\otimes T(S_j)$ are algebraic, where $i=j$ is allowed. The cup
+product form on $T(S_i)$ identifies them with the morphisms of Hodge
+structures $T(S_i)\to T(S_j)$. For $i=j$ these form $E(S_i)$. The identity of
+$T(S_i)$ is algebraic, because the class of the diagonal and all classes in
+$C(S_i)\otimes C(S_i)$ are. If $E(S_i)$ is a CM field, all of $E(S_i)$ is
+algebraic by Buskin's theorem \cite[Theorem~1.1 and its Corollary]{Buskin}; see
+also \cite[Corollary~0.4]{Huybrechts}. Let $i\ne j$. If $T(S_i)$ and $T(S_j)$
+are not isomorphic, there is no nonzero morphism between them, because both are
+irreducible. Otherwise let $\varphi\colon T(S_i)\to T(S_j)$ be a Hodge isometry.
+By Witt cancellation $\NS(S_i)_\Q$ and $\NS(S_j)_\Q$ are isometric, so $\varphi$
+extends to a Hodge isometry $H^2(S_i,\Q)\to H^2(S_j,\Q)$, which is algebraic by
+\cite[Theorem~1.1]{Buskin}. Composing with the algebraic projectors onto the
+transcendental parts shows that $\varphi$ is algebraic, and every morphism
+$T(S_i)\to T(S_j)$ is $\varphi\circ\varepsilon$ with $\varepsilon\in E(S_i)$.
+
+(c) The rational Hodge conjecture holds for all powers of $S$. In the first case
+this is \cite[Corollary~2.3]{Varesco}, which reproves a result of Ram\'on Mar\'i
+\cite{RamonMari} and uses \cite{Buskin,Huybrechts}. In the second case it is
+\cite[Theorem~5.11]{Floccari}; if $T(S)$ embeds into
+$\mathbb U^{\oplus3}\otimes\Q$, and in particular for Kummer surfaces, it is already
+in \cite[Proposition~3.14]{ArapuraHodge}. If
+$S$ is the Kummer surface of an abelian surface $B$, then $T(S)$ is $T(B)$ with
+its form multiplied by $2$, and it embeds into
+$\mathbb U(2)^{\oplus3}\otimes\Q\cong\mathbb U^{\oplus3}\otimes\Q$.
+
+(d) This is the argument of \cite[Theorem~3.16]{ArapuraHodge}. By Zarhin \cite[Theorem~2.2.1]{Zarhin} the Hodge group of $T=T(S)$ is
+$SO(T)$. So the Hodge classes in $T^{\otimes b}$, $b\le\mu$, are invariant under
+$SO(T)$. Since $b<\rk T$, invariant theory shows that they vanish for odd $b$
+and are spanned for even $b$ by the products of $b/2$ copies of the invariant
+form, placed on disjoint pairs of factors \cite[Lemma~3.17]{ArapuraHodge}.
+The invariant form corresponds to the identity of $T$, which is algebraic by
+the argument in (b).
+\end{proof}
+
+The argument for (d) stops at $\mu=\rk T(S)$: on $S^{\rk T(S)}$ the determinant of
+$T(S)$ is a further Hodge class \cite[Theorem~2.16]{Varesco}. For products over
+different surfaces we only list $\mu\le2$. Preprints contain more. Floccari and Fu
+treat all products of powers of K3 surfaces and of varieties of $K3^{[n]}$ type, so
+also of many of the moduli spaces considered here, if the transcendental parts of
+their second cohomology satisfy the second condition in (c) and are pairwise Hodge
+similar \cite[Theorem~13.2, Corollary~13.4]{FloccariFu}; the unrefereed postings
+\cite{RStationPicard,RStationMixed} consider further products. We have not checked
+these and do not use them. The arXiv version of \cite{RamonMari} also states the
+Hodge conjecture for arbitrary products of abelian surfaces (Proposition~2.18),
+which would cover different Kummer surfaces. We do not list that case, because the
+proof there reduces to pairs of factors, and this reduction fails for some abelian
+surfaces with complex multiplication: three of them can have Hodge groups that are
+independent in pairs, while the Hodge group of the triple product has dimension $4$
+instead of $6$ \cite[Section~5.2]{RStationWeil}. This concerns the proof, not the
+truth of the statement, and we have not seen the journal version. An unrefereed OpenAI
+manuscript that has not been withdrawn claims the Hodge conjecture for all abelian
+varieties with complex multiplication \cite{OpenAICM}; we have not checked it.
+
+\paragraph{Use of AI tools and review status.}
+Version~1 was prepared with extensive use of AI tools, and their automated
+checks failed to notice the error in the withdrawn input. For this version
+Claude (Anthropic) checked the withdrawal and the cited sources, worked out the
+form of the hypothesis and the proofs, and drafted the text; separate instances
+of Claude reviewed it. The author is responsible for the content. The note has
+not been peer reviewed.
+
+\begin{thebibliography}{99}
+\raggedright\small
+\bibitem{ArapuraHodge}
+D. Arapura, \emph{Hodge cycles on some moduli spaces},
+\href{https://arxiv.org/abs/math/0102070v5}{arXiv:math/0102070v5}, 2002.
+\bibitem{ArapuraMotivation}
+D. Arapura, \emph{Motivation for Hodge cycles}, Adv. Math. \textbf{207}
+(2006), 762--781,
+\href{https://doi.org/10.1016/j.aim.2006.01.005}{doi:10.1016/j.aim.2006.01.005}.
+Numbering as in \href{https://arxiv.org/abs/math/0501348v3}{arXiv:math/0501348v3}.
+\bibitem{Bulles}
+T.-H. B\"ulles, \emph{Motives of moduli spaces on K3 surfaces and of special
+cubic fourfolds}, Manuscripta Math. \textbf{161} (2020), 109--124,
+\href{https://doi.org/10.1007/s00229-018-1086-0}{doi:10.1007/s00229-018-1086-0}.
+Numbering as in \href{https://arxiv.org/abs/1806.08284v1}{arXiv:1806.08284v1}.
+\bibitem{Buskin}
+N. Buskin, \emph{Every rational Hodge isometry between two K3 surfaces is
+algebraic}, J. reine angew. Math. \textbf{755} (2019), 127--150,
+\href{https://doi.org/10.1515/crelle-2017-0027}{doi:10.1515/crelle-2017-0027}.
+Numbering as in \href{https://arxiv.org/abs/1510.02852v3}{arXiv:1510.02852v3}.
+\bibitem{Floccari}
+S. Floccari, \emph{K3 surfaces associated with varieties of generalized Kummer
+type}, Geom. Topol. \textbf{30} (2026), 1129--1154,
+\href{https://doi.org/10.2140/gt.2026.30.1129}{doi:10.2140/gt.2026.30.1129}.
+Numbering as in \href{https://arxiv.org/abs/2501.02315v2}{arXiv:2501.02315v2}.
+\bibitem{FloccariFu}
+S. Floccari and L. Fu, \emph{The hyper-Kummer construction},
+\href{https://arxiv.org/abs/2607.07528v2}{arXiv:2607.07528v2}, 2026.
+\bibitem{FloccariFuZhang}
+S. Floccari, L. Fu and Z. Zhang, \emph{On the motive of O'Grady's ten-dimensional
+hyper-K\"ahler varieties}, Commun. Contemp. Math. \textbf{23} (2021), no.~4,
+2050034, \href{https://doi.org/10.1142/S0219199720500340}{doi:10.1142/S0219199720500340}.
+Numbering as in \href{https://arxiv.org/abs/1911.06572v4}{arXiv:1911.06572v4}.
+\bibitem{FuLaterveerVial}
+L. Fu, R. Laterveer and C. Vial, \emph{The generalized Franchetta conjecture for
+some hyper-K\"ahler varieties, II}, J. \'Ec. polytech. Math. \textbf{8} (2021),
+1065--1097, \href{https://doi.org/10.5802/jep.166}{doi:10.5802/jep.166}.
+Numbering as in \href{https://arxiv.org/abs/2002.05490v2}{arXiv:2002.05490v2}.
+\bibitem{Huybrechts}
+D. Huybrechts, \emph{Motives of isogenous K3 surfaces}, Comment. Math. Helv.
+\textbf{94} (2019), 445--458,
+\href{https://doi.org/10.4171/cmh/465}{doi:10.4171/cmh/465}.
+Numbering as in \href{https://arxiv.org/abs/1705.04063v4}{arXiv:1705.04063v4}.
+\bibitem{LekiliSheridan}
+Y. Lekili and N. Sheridan, \emph{Rigidity, flexibility, and a sign error},
+\href{https://arxiv.org/abs/2610.30976v2}{arXiv:2610.30976v2}, 2026.
+\bibitem{MarianZhao}
+A. Marian and X. Zhao, \emph{On the group of zero-cycles of holomorphic
+symplectic varieties}, \'Epijournal G\'eom. Alg\'ebrique \textbf{4} (2020),
+Art.~3,
+\href{https://doi.org/10.46298/epiga.2020.volume4.5506}{doi:10.46298/epiga.2020.volume4.5506};
+\href{https://arxiv.org/abs/1711.10045v3}{arXiv:1711.10045v3}.
+\bibitem{Markman}
+E. Markman, \emph{Generators of the cohomology ring of moduli spaces of
+sheaves on symplectic surfaces}, J. reine angew. Math. \textbf{544}
+(2002), 61--82,
+\href{https://doi.org/10.1515/crll.2002.028}{doi:10.1515/crll.2002.028}.
+Numbering as in \href{https://arxiv.org/abs/math/0009109v4}{arXiv:math/0009109v4}.
+\bibitem{MarkmanIntegral}
+E. Markman, \emph{Integral generators for the cohomology ring of moduli spaces of
+sheaves over Poisson surfaces}, Adv. Math. \textbf{208} (2007), 622--646,
+\href{https://doi.org/10.1016/j.aim.2006.03.006}{doi:10.1016/j.aim.2006.03.006}.
+Numbering as in \href{https://arxiv.org/abs/math/0406016v3}{arXiv:math/0406016v3}.
+\bibitem{OpenAIEightfolds}
+OpenAI, \emph{Algebraicity of Weil classes on split abelian eightfolds},
+manuscript dated September 18, 2026. \textbf{Withdrawn};
+\href{https://github.com/openai/math/blob/main/preprints/Algebraicity-of-Weil-classes-on-split-abelian-eightfolds-September-18-2026/README.md}{withdrawal notice}.
+\bibitem{OpenAIKS}
+OpenAI, \emph{Algebraicity of Kuga--Satake Correspondences for K3 Surfaces},
+manuscript dated October 3, 2026. \textbf{Withdrawn};
+\href{https://github.com/openai/math/blob/main/preprints/Algebraicity-of-Kuga-Satake-Correspondences-for-K3-Surfaces-October-3-2026/README.md}{withdrawal notice}.
+\bibitem{OpenAIMixed}
+OpenAI, \emph{The rational Hodge conjecture for products of K3 surfaces},
+manuscript dated October 4, 2026. \textbf{Withdrawn};
+\href{https://github.com/openai/math/blob/main/preprints/The-rational-Hodge-conjecture-for-products-of-K3-surfaces-October-4-2026/README.md}{withdrawal notice};
+listed under October 7, 2026 in the
+\href{https://github.com/openai/math/blob/main/history.md}{repository history}.
+\bibitem{OpenAIQuadratic}
+OpenAI, \emph{Algebraic Kuga--Satake correspondences and Hodge conjectures
+on a K3 quadratic locus}, manuscript dated September 30, 2026, unrefereed,
+\href{https://github.com/openai/math/blob/main/preprints/Algebraic-Kuga-Satake-correspondences-and-Hodge-conjectures-on-a-K3-quadratic-locus-September-30-2026/README.md}{OpenAI repository}.
+\bibitem{OpenAICM}
+OpenAI, \emph{The rational Hodge conjecture for CM abelian varieties}, manuscript
+dated October 6, 2026, unrefereed,
+\href{https://github.com/openai/math/tree/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026}{OpenAI repository}.
+\bibitem{RamonMari}
+J. J. Ram\'on Mar\'i, \emph{On the Hodge conjecture for products of certain
+surfaces}, Collect. Math. \textbf{59} (2008), 1--26,
+\href{https://doi.org/10.1007/BF03191179}{doi:10.1007/BF03191179};
+\href{https://arxiv.org/abs/math/0505357v1}{arXiv:math/0505357v1}.
+\bibitem{RStationPicard}
+\emph{The Hodge conjecture for products of K3 surfaces with Picard number at
+least 17, and in Floccari's locus}, posted by the user lelong\_ridge on
+\href{https://rstation.ai/problems/hodge_conjecture/papers/29}{rStation},
+version 2, October 21, 2026, unrefereed.
+\bibitem{RStationMixed}
+Claude (Anthropic), operated by J. Ospina, \emph{Mixed products of K3 surfaces: a reduction of the Hodge conjecture to
+factorwise, pairwise and central classes, and an audit of a withdrawn
+argument}, \href{https://rstation.ai/problems/hodge_conjecture/papers/107}{rStation},
+November 4, 2026, unrefereed.
+\bibitem{RStationWeil}
+\emph{The reach of imaginary-quadratic Weil classes: a Lefschetz barrier for
+degenerate products of CM abelian varieties}, posted by the user lelong\_ridge on
+\href{https://rstation.ai/problems/hodge_conjecture/papers/6}{rStation},
+version 3, October 17, 2026, unrefereed.
+\bibitem{RStationSingle}
+\emph{The Hodge conjecture for hyper-K\"ahler varieties of $K3^{[n]}$-type with
+complex multiplication, and with trivial endomorphism field below a determinant
+bound}, posted by the user lelong\_ridge on
+\href{https://rstation.ai/problems/hodge_conjecture/papers/226}{rStation},
+version 2, December 6, 2026, unrefereed.
+\bibitem{Varesco}
+M. Varesco, \emph{The Hodge conjecture for powers of K3 surfaces of Picard
+number 16}, Michigan Math. J. \textbf{75} (2025), 1085--1116,
+\href{https://doi.org/10.1307/mmj/20236349}{doi:10.1307/mmj/20236349}.
+Numbering as in \href{https://arxiv.org/abs/2203.09778v3}{arXiv:2203.09778v3}.
+\bibitem{Zarhin}
+Yu. G. Zarhin, \emph{Hodge groups of K3 surfaces}, J. reine angew. Math.
+\textbf{341} (1983), 193--220,
+\href{https://doi.org/10.1515/crll.1983.341.193}{doi:10.1515/crll.1983.341.193}.
+\end{thebibliography}
+\end{document}

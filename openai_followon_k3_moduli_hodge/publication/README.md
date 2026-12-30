@@ -1,3 +1,8 @@
+> **Correction. The theorem described below is not proved.** It relied on an OpenAI
+> manuscript that has been withdrawn because of a sign error. This file is kept
+> unchanged below this note as a record of version 1. See `README.md` in the folder
+> `openai_followon_k3_moduli_hodge`, and version 2: https://doi.org/10.5281/zenodo.25814470.
+
 # Rational Hodge classes on mixed products of K3 moduli spaces
 
 Author: Alec Kriebel. ORCID: https://orcid.org/0009-0001-9320-500X.

@@ -1,3 +1,8 @@
+> **Correction. The theorem described below is not proved.** It relied on an OpenAI
+> manuscript that has been withdrawn because of a sign error. This file is kept
+> unchanged below this note as a record of version 1. See `README.md` in the folder
+> `openai_followon_k3_moduli_hodge`, and version 2: https://doi.org/10.5281/zenodo.25814470.
+
 # Dependency ledger
 
 Version: candidate audit, 6 October 2026. All OpenAI inputs use public commit
