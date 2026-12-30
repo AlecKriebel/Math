@@ -108,3 +108,15 @@ that is ready for Alec's decision. They are not probabilities of truth.
 - Review 6, a new reviewer with the full text and Borsotti's text: both theorems confirmed, no gap; corrections of credit and wording made.
 - `paper/main.pdf` has 11 pages; every page was looked at. Release files and draft Zenodo metadata are in `zenodo/`. Nothing was deposited.
 - The remaining 5%: Alec's decision on the Zenodo version, and a human reading of the proofs.
+
+## 2026-12-30 09:28 - version 2.0 published on Zenodo (100% of this version)
+
+- Alec approved publication on the condition that the results Borsotti cites from version 1 are still in the paper. Checked:
+  Borsotti cites nonintegrable structures with at least three anti-invariant classes on the product of a genus-two curve and an
+  elliptic curve. This surface has p_g = 2, so Theorem 1.2 contains the statement, with h^- = 3 exactly. The fixed classes of version 1 are those of
+  alpha, beta and gamma in Section 3. Only the explicit function eps rho x^2 / 2 of version 1 and its direct computation of nonintegrability are not
+  repeated; they stay in version 1.0, whose DOI Borsotti cites and which is unchanged.
+- Published with `zenodo_deposit_tool` as a new version of record 23422055: 10.5281/zenodo.25796276, all versions 10.5281/zenodo.23422054.
+  Receipt in `zenodo/publication-receipt-v2.0.json`.
+- The two archives were renamed before the upload, with the same content, so that Zenodo previews the PDF.
+- Not done: GitHub release, website, journal submission. Still open: a human reading of the proofs.
